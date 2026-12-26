@@ -11,6 +11,7 @@ import (
 	animerepo "github.com/zakiverse/zakiverse-api/src/repository/anime"
 	cardrepo "github.com/zakiverse/zakiverse-api/src/repository/card"
 	pgerror "github.com/zakiverse/zakiverse-api/src/repository/pg_error"
+	imagelink "github.com/zakiverse/zakiverse-api/src/service/image_link"
 	"github.com/zakiverse/zakiverse-api/util/trace"
 	"github.com/zakiverse/zakiverse-api/util/validator"
 )
@@ -38,6 +39,10 @@ type CreateOneParam struct {
 }
 
 func (s *Service) CreateOne(ctx context.Context, param CreateOneParam) (Detail, code.I) {
+	if codeErr := s.checkNewImages(ctx, param); !codeErr.OK() {
+		return Detail{}, codeErr
+	}
+
 	var created modelx.Card
 	codeErr := s.repository.TxFuncCode(ctx, func(txRepo *repository.Repository) code.I {
 		animeID, codeErr := resolveAnime(ctx, txRepo, param)
@@ -62,6 +67,29 @@ func (s *Service) CreateOne(ctx context.Context, param CreateOneParam) (Detail, 
 		return Detail{}, codeErr
 	}
 	return s.FindOneById(ctx, created.ID)
+}
+
+// checkNewImages opens the links before the transaction starts, so a slow host
+// does not hold it.
+func (s *Service) checkNewImages(ctx context.Context, param CreateOneParam) code.I {
+	if codeErr := imagelink.Check(ctx, s.outbound.Image, "image", &param.Image, nil); !codeErr.OK() {
+		return codeErr
+	}
+	if codeErr := imagelink.Check(ctx, s.outbound.Image, "config.background_image", param.Config.BackgroundImage, nil); !codeErr.OK() {
+		return codeErr
+	}
+	if param.AnimeID != nil || param.Anime.CoverImage == nil {
+		return code.OK()
+	}
+	// The cover is only saved when the anime is new.
+	_, found, err := s.repository.Anime.FindOneByMalId(ctx, param.Anime.MalID)
+	if err != nil {
+		return code.HttpInternalServerError.Err().WithError(trace.Wrap(err))
+	}
+	if found {
+		return code.OK()
+	}
+	return imagelink.Check(ctx, s.outbound.Image, "anime_cover_image", param.Anime.CoverImage, nil)
 }
 
 func resolveAnime(ctx context.Context, txRepo *repository.Repository, param CreateOneParam) (uuid.UUID, code.I) {

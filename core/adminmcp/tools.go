@@ -22,7 +22,7 @@ Responses are the API's JSON envelope: data under "payload", pagination under "m
 List routes take page + page_size (max 100). Updates are PUT with partial semantics: send only the keys to change; null clears a nullable field.
 admin_read takes fields (e.g. ["name","rarity"]) to return only those keys of each payload item; id is always kept. Use it for long lists.
 A reply over about 60 KB keeps whole items only and says what it left out in "mcp_note"; it is never cut mid-JSON.
-Images are plain URLs: ask the admin for the link, never invent one.
+Images are saved as links, and nothing can be uploaded: use a public https URL that opens as an image, from the admin or a lookup. Never invent one; IMG-001 means the link did not open.
 Every reply starts with the environment it came from. Every call runs as one admin account and is permission-checked by the API.`
 
 // Options configures NewServer.

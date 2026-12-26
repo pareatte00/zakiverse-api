@@ -14,6 +14,7 @@ import (
 
 // @ErrorCode
 var _ = []code.Code{
+	code.ImageLinkInvalid,
 	code.ModelNotFound,
 }
 

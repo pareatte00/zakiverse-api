@@ -153,6 +153,13 @@ func init() {
 			locale.TH: "ข้อมูลอ้างอิงไม่ถูกต้อง",
 		},
 	})
+	reg(ImageLinkInvalid, Definition{
+		StatusCode: 400,
+		Message: map[locale.Locale]string{
+			locale.EN: "The image must be an https link that opens as an image",
+			locale.TH: "รูปภาพต้องเป็นลิงก์ https ที่เปิดเป็นรูปภาพได้",
+		},
+	})
 	reg(McpRequestNotFound, Definition{
 		StatusCode: 404,
 		Message: map[locale.Locale]string{

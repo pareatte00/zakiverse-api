@@ -59,12 +59,14 @@ func New(d Dependency) *Service {
 			Credential: d.Credential,
 			Database:   d.Database,
 			Repository: d.Repository,
+			Outbound:   d.Outbound,
 		}),
 		Card: card.New(card.Dependency{
 			Config:     d.Config,
 			Credential: d.Credential,
 			Database:   d.Database,
 			Repository: d.Repository,
+			Outbound:   d.Outbound,
 		}),
 		CardTag: cardtag.New(cardtag.Dependency{
 			Config:     d.Config,
@@ -95,12 +97,14 @@ func New(d Dependency) *Service {
 			Credential: d.Credential,
 			Database:   d.Database,
 			Repository: d.Repository,
+			Outbound:   d.Outbound,
 		}),
 		PackPool: packpool.New(packpool.Dependency{
 			Config:     d.Config,
 			Credential: d.Credential,
 			Database:   d.Database,
 			Repository: d.Repository,
+			Outbound:   d.Outbound,
 		}),
 		UserBalance: userbalance.New(userbalance.Dependency{
 			Config:     d.Config,

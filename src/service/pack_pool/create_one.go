@@ -8,6 +8,7 @@ import (
 	modelx "github.com/zakiverse/zakiverse-api/database/model"
 	"github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/model"
 	packpoolrepo "github.com/zakiverse/zakiverse-api/src/repository/pack_pool"
+	imagelink "github.com/zakiverse/zakiverse-api/src/service/image_link"
 	"github.com/zakiverse/zakiverse-api/util/trace"
 )
 
@@ -32,6 +33,9 @@ type CreateOneParam struct {
 
 func (s *Service) CreateOne(ctx context.Context, param CreateOneParam) (modelx.PackPool, code.I) {
 	if codeErr := checkRotationDay(param.RotationType, param.RotationDay); !codeErr.OK() {
+		return modelx.PackPool{}, codeErr
+	}
+	if codeErr := imagelink.Check(ctx, s.outbound.Image, "image", param.Image, nil); !codeErr.OK() {
 		return modelx.PackPool{}, codeErr
 	}
 

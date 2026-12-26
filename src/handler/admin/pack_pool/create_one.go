@@ -5,12 +5,18 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/zakiverse/zakiverse-api/core/code"
 	jetmodel "github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/model"
 	"github.com/zakiverse/zakiverse-api/src/handler/model"
 	packpoolservice "github.com/zakiverse/zakiverse-api/src/service/pack_pool"
 	"github.com/zakiverse/zakiverse-api/util/binder"
 	"github.com/zakiverse/zakiverse-api/util/response"
 )
+
+// @ErrorCode
+var _ = []code.Code{
+	code.ImageLinkInvalid,
+}
 
 // @Request
 type createOneRequest struct {

@@ -8,6 +8,7 @@ import (
 	"github.com/zakiverse/zakiverse-api/core/code"
 	modelx "github.com/zakiverse/zakiverse-api/database/model"
 	"github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/model"
+	imagelink "github.com/zakiverse/zakiverse-api/src/service/image_link"
 	opt "github.com/zakiverse/zakiverse-api/util/optional"
 	"github.com/zakiverse/zakiverse-api/util/trace"
 )
@@ -69,13 +70,16 @@ func (s *Service) UpdateOne(ctx context.Context, id uuid.UUID, param UpdateOnePa
 		PreviewDays:       param.PreviewDays,
 	}
 	switchedOff := opt.IsDefined(param.IsActive) && !param.IsActive.V
-	if param.changesRotation() || switchedOff {
+	if param.changesRotation() || switchedOff || opt.IsDefinedAndNotNil(param.Image) {
 		current, found, err := s.repository.PackPool.FindOneById(ctx, id)
 		if err != nil {
 			return modelx.PackPool{}, code.HttpInternalServerError.Err().WithError(trace.Wrap(err))
 		}
 		if !found {
 			return modelx.PackPool{}, code.ModelNotFound.Err()
+		}
+		if codeErr := imagelink.Check(ctx, s.outbound.Image, "image", param.Image.V, current.Image); !codeErr.OK() {
+			return modelx.PackPool{}, codeErr
 		}
 		now := time.Now()
 

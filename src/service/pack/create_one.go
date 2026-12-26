@@ -9,6 +9,7 @@ import (
 	. "github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/table"
 	packrepo "github.com/zakiverse/zakiverse-api/src/repository/pack"
 	pgerror "github.com/zakiverse/zakiverse-api/src/repository/pg_error"
+	imagelink "github.com/zakiverse/zakiverse-api/src/service/image_link"
 	"github.com/zakiverse/zakiverse-api/util/trace"
 	"github.com/zakiverse/zakiverse-api/util/validator"
 )
@@ -27,6 +28,13 @@ type CreateOneParam struct {
 }
 
 func (s *Service) CreateOne(ctx context.Context, param CreateOneParam) (modelx.Pack, code.I) {
+	if codeErr := imagelink.Check(ctx, s.outbound.Image, "image", &param.Image, nil); !codeErr.OK() {
+		return modelx.Pack{}, codeErr
+	}
+	if codeErr := imagelink.Check(ctx, s.outbound.Image, "name_image", param.NameImage, nil); !codeErr.OK() {
+		return modelx.Pack{}, codeErr
+	}
+
 	created, err := s.repository.Pack.CreateOne(ctx, packrepo.CreateOneParam{
 		Code:          param.Code,
 		Name:          param.Name,

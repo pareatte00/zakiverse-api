@@ -16,6 +16,7 @@ import (
 
 // @ErrorCode
 var _ = []code.Code{
+	code.ImageLinkInvalid,
 	code.CardAlreadyExists,
 	code.AnimeAlreadyExists,
 	code.ModelNotFound,
