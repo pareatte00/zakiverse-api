@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/zakiverse/zakiverse-api/core/code"
 	modelx "github.com/zakiverse/zakiverse-api/database/model"
+	"github.com/zakiverse/zakiverse-api/src/repository"
 	mcpoauthrepo "github.com/zakiverse/zakiverse-api/src/repository/mcp_oauth"
 )
 
@@ -64,7 +65,14 @@ func (s *Service) Approve(ctx context.Context, requestID, accountID uuid.UUID) (
 	if err != nil {
 		return "", code.HttpInternalServerError.Err().WithError(err)
 	}
-	ok, err := s.repository.McpOAuth.ApproveGrant(ctx, grant.ID, accountID, hashToken(authCode), s.now())
+	var ok bool
+	err = s.repository.TxFunc(ctx, func(tx *repository.Repository) error {
+		var err error
+		if ok, err = tx.McpOAuth.ApproveGrant(ctx, grant.ID, accountID, hashToken(authCode), s.now()); err != nil || !ok {
+			return err
+		}
+		return tx.McpOAuth.MarkClientApproved(ctx, grant.ClientID, s.now())
+	})
 	if err != nil {
 		return "", code.HttpInternalServerError.Err().WithError(err)
 	}

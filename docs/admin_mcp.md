@@ -8,7 +8,7 @@
 |---|---|
 | `BACKOFFICE_URL` | Origin of zakiverse-gg, e.g. `http://localhost:9999`. **Empty turns `/mcp` off** (404). |
 
-The tables come from migration `20261226120000_mcp_oauth.sql`.
+The tables come from the migrations: `make apply`, or `make apply-existing` once on a database created before migrations existed.
 
 ## Connect Claude
 
@@ -41,7 +41,7 @@ Who can connect: roles with the permissions for `/v1/admin/mcp/*`. `super_admin`
 OAuth 2.1, as the MCP spec asks:
 
 - `/.well-known/oauth-protected-resource/mcp` and `/.well-known/oauth-authorization-server` describe the endpoints. An unauthenticated `/mcp` call answers 401 pointing at them.
-- `POST /mcp/oauth/register`: dynamic client registration. Accepted redirect URIs are Claude's own callbacks and `http://localhost`, `127.0.0.1` or `[::1]` on any port. PKCE (S256) is required.
+- `POST /mcp/oauth/register`: dynamic client registration. Accepted redirect URIs are Claude's own callbacks and `http://localhost`, `127.0.0.1` or `[::1]` on any port, which may differ between registering and signing in. A client no admin approves is forgotten after 30 days; an approved one is kept. PKCE (S256) is required.
 - `GET /mcp/oauth/authorize` sends the browser to `<BACKOFFICE_URL>/admin/connect-mcp?request=<id>`. The page calls `POST /v1/admin/mcp/requests/{id}/approve` and goes back to the client with a one-time code. A request lasts 10 minutes.
 - `POST /mcp/oauth/token` swaps the code for an access token (1 hour) and a refresh token (30 days, rotated on every use).
 - Each tool call runs in-process through the API's own router, with a 5-minute JWT minted for that admin and the system key. Auth, permissions, rate limits and the access log apply as usual.

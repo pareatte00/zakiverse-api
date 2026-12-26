@@ -220,6 +220,7 @@ func (p CheckInPlanPatch) SetClause() (postgres.ColumnList, []any) {
 type McpClientPatch struct {
 	Name         opt.Optional[string]
 	RedirectUris opt.Optional[pq.StringArray]
+	ApprovedAt   opt.Optional[*time.Time]
 }
 
 func (p McpClientPatch) SetClause() (postgres.ColumnList, []any) {
@@ -233,6 +234,10 @@ func (p McpClientPatch) SetClause() (postgres.ColumnList, []any) {
 	if opt.IsDefined(p.RedirectUris) {
 		cols = append(cols, table.McpClient.RedirectUris)
 		vals = append(vals, p.RedirectUris.V)
+	}
+	if opt.IsDefined(p.ApprovedAt) {
+		cols = append(cols, table.McpClient.ApprovedAt)
+		vals = append(vals, p.ApprovedAt.V)
 	}
 
 	return cols, vals

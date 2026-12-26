@@ -38,11 +38,21 @@ func (r *Repository) FindClient(ctx context.Context, id uuid.UUID) (client model
 	return client, true, nil
 }
 
-// DeleteUnusedClients drops registrations older than before that never got a grant.
+// MarkClientApproved keeps the registration after its connections are gone.
+func (r *Repository) MarkClientApproved(ctx context.Context, id uuid.UUID, now time.Time) error {
+	_, err := McpClient.UPDATE(McpClient.ApprovedAt).SET(now).
+		WHERE(McpClient.ID.EQ(postgres.UUID(id))).
+		ExecContext(ctx, r.db)
+	return trace.Wrap(err)
+}
+
+// DeleteUnusedClients drops registrations older than before that no admin ever
+// approved and that have no request open.
 func (r *Repository) DeleteUnusedClients(ctx context.Context, before time.Time) error {
 	_, err := McpClient.DELETE().
 		WHERE(
 			McpClient.CreatedAt.LT(postgres.TimestampzT(before)).
+				AND(McpClient.ApprovedAt.IS_NULL()).
 				AND(postgres.NOT(postgres.EXISTS(
 					postgres.SELECT(postgres.Int(1)).FROM(McpGrant).WHERE(McpGrant.ClientID.EQ(McpClient.ID)),
 				))),

@@ -31,6 +31,10 @@ type CreateOneParam struct {
 }
 
 func (s *Service) CreateOne(ctx context.Context, param CreateOneParam) (modelx.PackPool, code.I) {
+	if codeErr := checkRotationDay(param.RotationType, param.RotationDay); !codeErr.OK() {
+		return modelx.PackPool{}, codeErr
+	}
+
 	created, err := s.repository.PackPool.CreateOne(ctx, packpoolrepo.CreateOneParam{
 		Name:              param.Name,
 		Description:       param.Description,

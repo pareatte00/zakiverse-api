@@ -21,6 +21,7 @@ type mcpClientTable struct {
 	Name         postgres.ColumnString
 	RedirectUris postgres.ColumnStringArray
 	CreatedAt    postgres.ColumnTimestampz
+	ApprovedAt   postgres.ColumnTimestampz
 
 	AllColumns     postgres.ColumnList
 	MutableColumns postgres.ColumnList
@@ -66,8 +67,9 @@ func newMcpClientTableImpl(schemaName, tableName, alias string) mcpClientTable {
 		NameColumn         = postgres.StringColumn("name")
 		RedirectUrisColumn = postgres.StringArrayColumn("redirect_uris")
 		CreatedAtColumn    = postgres.TimestampzColumn("created_at")
-		allColumns         = postgres.ColumnList{IDColumn, NameColumn, RedirectUrisColumn, CreatedAtColumn}
-		mutableColumns     = postgres.ColumnList{NameColumn, RedirectUrisColumn, CreatedAtColumn}
+		ApprovedAtColumn   = postgres.TimestampzColumn("approved_at")
+		allColumns         = postgres.ColumnList{IDColumn, NameColumn, RedirectUrisColumn, CreatedAtColumn, ApprovedAtColumn}
+		mutableColumns     = postgres.ColumnList{NameColumn, RedirectUrisColumn, CreatedAtColumn, ApprovedAtColumn}
 		defaultColumns     = postgres.ColumnList{IDColumn, NameColumn, CreatedAtColumn}
 	)
 
@@ -79,6 +81,7 @@ func newMcpClientTableImpl(schemaName, tableName, alias string) mcpClientTable {
 		Name:         NameColumn,
 		RedirectUris: RedirectUrisColumn,
 		CreatedAt:    CreatedAtColumn,
+		ApprovedAt:   ApprovedAtColumn,
 
 		AllColumns:     allColumns,
 		MutableColumns: mutableColumns,

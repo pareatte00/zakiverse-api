@@ -4,9 +4,9 @@ import (
 	"context"
 	"net/http"
 	"net/url"
-	"slices"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/google/uuid"
 	"github.com/zakiverse/zakiverse-api/core/cst"
@@ -55,10 +55,7 @@ func (s *Service) Register(ctx context.Context, param RegisterParam) (Registered
 			return RegisteredClient{}, oauthErr(http.StatusBadRequest, "invalid_redirect_uri", "redirect URI not allowed: "+uri)
 		}
 	}
-	name := strings.TrimSpace(param.ClientName)
-	if len(name) > 100 {
-		name = name[:100]
-	}
+	name := cleanClientName(param.ClientName)
 	if err := s.repository.McpOAuth.DeleteUnusedClients(ctx, s.now().Add(-unusedClientTTL)); err != nil {
 		return RegisteredClient{}, serverErr(err)
 	}
@@ -67,6 +64,20 @@ func (s *Service) Register(ctx context.Context, param RegisterParam) (Registered
 		return RegisteredClient{}, serverErr(err)
 	}
 	return RegisteredClient{ClientID: client.ID.String(), ClientName: client.Name, RedirectURIs: client.RedirectUris, IssuedAt: client.CreatedAt}, nil
+}
+
+// cleanClientName keeps the first 100 characters. Postgres text holds neither NUL
+// nor half a character.
+func cleanClientName(name string) string {
+	name = strings.TrimSpace(strings.ReplaceAll(strings.ToValidUTF8(name, ""), "\x00", ""))
+	if runes := []rune(name); len(runes) > 100 {
+		name = strings.TrimSpace(string(runes[:100]))
+	}
+	return name
+}
+
+func storable(text string) bool {
+	return utf8.ValidString(text) && !strings.Contains(text, "\x00")
 }
 
 type AuthorizeParam struct {
@@ -102,7 +113,7 @@ func (s *Service) Authorize(ctx context.Context, param AuthorizeParam) Authorize
 	if redirectURI == "" && len(client.RedirectUris) == 1 {
 		redirectURI = client.RedirectUris[0]
 	}
-	if !slices.Contains(client.RedirectUris, redirectURI) || !redirectAllowed(redirectURI) {
+	if !redirectRegistered(client.RedirectUris, redirectURI) || !redirectAllowed(redirectURI) {
 		return AuthorizeResult{Fatal: oauthErr(http.StatusBadRequest, "invalid_request", "redirect_uri is not registered for this client")}
 	}
 
@@ -115,7 +126,8 @@ func (s *Service) Authorize(ctx context.Context, param AuthorizeParam) Authorize
 	if param.CodeChallenge == "" || param.CodeChallengeMethod != "S256" {
 		return fail("invalid_request", "PKCE with code_challenge_method=S256 is required")
 	}
-	if len(param.CodeChallenge) != 43 || len(param.State) > 1024 || len(param.Resource) > 2048 {
+	if len(param.CodeChallenge) != 43 || len(param.State) > 1024 || len(param.Resource) > 2048 ||
+		!storable(param.CodeChallenge) || !storable(param.State) || !storable(param.Resource) {
 		return fail("invalid_request", "malformed code_challenge, state or resource")
 	}
 

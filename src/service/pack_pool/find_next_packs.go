@@ -24,7 +24,7 @@ func (s *Service) FindNextPacks(ctx context.Context, id uuid.UUID) ([]modelx.Pac
 		return nil, code.OK()
 	}
 
-	packs, err := s.repository.Pack.FindAllNextByPool(ctx, id, pool.ActiveCount)
+	_, packs, err := currentAndNextPacks(ctx, s.repository, pool)
 	if err != nil {
 		return nil, code.HttpInternalServerError.Err().WithError(trace.Wrap(err))
 	}

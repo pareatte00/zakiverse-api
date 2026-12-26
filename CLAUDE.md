@@ -25,6 +25,7 @@ Order matters; later steps fail if an earlier one was skipped:
 After changing handlers, routes or `core/code/*.go`: run `make gen-api` (and `make gen-code` for codes).
 
 - `make migrate` changes the database named in `.env`. The user runs it; don't run it for them.
+- A database created before migrations existed ("connected database is not clean") needs `make apply-existing` once. `entrypoint.sh` does the same on deploy.
 - Run codegen through `make`. Calling the openapi generator by hand from Git Bash rewrites `-prefix /v1` into a Windows path; the generator refuses that.
 - A new enum value cannot be added and used in the same migration. Split it into two.
 
@@ -73,6 +74,7 @@ The parsers match exact strings. Drift means a broken spec or permission registr
 - Updates bind each field with `binder.JsonOpt(c, "key", request.Field)`, which detects presence by **JSON key** (absent = keep). The request field's type follows the column:
   - **NOT NULL** → `T`, giving `opt.Optional[T]`
   - **Nullable** → `*T`, giving `opt.Optional[*T]` (`null` clears it)
+  - A sent field must pass its rules even when zero, and `null` is refused for a NOT NULL one. Text that may not be blank needs `min=1`.
   - Service `UpdateOneParam` types match the generated `modelx.XPatch{}` exactly. Never bridge `*T` to `T` with a helper.
 - Informational text is `NOT NULL DEFAULT ''` and Go `string`; `""` is the one "empty". Keep NULL for optional refs, timestamps, numbers and a real "unknown vs blank".
 - Errors: `code.X.Err().WithError(err).WithFields(validator.FieldError{Field: Table.Column.Name(), ...})` from service, `response.FromCode(c, codeErr)` in the handler.

@@ -48,6 +48,8 @@ func valueOr[T any](o opt.Optional[T], fallback T) T {
 
 // UpdateOne reschedules the next rotation when any rotation field changes.
 // TimezoneOffset is not stored: it says which timezone RotationHour is in.
+// Switching a pool off clears an open_at that has passed, or the schedule would
+// open it again.
 func (s *Service) UpdateOne(ctx context.Context, id uuid.UUID, param UpdateOneParam) (modelx.PackPool, code.I) {
 	patch := modelx.PackPoolPatch{
 		Name:              param.Name,
@@ -66,7 +68,8 @@ func (s *Service) UpdateOne(ctx context.Context, id uuid.UUID, param UpdateOnePa
 		RotationOrderMode: param.RotationOrderMode,
 		PreviewDays:       param.PreviewDays,
 	}
-	if param.changesRotation() {
+	switchedOff := opt.IsDefined(param.IsActive) && !param.IsActive.V
+	if param.changesRotation() || switchedOff {
 		current, found, err := s.repository.PackPool.FindOneById(ctx, id)
 		if err != nil {
 			return modelx.PackPool{}, code.HttpInternalServerError.Err().WithError(trace.Wrap(err))
@@ -74,13 +77,28 @@ func (s *Service) UpdateOne(ctx context.Context, id uuid.UUID, param UpdateOnePa
 		if !found {
 			return modelx.PackPool{}, code.ModelNotFound.Err()
 		}
-		patch.NextRotationAt = opt.Defined(nextRotationAt(
-			time.Now(),
-			valueOr(param.RotationType, current.RotationType),
-			valueOr(param.RotationDay, current.RotationDay),
-			valueOr(param.RotationHour, current.RotationHour),
-			param.TimezoneOffset.V,
-		))
+		now := time.Now()
+
+		if param.changesRotation() {
+			rotationType := valueOr(param.RotationType, current.RotationType)
+			rotationDay := valueOr(param.RotationDay, current.RotationDay)
+			if codeErr := checkRotationDay(rotationType, rotationDay); !codeErr.OK() {
+				return modelx.PackPool{}, codeErr
+			}
+			patch.NextRotationAt = opt.Defined(nextRotationAt(
+				now,
+				rotationType,
+				rotationDay,
+				valueOr(param.RotationHour, current.RotationHour),
+				param.TimezoneOffset.V,
+			))
+		}
+
+		// RunSchedule opens any inactive pool whose open_at has passed.
+		openAt := valueOr(param.OpenAt, current.OpenAt)
+		if switchedOff && current.IsActive && openAt != nil && !openAt.After(now) {
+			patch.OpenAt = opt.Defined[*time.Time](nil)
+		}
 	}
 
 	updated, found, err := s.repository.PackPool.UpdateOne(ctx, id, patch)

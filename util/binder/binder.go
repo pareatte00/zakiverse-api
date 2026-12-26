@@ -141,11 +141,18 @@ func BindBufferedJson(c *gin.Context, obj any) bool {
 	return true
 }
 
+// ShouldBindBufferedJson is for partial updates, read with JsonOpt. An absent
+// field is skipped, but one that was sent must pass its rules even when it is
+// zero, and only a pointer field may be null.
 func ShouldBindBufferedJson(c *gin.Context, obj any) bool {
 	if !BindBufferedJson(c, obj) {
 		return false
 	}
 	if !validate(c, obj, http.StatusBadRequest) {
+		return false
+	}
+	if fields := validator.ValidateSent(obj, getOrParseJsonMap(c)); len(fields) > 0 {
+		response.Error(c, code.HttpBadRequest, response.NewError().WithFields(fields))
 		return false
 	}
 

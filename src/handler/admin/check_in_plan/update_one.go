@@ -27,8 +27,8 @@ type updateOneUri struct {
 
 // @Request
 type updateOneRequest struct {
-	Code        string     `json:"code" validate:"omitempty,max=50"`
-	Name        string     `json:"name" validate:"omitempty,max=100"`
+	Code        string     `json:"code" validate:"omitempty,min=1,max=50"`
+	Name        string     `json:"name" validate:"omitempty,min=1,max=100"`
 	Description string     `json:"description"`
 	Type        string     `json:"type" validate:"omitempty,oneof=recurring streak calendar"`
 	Interval    int32      `json:"interval" validate:"omitempty,min=1"`

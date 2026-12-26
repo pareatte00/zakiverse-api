@@ -18,4 +18,5 @@ type McpClient struct {
 	Name         string
 	RedirectUris pq.StringArray
 	CreatedAt    time.Time
+	ApprovedAt   *time.Time
 }

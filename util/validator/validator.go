@@ -275,6 +275,44 @@ func Validate(vs any) (isValid bool, fieldErrors []FieldError, validatorError er
 	return false, fieldErrors, nil
 }
 
+// ValidateSent checks the top-level fields a partial update sent, by JSON key.
+// Validate cannot: `omitempty` skips a zero value, so {"interval": 0} passes
+// min=1, and null turns into a zero value.
+func ValidateSent(vs any, sent map[string]any) []FieldError {
+	v := reflect.Indirect(reflect.ValueOf(vs))
+	if v.Kind() != reflect.Struct {
+		return nil
+	}
+
+	var fieldErrors []FieldError
+	for i := range v.NumField() {
+		field := v.Type().Field(i)
+		key, _, _ := strings.Cut(field.Tag.Get("json"), ",")
+		raw, ok := sent[key]
+		if !ok || !field.IsExported() || field.Type.Kind() == reflect.Pointer {
+			continue
+		}
+		if raw == nil {
+			fieldErrors = append(fieldErrors, FieldError{Field: key, Rule: "required"})
+			continue
+		}
+		rules, optional := strings.CutPrefix(field.Tag.Get("validate"), "omitempty,")
+		if !optional || !v.Field(i).IsZero() {
+			continue
+		}
+		var failed validator.ValidationErrors
+		if errors.As(validate.Var(v.Field(i).Interface(), rules), &failed) {
+			fieldErrors = append(fieldErrors, FieldError{
+				Field:           key,
+				RejectedValue:   raw,
+				Rule:            failed[0].Tag(),
+				ConstraintValue: failed[0].Param(),
+			})
+		}
+	}
+	return fieldErrors
+}
+
 var vxiso8601datetimeregexstr = "^(?:[1-9]\\d{3}-(?:(?:0[1-9]|1[0-2])-(?:0[1-9]|1\\d|2[0-8])|(?:0[13-9]|1[0-2])-(?:29|30)|(?:0[13578]|1[02])-31)|(?:[1-9]\\d(?:0[48]|[2468][048]|[13579][26])|(?:[2468][048]|[13579][26])00)-02-29)T(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d{1,9})?(?:Z|[+-][01]\\d:[0-5]\\d)$"
 var vxiso8601datetimeregex = regexp.MustCompile(vxiso8601datetimeregexstr)
 

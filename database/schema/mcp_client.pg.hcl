@@ -24,6 +24,11 @@ table "mcp_client" {
     type    = timestamptz
     default = sql("NOW()")
   }
+  # Set when an admin approves a connection. Such a client keeps its registration.
+  column "approved_at" {
+    null = true
+    type = timestamptz
+  }
 
   primary_key {
     columns = [column.id]

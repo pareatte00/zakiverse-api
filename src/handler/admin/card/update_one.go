@@ -29,8 +29,8 @@ type updateOneUri struct {
 // @Request
 type updateOneRequest struct {
 	Rarity   string            `json:"rarity" validate:"omitempty,oneof=common uncommon rare epic legendary prismatic"`
-	Name     string            `json:"name" validate:"omitempty,max=100"`
-	Image    string            `json:"image" validate:"omitempty,max=500"`
+	Name     string            `json:"name" validate:"omitempty,min=1,max=100"`
+	Image    string            `json:"image" validate:"omitempty,min=1,max=500"`
 	Config   modelx.CardConfig `json:"config"`
 	TagID    uuid.UUID         `json:"tag_id" validate:"omitempty,gouuid"`
 	Favorite int32             `json:"favorite"`

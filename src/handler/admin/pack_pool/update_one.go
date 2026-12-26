@@ -26,7 +26,7 @@ type updateOneUri struct {
 
 // @Request
 type updateOneRequest struct {
-	Name              string     `json:"name" validate:"omitempty,max=100"`
+	Name              string     `json:"name" validate:"omitempty,min=1,max=100"`
 	Description       string     `json:"description"`
 	Image             *string    `json:"image" validate:"omitempty,max=500"`
 	BannerType        string     `json:"banner_type" validate:"omitempty,oneof=standard featured"`
@@ -50,7 +50,7 @@ type updateOneResponse struct {
 }
 
 // @Summary Update a pack pool
-// @Description Changing any rotation field reschedules the next rotation; send timezone_offset with it, because it is not stored.
+// @Description Changing any rotation field reschedules the next rotation; send timezone_offset with it, because it is not stored. Switching an active pool off clears an open_at that has passed, so the schedule does not open it again.
 // @Tag Admin / Pack pool
 func (h Handler) UpdateOne(c *gin.Context) {
 	var uri updateOneUri

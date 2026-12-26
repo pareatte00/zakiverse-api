@@ -27,10 +27,10 @@ type updateOneUri struct {
 
 // @Request
 type updateOneRequest struct {
-	Code          string            `json:"code" validate:"omitempty,max=20"`
-	Name          string            `json:"name" validate:"omitempty,max=100"`
+	Code          string            `json:"code" validate:"omitempty,min=1,max=20"`
+	Name          string            `json:"name" validate:"omitempty,min=1,max=100"`
 	Description   string            `json:"description"`
-	Image         string            `json:"image" validate:"omitempty,max=500"`
+	Image         string            `json:"image" validate:"omitempty,min=1,max=500"`
 	NameImage     *string           `json:"name_image" validate:"omitempty,max=500"`
 	CardsPerPull  int32             `json:"cards_per_pull" validate:"omitempty,min=1,max=20"`
 	SortOrder     int32             `json:"sort_order"`

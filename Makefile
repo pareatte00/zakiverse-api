@@ -7,7 +7,7 @@ export
 MSYS_NO_PATHCONV := 1
 MSYS2_ARG_CONV_EXCL := *
 
-.PHONY: gen gen-core gen-api gen-code gen-jet gen-model gen-patch gen-openapi gen-permission migrate migrate-non-linear apply apply-non-linear diff hash
+.PHONY: gen gen-core gen-api gen-code gen-jet gen-model gen-patch gen-openapi gen-permission migrate migrate-non-linear apply apply-existing apply-non-linear diff hash
 
 gen: gen-core gen-api
 
@@ -52,6 +52,14 @@ apply:
 	atlas migrate apply \
 		--url "postgresql://$(DATABASE_USERNAME):$(DATABASE_PASSWORD)@$(DATABASE_HOST):$(DATABASE_PORT)/$(DATABASE_NAME)?sslmode=$(DATABASE_SSL_MODE)" \
 		--dir "file://database/migrations/"
+
+# Once, for a database created before migrations existed. It holds what the
+# baseline file creates, so only the later files run.
+apply-existing:
+	atlas migrate apply \
+		--url "postgresql://$(DATABASE_USERNAME):$(DATABASE_PASSWORD)@$(DATABASE_HOST):$(DATABASE_PORT)/$(DATABASE_NAME)?sslmode=$(DATABASE_SSL_MODE)" \
+		--dir "file://database/migrations/" \
+		--baseline 20260415000000
 
 apply-non-linear:
 	atlas migrate apply \

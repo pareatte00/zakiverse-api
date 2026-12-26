@@ -1513,7 +1513,7 @@
                   },
                   "title": {
                     "type": "string",
-                    "description": "Validation: omitempty,max=255"
+                    "description": "Validation: omitempty,min=1,max=255"
                   }
                 },
                 "required": [
@@ -3051,7 +3051,7 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "description": "Validation: omitempty,max=50"
+                    "description": "Validation: omitempty,min=1,max=50"
                   }
                 }
               }
@@ -3704,11 +3704,11 @@
                   },
                   "image": {
                     "type": "string",
-                    "description": "Validation: omitempty,max=500"
+                    "description": "Validation: omitempty,min=1,max=500"
                   },
                   "name": {
                     "type": "string",
-                    "description": "Validation: omitempty,max=100"
+                    "description": "Validation: omitempty,min=1,max=100"
                   },
                   "rarity": {
                     "type": "string",
@@ -4833,7 +4833,7 @@
                 "properties": {
                   "code": {
                     "type": "string",
-                    "description": "Validation: omitempty,max=50"
+                    "description": "Validation: omitempty,min=1,max=50"
                   },
                   "description": {
                     "type": "string"
@@ -4856,7 +4856,7 @@
                   },
                   "name": {
                     "type": "string",
-                    "description": "Validation: omitempty,max=100"
+                    "description": "Validation: omitempty,min=1,max=100"
                   },
                   "reset_policy": {
                     "type": "string",
@@ -7346,7 +7346,7 @@
           "Admin / Pack pool"
         ],
         "summary": "Update a pack pool",
-        "description": "Changing any rotation field reschedules the next rotation; send timezone_offset with it, because it is not stored.",
+        "description": "Changing any rotation field reschedules the next rotation; send timezone_offset with it, because it is not stored. Switching an active pool off clears an open_at that has passed, so the schedule does not open it again.",
         "operationId": "AdminPackpoolUpdateOne",
         "parameters": [
           {
@@ -7404,7 +7404,7 @@
                   },
                   "name": {
                     "type": "string",
-                    "description": "Validation: omitempty,max=100"
+                    "description": "Validation: omitempty,min=1,max=100"
                   },
                   "open_at": {
                     "type": "string",
@@ -8745,7 +8745,7 @@
                   },
                   "code": {
                     "type": "string",
-                    "description": "Validation: omitempty,max=20"
+                    "description": "Validation: omitempty,min=1,max=20"
                   },
                   "config": {
                     "$ref": "#/components/schemas/PackConfig"
@@ -8755,11 +8755,11 @@
                   },
                   "image": {
                     "type": "string",
-                    "description": "Validation: omitempty,max=500"
+                    "description": "Validation: omitempty,min=1,max=500"
                   },
                   "name": {
                     "type": "string",
-                    "description": "Validation: omitempty,max=100"
+                    "description": "Validation: omitempty,min=1,max=100"
                   },
                   "name_image": {
                     "type": "string",

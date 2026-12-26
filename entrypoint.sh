@@ -17,11 +17,26 @@ DATABASE_URL="postgres://${DATABASE_USERNAME}:${DATABASE_PASSWORD}@${MIGRATE_HOS
 # Run Atlas migrations. non-linear: a file older than the newest one this
 # database already ran is applied instead of failing the deploy, since branches
 # land in any order and every file must still run once on every database.
+MIGRATIONS_DIR="${MIGRATIONS_DIR:-/app/database/migrations/}"
+migrate() {
+  atlas migrate apply --url "$DATABASE_URL" --dir "file://$MIGRATIONS_DIR" --exec-order non-linear "$@"
+}
+
 echo "Running database migrations..."
-atlas migrate apply \
-  --url "$DATABASE_URL" \
-  --dir "file:///app/database/migrations/" \
-  --exec-order non-linear
+if ! OUTPUT=$(migrate 2>&1); then
+  echo "$OUTPUT"
+  # Databases created before migrations existed already hold what the baseline
+  # file creates, so mark it as run. Any other failure stops the deploy.
+  case "$OUTPUT" in *"database is not clean"*) ;; *) exit 1 ;; esac
+  if ! atlas schema inspect --url "$DATABASE_URL" | grep -q '^table "account_pull_history"'; then
+    echo "The database has tables but is not a Zakiverse one; not migrating it." >&2
+    exit 1
+  fi
+  echo "Existing database without migration history: starting after the baseline."
+  migrate --baseline 20260415000000
+else
+  echo "$OUTPUT"
+fi
 echo "Migrations complete."
 
 # Execute the main process

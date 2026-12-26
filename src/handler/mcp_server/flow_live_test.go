@@ -216,6 +216,20 @@ func TestRemoteConnectFlow(t *testing.T) {
 	if resp := do(t, noRedirect, http.MethodPost, srv.URL+PathMCP, `{}`, map[string]string{"Authorization": "Bearer " + newAccess}); resp.StatusCode != http.StatusUnauthorized {
 		t.Fatalf("disconnected token still works: %d", resp.StatusCode)
 	}
+
+	// 9. An approved client can come back later; one never approved is dropped.
+	readJSON(t, do(t, noRedirect, http.MethodPost, srv.URL+PathRegister, `{"redirect_uris":["`+claudeCallback+`"]}`, nil), &reg)
+	neverApproved, _ := reg["client_id"].(string)
+	if _, err := db.ExecContext(ctx, `UPDATE mcp_client SET created_at = NOW() - INTERVAL '60 days' WHERE id IN ($1, $2)`, clientID, neverApproved); err != nil {
+		t.Fatal(err)
+	}
+	do(t, noRedirect, http.MethodPost, srv.URL+PathRegister, `{"redirect_uris":["`+claudeCallback+`"]}`, nil)
+	for id, want := range map[string]int{clientID: http.StatusFound, neverApproved: http.StatusBadRequest} {
+		q.Set("client_id", id)
+		if resp := do(t, noRedirect, http.MethodGet, srv.URL+PathAuthorize+"?"+q.Encode(), "", nil); resp.StatusCode != want {
+			t.Fatalf("authorize after the clean-up: %d, want %d", resp.StatusCode, want)
+		}
+	}
 }
 
 func do(t *testing.T, client *http.Client, method, target, body string, headers map[string]string) *http.Response {

@@ -18,8 +18,9 @@ const (
 	requestTTL = 10 * time.Minute
 	accessTTL  = time.Hour
 	refreshTTL = 30 * 24 * time.Hour
-	// Registrations that never led to a grant are dropped after this.
-	unusedClientTTL = 24 * time.Hour
+	// Registrations no admin ever approved are dropped after this. AI clients keep
+	// their client_id, so an approved one must stay known.
+	unusedClientTTL = 30 * 24 * time.Hour
 	touchEvery      = time.Minute
 	// Life of the API token minted for one MCP request.
 	callTokenMinutes = 5
@@ -75,4 +76,26 @@ func redirectAllowed(raw string) bool {
 	}
 	host := u.Hostname()
 	return host == "localhost" || host == "127.0.0.1" || host == "::1"
+}
+
+// redirectRegistered matches exactly, except that a loopback URI may use another
+// port: a native app gets whatever port is free on each login (RFC 8252 §7.3).
+func redirectRegistered(registered []string, raw string) bool {
+	if slices.Contains(registered, raw) {
+		return true
+	}
+	want, ok := loopbackWithoutPort(raw)
+	return ok && slices.ContainsFunc(registered, func(uri string) bool {
+		got, ok := loopbackWithoutPort(uri)
+		return ok && got == want
+	})
+}
+
+func loopbackWithoutPort(raw string) (string, bool) {
+	u, err := url.Parse(raw)
+	if err != nil || u.Scheme != "http" || !redirectAllowed(raw) {
+		return "", false
+	}
+	u.Host = u.Hostname()
+	return u.String(), true
 }

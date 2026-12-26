@@ -41,3 +41,31 @@ func TestRedirectAllowlist(t *testing.T) {
 		}
 	}
 }
+
+func TestLoopbackRedirectMayChangePort(t *testing.T) {
+	registered := []string{"http://localhost:41001/callback", "https://claude.ai/api/mcp/auth_callback"}
+	for uri, want := range map[string]bool{
+		"http://localhost:41001/callback":              true,
+		"http://localhost:41002/callback":              true,
+		"http://localhost/callback":                    true,
+		"https://claude.ai/api/mcp/auth_callback":      true,
+		"http://localhost:41002/other":                 false,
+		"http://localhost:41002/callback?x=1":          false,
+		"http://127.0.0.1:41001/callback":              false,
+		"http://user@localhost:41002/callback":         false,
+		"https://claude.ai:8443/api/mcp/auth_callback": false,
+	} {
+		if got := redirectRegistered(registered, uri); got != want {
+			t.Errorf("%s: registered=%v, want %v", uri, got, want)
+		}
+	}
+}
+
+func TestCleanClientName(t *testing.T) {
+	if got := cleanClientName("ab" + strings.Repeat("ก", 120)); got != "ab"+strings.Repeat("ก", 98) {
+		t.Errorf("long Thai name: %q", got)
+	}
+	if got := cleanClientName(" Cla\x00ude\xff "); got != "Claude" {
+		t.Errorf("unstorable characters: %q", got)
+	}
+}
