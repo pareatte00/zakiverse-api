@@ -60,7 +60,7 @@ func peekBody(r *http.Request) (peeked []byte, truncated bool) {
 // secretBody reports whether a request body carries credentials and must never
 // be logged, even with LOG_MODE=development.
 func secretBody(path string) bool {
-	return path == "/v1/auth/discord"
+	return path == "/v1/auth/discord" || path == "/mcp/oauth/token"
 }
 
 // loggableBody renders the body for one log field, or returns false when it is

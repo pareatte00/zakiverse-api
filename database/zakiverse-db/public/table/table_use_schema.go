@@ -15,6 +15,8 @@ func UseSchema(schema string) {
 	Card = Card.FromSchema(schema)
 	CardTag = CardTag.FromSchema(schema)
 	CheckInPlan = CheckInPlan.FromSchema(schema)
+	McpClient = McpClient.FromSchema(schema)
+	McpGrant = McpGrant.FromSchema(schema)
 	Pack = Pack.FromSchema(schema)
 	PackCard = PackCard.FromSchema(schema)
 	PackPool = PackPool.FromSchema(schema)

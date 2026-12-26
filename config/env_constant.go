@@ -35,6 +35,9 @@ type ConfigConstantApplication struct {
 	RateLimitPerSecond int      `mapstructure:"rate_limit_per_second" validate:"required"`
 	Timeout            int      `mapstructure:"timeout" validate:"required"`
 	EnableDocs         bool     `mapstructure:"enable_docs"`
+	// BackOfficeUrl is the dashboard origin admins approve AI clients on.
+	// Empty turns the admin MCP server (/mcp) off.
+	BackOfficeUrl string `mapstructure:"back_office_url" validate:"omitempty,url"`
 }
 
 type ConfigConstantDatabase struct {
@@ -82,6 +85,7 @@ func initConstant() ConfigConstant {
 			RateLimitPerSecond: envInt("RATE_LIMIT_PER_SECOND", 100),
 			Timeout:            envInt("TIMEOUT", 30),
 			EnableDocs:         envBool("ENABLE_DOCS", true),
+			BackOfficeUrl:      envString("BACKOFFICE_URL", ""),
 		},
 		Database: ConfigConstantDatabase{
 			MaxOpenConnection:     envInt("DB_MAX_OPEN_CONNECTION", 25),

@@ -212,6 +212,7 @@ func TestRequestLogLeavesBodyReadableByHandler(t *testing.T) {
 func TestSecretBodiesAreNeverLogged(t *testing.T) {
 	for path, want := range map[string]bool{
 		"/v1/auth/discord": true,
+		"/mcp/oauth/token": true,
 		"/v1/admin/pack":   false,
 	} {
 		if got := secretBody(path); got != want {

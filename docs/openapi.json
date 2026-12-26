@@ -27,6 +27,9 @@
       "name": "Admin / CheckIn plan"
     },
     {
+      "name": "Admin / MCP"
+    },
+    {
       "name": "Admin / Pack"
     },
     {
@@ -61,7 +64,7 @@
     }
   ],
   "paths": {
-    "C:/Program Files/Git/v1/account/me": {
+    "/v1/account/me": {
       "get": {
         "tags": [
           "Account"
@@ -210,7 +213,7 @@
         ]
       }
     },
-    "C:/Program Files/Git/v1/account/me/balance": {
+    "/v1/account/me/balance": {
       "get": {
         "tags": [
           "Account"
@@ -329,7 +332,7 @@
         ]
       }
     },
-    "C:/Program Files/Git/v1/account/me/card": {
+    "/v1/account/me/card": {
       "get": {
         "tags": [
           "Account"
@@ -467,7 +470,7 @@
         ]
       }
     },
-    "C:/Program Files/Git/v1/admin/account/{id}/card": {
+    "/v1/admin/account/{id}/card": {
       "post": {
         "tags": [
           "Admin / User card"
@@ -683,10 +686,10 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "POST:C:/Program Files/Git/v1/admin/account/:id/card"
+        "x-permission": "POST:/v1/admin/account/:id/card"
       }
     },
-    "C:/Program Files/Git/v1/admin/account/{id}/card/{card_id}": {
+    "/v1/admin/account/{id}/card/{card_id}": {
       "delete": {
         "tags": [
           "Admin / User card"
@@ -878,10 +881,10 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "DELETE:C:/Program Files/Git/v1/admin/account/:id/card/:card_id"
+        "x-permission": "DELETE:/v1/admin/account/:id/card/:card_id"
       }
     },
-    "C:/Program Files/Git/v1/admin/anime": {
+    "/v1/admin/anime": {
       "get": {
         "tags": [
           "Admin / Anime"
@@ -1056,7 +1059,7 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "GET:C:/Program Files/Git/v1/admin/anime"
+        "x-permission": "GET:/v1/admin/anime"
       },
       "post": {
         "tags": [
@@ -1277,10 +1280,10 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "POST:C:/Program Files/Git/v1/admin/anime"
+        "x-permission": "POST:/v1/admin/anime"
       }
     },
-    "C:/Program Files/Git/v1/admin/anime/{id}": {
+    "/v1/admin/anime/{id}": {
       "get": {
         "tags": [
           "Admin / Anime"
@@ -1466,7 +1469,7 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "GET:C:/Program Files/Git/v1/admin/anime/:id"
+        "x-permission": "GET:/v1/admin/anime/:id"
       },
       "put": {
         "tags": [
@@ -1690,7 +1693,7 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "PUT:C:/Program Files/Git/v1/admin/anime/:id"
+        "x-permission": "PUT:/v1/admin/anime/:id"
       },
       "delete": {
         "tags": [
@@ -1905,10 +1908,10 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "DELETE:C:/Program Files/Git/v1/admin/anime/:id"
+        "x-permission": "DELETE:/v1/admin/anime/:id"
       }
     },
-    "C:/Program Files/Git/v1/admin/card": {
+    "/v1/admin/card": {
       "get": {
         "tags": [
           "Admin / Card"
@@ -2139,7 +2142,7 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "GET:C:/Program Files/Git/v1/admin/card"
+        "x-permission": "GET:/v1/admin/card"
       },
       "post": {
         "tags": [
@@ -2437,10 +2440,10 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "POST:C:/Program Files/Git/v1/admin/card"
+        "x-permission": "POST:/v1/admin/card"
       }
     },
-    "C:/Program Files/Git/v1/admin/card-tag": {
+    "/v1/admin/card-tag": {
       "get": {
         "tags": [
           "Admin / Card tag"
@@ -2615,7 +2618,7 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "GET:C:/Program Files/Git/v1/admin/card-tag"
+        "x-permission": "GET:/v1/admin/card-tag"
       },
       "post": {
         "tags": [
@@ -2823,10 +2826,10 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "POST:C:/Program Files/Git/v1/admin/card-tag"
+        "x-permission": "POST:/v1/admin/card-tag"
       }
     },
-    "C:/Program Files/Git/v1/admin/card-tag/{id}": {
+    "/v1/admin/card-tag/{id}": {
       "get": {
         "tags": [
           "Admin / Card tag"
@@ -3012,7 +3015,7 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "GET:C:/Program Files/Git/v1/admin/card-tag/:id"
+        "x-permission": "GET:/v1/admin/card-tag/:id"
       },
       "put": {
         "tags": [
@@ -3255,7 +3258,7 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "PUT:C:/Program Files/Git/v1/admin/card-tag/:id"
+        "x-permission": "PUT:/v1/admin/card-tag/:id"
       },
       "delete": {
         "tags": [
@@ -3470,10 +3473,10 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "DELETE:C:/Program Files/Git/v1/admin/card-tag/:id"
+        "x-permission": "DELETE:/v1/admin/card-tag/:id"
       }
     },
-    "C:/Program Files/Git/v1/admin/card/{id}": {
+    "/v1/admin/card/{id}": {
       "get": {
         "tags": [
           "Admin / Card"
@@ -3659,7 +3662,7 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "GET:C:/Program Files/Git/v1/admin/card/:id"
+        "x-permission": "GET:/v1/admin/card/:id"
       },
       "put": {
         "tags": [
@@ -3934,7 +3937,7 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "PUT:C:/Program Files/Git/v1/admin/card/:id"
+        "x-permission": "PUT:/v1/admin/card/:id"
       },
       "delete": {
         "tags": [
@@ -4149,10 +4152,10 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "DELETE:C:/Program Files/Git/v1/admin/card/:id"
+        "x-permission": "DELETE:/v1/admin/card/:id"
       }
     },
-    "C:/Program Files/Git/v1/admin/check-in-plan": {
+    "/v1/admin/check-in-plan": {
       "get": {
         "tags": [
           "Admin / CheckIn plan"
@@ -4335,7 +4338,7 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "GET:C:/Program Files/Git/v1/admin/check-in-plan"
+        "x-permission": "GET:/v1/admin/check-in-plan"
       },
       "post": {
         "tags": [
@@ -4605,10 +4608,10 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "POST:C:/Program Files/Git/v1/admin/check-in-plan"
+        "x-permission": "POST:/v1/admin/check-in-plan"
       }
     },
-    "C:/Program Files/Git/v1/admin/check-in-plan/{id}": {
+    "/v1/admin/check-in-plan/{id}": {
       "get": {
         "tags": [
           "Admin / CheckIn plan"
@@ -4794,7 +4797,7 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "GET:C:/Program Files/Git/v1/admin/check-in-plan/:id"
+        "x-permission": "GET:/v1/admin/check-in-plan/:id"
       },
       "put": {
         "tags": [
@@ -5096,7 +5099,7 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "PUT:C:/Program Files/Git/v1/admin/check-in-plan/:id"
+        "x-permission": "PUT:/v1/admin/check-in-plan/:id"
       },
       "delete": {
         "tags": [
@@ -5311,10 +5314,731 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "DELETE:C:/Program Files/Git/v1/admin/check-in-plan/:id"
+        "x-permission": "DELETE:/v1/admin/check-in-plan/:id"
       }
     },
-    "C:/Program Files/Git/v1/admin/pack": {
+    "/v1/admin/mcp/connections": {
+      "get": {
+        "tags": [
+          "Admin / MCP"
+        ],
+        "summary": "List my AI connections",
+        "description": "The AI clients connected to the admin MCP server as the signed-in admin.",
+        "operationId": "AdminMCPFindConnections",
+        "parameters": [
+          {
+            "name": "X-Locale",
+            "in": "header",
+            "description": "Response language (defaults to en)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "debug": {
+                      "type": "string"
+                    },
+                    "meta": {
+                      "description": "Optional metadata"
+                    },
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdminMcpConnectionResponse"
+                      }
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "timestamp",
+                    "version"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-401",
+                                "AUTH-001"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-403"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-500"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-permission": "GET:/v1/admin/mcp/connections"
+      }
+    },
+    "/v1/admin/mcp/connections/{id}": {
+      "delete": {
+        "tags": [
+          "Admin / MCP"
+        ],
+        "summary": "Disconnect one of my AI connections",
+        "description": "Its tokens stop working at once; the AI client must connect again.",
+        "operationId": "AdminMCPDeleteConnection",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Validation: required,uuid"
+            }
+          },
+          {
+            "name": "X-Locale",
+            "in": "header",
+            "description": "Response language (defaults to en)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "debug": {
+                      "type": "string"
+                    },
+                    "meta": {
+                      "description": "Optional metadata"
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "timestamp",
+                    "version"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-401",
+                                "AUTH-001"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-403"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "MCP-002"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-500"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-permission": "DELETE:/v1/admin/mcp/connections/:id"
+      }
+    },
+    "/v1/admin/mcp/requests/{id}": {
+      "get": {
+        "tags": [
+          "Admin / MCP"
+        ],
+        "summary": "Get a pending AI connection request",
+        "description": "What the dashboard shows before an admin connects an AI client (Claude) to the admin MCP server as themselves.",
+        "operationId": "AdminMCPFindRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Validation: required,uuid"
+            }
+          },
+          {
+            "name": "X-Locale",
+            "in": "header",
+            "description": "Response language (defaults to en)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "debug": {
+                      "type": "string"
+                    },
+                    "meta": {
+                      "description": "Optional metadata"
+                    },
+                    "payload": {
+                      "$ref": "#/components/schemas/AdminMcpFindRequestResponse"
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "timestamp",
+                    "version"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-401",
+                                "AUTH-001"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-403"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "MCP-001"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-500"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-permission": "GET:/v1/admin/mcp/requests/:id"
+      }
+    },
+    "/v1/admin/mcp/requests/{id}/approve": {
+      "post": {
+        "tags": [
+          "Admin / MCP"
+        ],
+        "summary": "Approve an AI connection request",
+        "description": "Connects the AI client to the admin MCP server as the signed-in admin, with exactly that admin's permissions.",
+        "operationId": "AdminMCPApproveRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Validation: required,uuid"
+            }
+          },
+          {
+            "name": "X-Locale",
+            "in": "header",
+            "description": "Response language (defaults to en)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "debug": {
+                      "type": "string"
+                    },
+                    "meta": {
+                      "description": "Optional metadata"
+                    },
+                    "payload": {
+                      "$ref": "#/components/schemas/AdminMcpApproveRequestResponse"
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "timestamp",
+                    "version"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-401",
+                                "AUTH-001"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-403"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "MCP-001"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-500"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-permission": "POST:/v1/admin/mcp/requests/:id/approve"
+      }
+    },
+    "/v1/admin/pack": {
       "get": {
         "tags": [
           "Admin / Pack"
@@ -5507,7 +6231,7 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "GET:C:/Program Files/Git/v1/admin/pack"
+        "x-permission": "GET:/v1/admin/pack"
       },
       "post": {
         "tags": [
@@ -5757,10 +6481,10 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "POST:C:/Program Files/Git/v1/admin/pack"
+        "x-permission": "POST:/v1/admin/pack"
       }
     },
-    "C:/Program Files/Git/v1/admin/pack-pool": {
+    "/v1/admin/pack-pool": {
       "get": {
         "tags": [
           "Admin / Pack pool"
@@ -5956,7 +6680,7 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "GET:C:/Program Files/Git/v1/admin/pack-pool"
+        "x-permission": "GET:/v1/admin/pack-pool"
       },
       "post": {
         "tags": [
@@ -6216,10 +6940,10 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "POST:C:/Program Files/Git/v1/admin/pack-pool"
+        "x-permission": "POST:/v1/admin/pack-pool"
       }
     },
-    "C:/Program Files/Git/v1/admin/pack-pool/reorder": {
+    "/v1/admin/pack-pool/reorder": {
       "put": {
         "tags": [
           "Admin / Pack pool"
@@ -6426,10 +7150,10 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "PUT:C:/Program Files/Git/v1/admin/pack-pool/reorder"
+        "x-permission": "PUT:/v1/admin/pack-pool/reorder"
       }
     },
-    "C:/Program Files/Git/v1/admin/pack-pool/{id}": {
+    "/v1/admin/pack-pool/{id}": {
       "get": {
         "tags": [
           "Admin / Pack pool"
@@ -6615,7 +7339,7 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "GET:C:/Program Files/Git/v1/admin/pack-pool/:id"
+        "x-permission": "GET:/v1/admin/pack-pool/:id"
       },
       "put": {
         "tags": [
@@ -6908,7 +7632,7 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "PUT:C:/Program Files/Git/v1/admin/pack-pool/:id"
+        "x-permission": "PUT:/v1/admin/pack-pool/:id"
       },
       "delete": {
         "tags": [
@@ -7092,10 +7816,10 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "DELETE:C:/Program Files/Git/v1/admin/pack-pool/:id"
+        "x-permission": "DELETE:/v1/admin/pack-pool/:id"
       }
     },
-    "C:/Program Files/Git/v1/admin/pack-pool/{id}/packs": {
+    "/v1/admin/pack-pool/{id}/packs": {
       "put": {
         "tags": [
           "Admin / Pack pool"
@@ -7312,10 +8036,10 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "PUT:C:/Program Files/Git/v1/admin/pack-pool/:id/packs"
+        "x-permission": "PUT:/v1/admin/pack-pool/:id/packs"
       }
     },
-    "C:/Program Files/Git/v1/admin/pack-pool/{id}/packs/reorder": {
+    "/v1/admin/pack-pool/{id}/packs/reorder": {
       "put": {
         "tags": [
           "Admin / Pack pool"
@@ -7552,10 +8276,10 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "PUT:C:/Program Files/Git/v1/admin/pack-pool/:id/packs/reorder"
+        "x-permission": "PUT:/v1/admin/pack-pool/:id/packs/reorder"
       }
     },
-    "C:/Program Files/Git/v1/admin/pack-pool/{id}/rotation/reorder": {
+    "/v1/admin/pack-pool/{id}/rotation/reorder": {
       "put": {
         "tags": [
           "Admin / Pack pool"
@@ -7792,10 +8516,10 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "PUT:C:/Program Files/Git/v1/admin/pack-pool/:id/rotation/reorder"
+        "x-permission": "PUT:/v1/admin/pack-pool/:id/rotation/reorder"
       }
     },
-    "C:/Program Files/Git/v1/admin/pack/{id}": {
+    "/v1/admin/pack/{id}": {
       "get": {
         "tags": [
           "Admin / Pack"
@@ -7981,7 +8705,7 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "GET:C:/Program Files/Git/v1/admin/pack/:id"
+        "x-permission": "GET:/v1/admin/pack/:id"
       },
       "put": {
         "tags": [
@@ -8265,7 +8989,7 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "PUT:C:/Program Files/Git/v1/admin/pack/:id"
+        "x-permission": "PUT:/v1/admin/pack/:id"
       },
       "delete": {
         "tags": [
@@ -8449,10 +9173,10 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "DELETE:C:/Program Files/Git/v1/admin/pack/:id"
+        "x-permission": "DELETE:/v1/admin/pack/:id"
       }
     },
-    "C:/Program Files/Git/v1/admin/pack/{id}/cards": {
+    "/v1/admin/pack/{id}/cards": {
       "post": {
         "tags": [
           "Admin / Pack"
@@ -8674,7 +9398,7 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "POST:C:/Program Files/Git/v1/admin/pack/:id/cards"
+        "x-permission": "POST:/v1/admin/pack/:id/cards"
       },
       "delete": {
         "tags": [
@@ -8861,10 +9585,10 @@
             "BearerAuth": []
           }
         ],
-        "x-permission": "DELETE:C:/Program Files/Git/v1/admin/pack/:id/cards"
+        "x-permission": "DELETE:/v1/admin/pack/:id/cards"
       }
     },
-    "C:/Program Files/Git/v1/anime": {
+    "/v1/anime": {
       "get": {
         "tags": [
           "Anime"
@@ -9011,7 +9735,7 @@
         ]
       }
     },
-    "C:/Program Files/Git/v1/anime/{id}": {
+    "/v1/anime/{id}": {
       "get": {
         "tags": [
           "Anime"
@@ -9169,7 +9893,7 @@
         ]
       }
     },
-    "C:/Program Files/Git/v1/auth/discord": {
+    "/v1/auth/discord": {
       "post": {
         "tags": [
           "Auth"
@@ -9344,7 +10068,7 @@
         "security": []
       }
     },
-    "C:/Program Files/Git/v1/card": {
+    "/v1/card": {
       "get": {
         "tags": [
           "Card"
@@ -9547,7 +10271,7 @@
         ]
       }
     },
-    "C:/Program Files/Git/v1/card-tag": {
+    "/v1/card-tag": {
       "get": {
         "tags": [
           "CardTag"
@@ -9694,7 +10418,7 @@
         ]
       }
     },
-    "C:/Program Files/Git/v1/card/{id}": {
+    "/v1/card/{id}": {
       "get": {
         "tags": [
           "Card"
@@ -9852,7 +10576,7 @@
         ]
       }
     },
-    "C:/Program Files/Git/v1/check-in": {
+    "/v1/check-in": {
       "get": {
         "tags": [
           "CheckIn"
@@ -9975,7 +10699,7 @@
         ]
       }
     },
-    "C:/Program Files/Git/v1/check-in/{id}": {
+    "/v1/check-in/{id}": {
       "post": {
         "tags": [
           "CheckIn"
@@ -10165,7 +10889,7 @@
         ]
       }
     },
-    "C:/Program Files/Git/v1/pack": {
+    "/v1/pack": {
       "get": {
         "tags": [
           "Pack"
@@ -10312,7 +11036,7 @@
         ]
       }
     },
-    "C:/Program Files/Git/v1/pack-pool/active": {
+    "/v1/pack-pool/active": {
       "get": {
         "tags": [
           "PackPool"
@@ -10435,7 +11159,7 @@
         ]
       }
     },
-    "C:/Program Files/Git/v1/pack-pool/{id}": {
+    "/v1/pack-pool/{id}": {
       "get": {
         "tags": [
           "PackPool"
@@ -10594,7 +11318,7 @@
         ]
       }
     },
-    "C:/Program Files/Git/v1/pack-pool/{id}/next-packs": {
+    "/v1/pack-pool/{id}/next-packs": {
       "get": {
         "tags": [
           "PackPool"
@@ -10756,7 +11480,7 @@
         ]
       }
     },
-    "C:/Program Files/Git/v1/pack/{id}": {
+    "/v1/pack/{id}": {
       "get": {
         "tags": [
           "Pack"
@@ -10914,7 +11638,7 @@
         ]
       }
     },
-    "C:/Program Files/Git/v1/pack/{id}/history": {
+    "/v1/pack/{id}/history": {
       "get": {
         "tags": [
           "Pack"
@@ -11061,7 +11785,7 @@
         ]
       }
     },
-    "C:/Program Files/Git/v1/pack/{id}/pity": {
+    "/v1/pack/{id}/pity": {
       "get": {
         "tags": [
           "Pack"
@@ -11222,7 +11946,7 @@
         ]
       }
     },
-    "C:/Program Files/Git/v1/pack/{id}/pull": {
+    "/v1/pack/{id}/pull": {
       "post": {
         "tags": [
           "Pack"
@@ -11437,7 +12161,7 @@
         ]
       }
     },
-    "C:/Program Files/Git/v1/profile": {
+    "/v1/profile": {
       "get": {
         "tags": [
           "Profile"
@@ -11584,7 +12308,7 @@
         ]
       }
     },
-    "C:/Program Files/Git/v1/profile/me": {
+    "/v1/profile/me": {
       "get": {
         "tags": [
           "Profile"
@@ -11944,7 +12668,7 @@
         ]
       }
     },
-    "C:/Program Files/Git/v1/profile/{identifier}": {
+    "/v1/profile/{identifier}": {
       "get": {
         "tags": [
           "Profile"
@@ -12741,6 +13465,87 @@
           "sort_order",
           "created_at",
           "updated_at"
+        ]
+      },
+      "AdminMcpApproveRequestResponse": {
+        "type": "object",
+        "properties": {
+          "redirect_url": {
+            "type": "string",
+            "description": "Send the browser here; it carries the one-time code back to the AI client."
+          }
+        },
+        "required": [
+          "redirect_url"
+        ]
+      },
+      "AdminMcpConnectionResponse": {
+        "type": "object",
+        "properties": {
+          "approved_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "client_name": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The connection lapses here unless the AI client keeps using it.",
+            "nullable": true
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "last_used_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "client_name",
+          "created_at"
+        ]
+      },
+      "AdminMcpFindRequestResponse": {
+        "type": "object",
+        "properties": {
+          "client_name": {
+            "type": "string",
+            "description": "Name the AI client registered with. Self-declared; redirect_uri is what is checked."
+          },
+          "deny_url": {
+            "type": "string",
+            "description": "Send the browser here to decline."
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "redirect_uri": {
+            "type": "string",
+            "description": "Where the code goes after approval: one of the allowlisted AI-client callbacks."
+          }
+        },
+        "required": [
+          "id",
+          "client_name",
+          "redirect_uri",
+          "expires_at",
+          "deny_url"
         ]
       },
       "AdminPackAddCardsRequestItem": {

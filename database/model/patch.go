@@ -6,6 +6,7 @@ import (
 
 	"github.com/go-jet/jet/v2/postgres"
 	"github.com/google/uuid"
+	"github.com/lib/pq"
 	jetmodel "github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/model"
 	"github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/table"
 	opt "github.com/zakiverse/zakiverse-api/util/optional"
@@ -211,6 +212,108 @@ func (p CheckInPlanPatch) SetClause() (postgres.ColumnList, []any) {
 	if opt.IsDefined(p.SortOrder) {
 		cols = append(cols, table.CheckInPlan.SortOrder)
 		vals = append(vals, p.SortOrder.V)
+	}
+
+	return cols, vals
+}
+
+type McpClientPatch struct {
+	Name         opt.Optional[string]
+	RedirectUris opt.Optional[pq.StringArray]
+}
+
+func (p McpClientPatch) SetClause() (postgres.ColumnList, []any) {
+	var cols postgres.ColumnList
+	var vals []any
+
+	if opt.IsDefined(p.Name) {
+		cols = append(cols, table.McpClient.Name)
+		vals = append(vals, p.Name.V)
+	}
+	if opt.IsDefined(p.RedirectUris) {
+		cols = append(cols, table.McpClient.RedirectUris)
+		vals = append(vals, p.RedirectUris.V)
+	}
+
+	return cols, vals
+}
+
+type McpGrantPatch struct {
+	ClientID         opt.Optional[uuid.UUID]
+	AccountID        opt.Optional[*uuid.UUID]
+	RedirectURI      opt.Optional[string]
+	CodeChallenge    opt.Optional[string]
+	State            opt.Optional[string]
+	Resource         opt.Optional[string]
+	RequestExpiresAt opt.Optional[time.Time]
+	CodeHash         opt.Optional[*string]
+	AccessHash       opt.Optional[*string]
+	AccessExpiresAt  opt.Optional[*time.Time]
+	RefreshHash      opt.Optional[*string]
+	RefreshExpiresAt opt.Optional[*time.Time]
+	ApprovedAt       opt.Optional[*time.Time]
+	LastUsedAt       opt.Optional[*time.Time]
+}
+
+func (p McpGrantPatch) SetClause() (postgres.ColumnList, []any) {
+	var cols postgres.ColumnList
+	var vals []any
+
+	if opt.IsDefined(p.ClientID) {
+		cols = append(cols, table.McpGrant.ClientID)
+		vals = append(vals, p.ClientID.V)
+	}
+	if opt.IsDefined(p.AccountID) {
+		cols = append(cols, table.McpGrant.AccountID)
+		vals = append(vals, p.AccountID.V)
+	}
+	if opt.IsDefined(p.RedirectURI) {
+		cols = append(cols, table.McpGrant.RedirectURI)
+		vals = append(vals, p.RedirectURI.V)
+	}
+	if opt.IsDefined(p.CodeChallenge) {
+		cols = append(cols, table.McpGrant.CodeChallenge)
+		vals = append(vals, p.CodeChallenge.V)
+	}
+	if opt.IsDefined(p.State) {
+		cols = append(cols, table.McpGrant.State)
+		vals = append(vals, p.State.V)
+	}
+	if opt.IsDefined(p.Resource) {
+		cols = append(cols, table.McpGrant.Resource)
+		vals = append(vals, p.Resource.V)
+	}
+	if opt.IsDefined(p.RequestExpiresAt) {
+		cols = append(cols, table.McpGrant.RequestExpiresAt)
+		vals = append(vals, p.RequestExpiresAt.V)
+	}
+	if opt.IsDefined(p.CodeHash) {
+		cols = append(cols, table.McpGrant.CodeHash)
+		vals = append(vals, p.CodeHash.V)
+	}
+	if opt.IsDefined(p.AccessHash) {
+		cols = append(cols, table.McpGrant.AccessHash)
+		vals = append(vals, p.AccessHash.V)
+	}
+	if opt.IsDefined(p.AccessExpiresAt) {
+		cols = append(cols, table.McpGrant.AccessExpiresAt)
+		vals = append(vals, p.AccessExpiresAt.V)
+	}
+	if opt.IsDefined(p.RefreshHash) {
+		cols = append(cols, table.McpGrant.RefreshHash)
+		vals = append(vals, p.RefreshHash.V)
+	}
+	if opt.IsDefined(p.RefreshExpiresAt) {
+		cols = append(cols, table.McpGrant.RefreshExpiresAt)
+		vals = append(vals, p.RefreshExpiresAt.V)
+	}
+	if opt.IsDefined(p.ApprovedAt) {
+		cols = append(cols, table.McpGrant.ApprovedAt)
+		vals = append(vals, p.ApprovedAt.V)
+	}
+	if opt.IsDefined(p.LastUsedAt) {
+		cols = append(cols, table.McpGrant.LastUsedAt)
+		vals = append(vals, p.LastUsedAt.V)
 	}
 
 	return cols, vals

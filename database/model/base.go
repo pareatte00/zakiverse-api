@@ -18,6 +18,10 @@ type CardTag jetmodel.CardTag
 
 type CheckInPlan jetmodel.CheckInPlan
 
+type McpClient jetmodel.McpClient
+
+type McpGrant jetmodel.McpGrant
+
 type Pack jetmodel.Pack
 
 type PackCard jetmodel.PackCard

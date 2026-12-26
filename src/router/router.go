@@ -28,6 +28,7 @@ func Bind(d Dependency) {
 	if d.Config.Application.EnableDocs {
 		Docs(router, d.Middleware)
 	}
+	McpServer(router, d.Service)
 
 	v1 := router.Group("v1")
 	v1.Use(d.Middleware.AuthSystemServiceKey)
@@ -69,6 +70,12 @@ func Bind(d Dependency) {
 		Service:    d.Service,
 	})
 	CheckInPlan(v1, CheckInPlanDependency{
+		Config:     d.Config,
+		Credential: d.Credential,
+		Middleware: d.Middleware,
+		Service:    d.Service,
+	})
+	Mcp(v1, McpDependency{
 		Config:     d.Config,
 		Credential: d.Credential,
 		Middleware: d.Middleware,

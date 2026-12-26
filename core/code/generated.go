@@ -153,6 +153,20 @@ func init() {
 			locale.TH: "ข้อมูลอ้างอิงไม่ถูกต้อง",
 		},
 	})
+	reg(McpRequestNotFound, Definition{
+		StatusCode: 404,
+		Message: map[locale.Locale]string{
+			locale.EN: "This AI connection request was not found or has expired; start again from the AI client",
+			locale.TH: "ไม่พบคำขอเชื่อมต่อ AI นี้หรือหมดอายุแล้ว เริ่มใหม่จากแอป AI",
+		},
+	})
+	reg(McpConnectionNotFound, Definition{
+		StatusCode: 404,
+		Message: map[locale.Locale]string{
+			locale.EN: "AI connection not found",
+			locale.TH: "ไม่พบการเชื่อมต่อ AI",
+		},
+	})
 	reg(PackNotActive, Definition{
 		StatusCode: 400,
 		Message: map[locale.Locale]string{

@@ -11,6 +11,7 @@ import (
 	"github.com/zakiverse/zakiverse-api/src/repository/card"
 	cardtag "github.com/zakiverse/zakiverse-api/src/repository/card_tag"
 	checkinplan "github.com/zakiverse/zakiverse-api/src/repository/check_in_plan"
+	mcpoauth "github.com/zakiverse/zakiverse-api/src/repository/mcp_oauth"
 	"github.com/zakiverse/zakiverse-api/src/repository/pack"
 	packcard "github.com/zakiverse/zakiverse-api/src/repository/pack_card"
 	packpool "github.com/zakiverse/zakiverse-api/src/repository/pack_pool"
@@ -40,6 +41,7 @@ type Repository struct {
 	Card            *card.Repository
 	CardTag         *cardtag.Repository
 	CheckInPlan     *checkinplan.Repository
+	McpOAuth        *mcpoauth.Repository
 	Pack            *pack.Repository
 	PackCard        *packcard.Repository
 	PackPool        *packpool.Repository
@@ -63,6 +65,7 @@ func New(d Dependency) *Repository {
 		Card:            card.New(d.Database),
 		CardTag:         cardtag.New(d.Database),
 		CheckInPlan:     checkinplan.New(d.Database),
+		McpOAuth:        mcpoauth.New(d.Database),
 		Pack:            pack.New(d.Database),
 		PackCard:        packcard.New(d.Database),
 		PackPool:        packpool.New(d.Database),
@@ -91,6 +94,7 @@ func (r *Repository) Tx(tx *sql.Tx) *Repository {
 		Card:            card.New(tx),
 		CardTag:         cardtag.New(tx),
 		CheckInPlan:     checkinplan.New(tx),
+		McpOAuth:        mcpoauth.New(tx),
 		Pack:            pack.New(tx),
 		PackCard:        packcard.New(tx),
 		PackPool:        packpool.New(tx),

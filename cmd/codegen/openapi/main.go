@@ -62,6 +62,11 @@ func main() {
 	flag.StringVar(&serverURL, "server", "http://localhost:8080", "Server URL")
 	flag.Parse()
 
+	// Git Bash rewrites a bare "/v1" argument to "C:/Program Files/Git/v1".
+	if !strings.HasPrefix(apiVersionPrefix, "/") {
+		log.Fatalf("openapi: -prefix must start with /, got %q (in Git Bash set MSYS_NO_PATHCONV=1, or use make gen-openapi)", apiVersionPrefix)
+	}
+
 	root := "."
 	module := codegen.ReadModuleName()
 

@@ -12,6 +12,7 @@ import (
 	cardtag "github.com/zakiverse/zakiverse-api/src/service/card_tag"
 	checkin "github.com/zakiverse/zakiverse-api/src/service/check_in"
 	checkinplan "github.com/zakiverse/zakiverse-api/src/service/check_in_plan"
+	mcpoauth "github.com/zakiverse/zakiverse-api/src/service/mcp_oauth"
 	"github.com/zakiverse/zakiverse-api/src/service/monitoring"
 	"github.com/zakiverse/zakiverse-api/src/service/pack"
 	packpool "github.com/zakiverse/zakiverse-api/src/service/pack_pool"
@@ -35,6 +36,7 @@ type Service struct {
 	CardTag     *cardtag.Service
 	CheckIn     *checkin.Service
 	CheckInPlan *checkinplan.Service
+	McpOAuth    *mcpoauth.Service
 	Monitoring  *monitoring.Service
 	Pack        *pack.Service
 	PackPool    *packpool.Service
@@ -80,6 +82,11 @@ func New(d Dependency) *Service {
 			Config:     d.Config,
 			Credential: d.Credential,
 			Database:   d.Database,
+			Repository: d.Repository,
+		}),
+		McpOAuth: mcpoauth.New(mcpoauth.Dependency{
+			Config:     d.Config,
+			Credential: d.Credential,
 			Repository: d.Repository,
 		}),
 		Monitoring: monitoring.New(monitoring.Dependency{Repository: d.Repository}),
