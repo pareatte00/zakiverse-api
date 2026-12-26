@@ -18,19 +18,19 @@ type packTable struct {
 
 	// Columns
 	ID                  postgres.ColumnString
+	Code                postgres.ColumnString
 	Name                postgres.ColumnString
 	Description         postgres.ColumnString
 	Image               postgres.ColumnString
+	NameImage           postgres.ColumnString
 	CardsPerPull        postgres.ColumnInteger
+	SortOrder           postgres.ColumnInteger
 	Config              postgres.ColumnString
+	PoolID              postgres.ColumnString
+	RotationOrder       postgres.ColumnInteger
+	LastPoolActivatedAt postgres.ColumnTimestampz
 	CreatedAt           postgres.ColumnTimestampz
 	UpdatedAt           postgres.ColumnTimestampz
-	Code                postgres.ColumnString
-	NameImage           postgres.ColumnString
-	SortOrder           postgres.ColumnInteger
-	PoolID              postgres.ColumnString
-	LastPoolActivatedAt postgres.ColumnTimestampz
-	RotationOrder       postgres.ColumnInteger
 
 	AllColumns     postgres.ColumnList
 	MutableColumns postgres.ColumnList
@@ -73,22 +73,22 @@ func newPackTable(schemaName, tableName, alias string) *PackTable {
 func newPackTableImpl(schemaName, tableName, alias string) packTable {
 	var (
 		IDColumn                  = postgres.StringColumn("id")
+		CodeColumn                = postgres.StringColumn("code")
 		NameColumn                = postgres.StringColumn("name")
 		DescriptionColumn         = postgres.StringColumn("description")
 		ImageColumn               = postgres.StringColumn("image")
+		NameImageColumn           = postgres.StringColumn("name_image")
 		CardsPerPullColumn        = postgres.IntegerColumn("cards_per_pull")
+		SortOrderColumn           = postgres.IntegerColumn("sort_order")
 		ConfigColumn              = postgres.StringColumn("config")
+		PoolIDColumn              = postgres.StringColumn("pool_id")
+		RotationOrderColumn       = postgres.IntegerColumn("rotation_order")
+		LastPoolActivatedAtColumn = postgres.TimestampzColumn("last_pool_activated_at")
 		CreatedAtColumn           = postgres.TimestampzColumn("created_at")
 		UpdatedAtColumn           = postgres.TimestampzColumn("updated_at")
-		CodeColumn                = postgres.StringColumn("code")
-		NameImageColumn           = postgres.StringColumn("name_image")
-		SortOrderColumn           = postgres.IntegerColumn("sort_order")
-		PoolIDColumn              = postgres.StringColumn("pool_id")
-		LastPoolActivatedAtColumn = postgres.TimestampzColumn("last_pool_activated_at")
-		RotationOrderColumn       = postgres.IntegerColumn("rotation_order")
-		allColumns                = postgres.ColumnList{IDColumn, NameColumn, DescriptionColumn, ImageColumn, CardsPerPullColumn, ConfigColumn, CreatedAtColumn, UpdatedAtColumn, CodeColumn, NameImageColumn, SortOrderColumn, PoolIDColumn, LastPoolActivatedAtColumn, RotationOrderColumn}
-		mutableColumns            = postgres.ColumnList{NameColumn, DescriptionColumn, ImageColumn, CardsPerPullColumn, ConfigColumn, CreatedAtColumn, UpdatedAtColumn, CodeColumn, NameImageColumn, SortOrderColumn, PoolIDColumn, LastPoolActivatedAtColumn, RotationOrderColumn}
-		defaultColumns            = postgres.ColumnList{IDColumn, CardsPerPullColumn, ConfigColumn, CreatedAtColumn, UpdatedAtColumn, CodeColumn, SortOrderColumn}
+		allColumns                = postgres.ColumnList{IDColumn, CodeColumn, NameColumn, DescriptionColumn, ImageColumn, NameImageColumn, CardsPerPullColumn, SortOrderColumn, ConfigColumn, PoolIDColumn, RotationOrderColumn, LastPoolActivatedAtColumn, CreatedAtColumn, UpdatedAtColumn}
+		mutableColumns            = postgres.ColumnList{CodeColumn, NameColumn, DescriptionColumn, ImageColumn, NameImageColumn, CardsPerPullColumn, SortOrderColumn, ConfigColumn, PoolIDColumn, RotationOrderColumn, LastPoolActivatedAtColumn, CreatedAtColumn, UpdatedAtColumn}
+		defaultColumns            = postgres.ColumnList{IDColumn, CodeColumn, DescriptionColumn, CardsPerPullColumn, SortOrderColumn, ConfigColumn, CreatedAtColumn, UpdatedAtColumn}
 	)
 
 	return packTable{
@@ -96,19 +96,19 @@ func newPackTableImpl(schemaName, tableName, alias string) packTable {
 
 		//Columns
 		ID:                  IDColumn,
+		Code:                CodeColumn,
 		Name:                NameColumn,
 		Description:         DescriptionColumn,
 		Image:               ImageColumn,
+		NameImage:           NameImageColumn,
 		CardsPerPull:        CardsPerPullColumn,
+		SortOrder:           SortOrderColumn,
 		Config:              ConfigColumn,
+		PoolID:              PoolIDColumn,
+		RotationOrder:       RotationOrderColumn,
+		LastPoolActivatedAt: LastPoolActivatedAtColumn,
 		CreatedAt:           CreatedAtColumn,
 		UpdatedAt:           UpdatedAtColumn,
-		Code:                CodeColumn,
-		NameImage:           NameImageColumn,
-		SortOrder:           SortOrderColumn,
-		PoolID:              PoolIDColumn,
-		LastPoolActivatedAt: LastPoolActivatedAtColumn,
-		RotationOrder:       RotationOrderColumn,
 
 		AllColumns:     allColumns,
 		MutableColumns: mutableColumns,

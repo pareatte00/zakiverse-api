@@ -1,44 +1,56 @@
-package card_tag
+package cardtag
 
 import (
 	"context"
 
 	"github.com/go-jet/jet/v2/postgres"
-	"github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/model"
+	"github.com/zakiverse/zakiverse-api/core/pagination"
+	modelx "github.com/zakiverse/zakiverse-api/database/model"
 	. "github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/table"
+	"github.com/zakiverse/zakiverse-api/src/repository/filter"
+	"github.com/zakiverse/zakiverse-api/src/repository/model"
 	"github.com/zakiverse/zakiverse-api/util/trace"
 )
 
 type FindAllParam struct {
-	Search string
-	Limit  int64
-	Offset int64
+	Pagination pagination.Param
+	Search     *string
 }
 
-func (r *Repository) FindAll(ctx context.Context, param FindAllParam) ([]model.CardTag, error) {
-	var dest []model.CardTag
+type FindAllResult struct {
+	Data       []modelx.CardTag
+	Pagination pagination.Param
+}
 
-	var where postgres.BoolExpression
-	if param.Search != "" {
-		search := postgres.String("%" + param.Search + "%")
-		where = postgres.LOWER(CardTag.Name).LIKE(postgres.LOWER(search))
+func (r *Repository) FindAll(ctx context.Context, param FindAllParam) (result FindAllResult, err error) {
+	where := param.Where()
+
+	var countDest model.Count
+	countStmt := countDest.SelectStmt().FROM(CardTag).WHERE(where)
+	if err = countStmt.QueryContext(ctx, r.db, &countDest); err != nil {
+		return result, trace.Wrap(err)
+	}
+
+	result.Pagination = param.Pagination.SetTotalItems(countDest.Count)
+	if param.Pagination.Offset() >= countDest.Count {
+		return result, nil
 	}
 
 	stmt := postgres.SELECT(CardTag.AllColumns).
-		FROM(CardTag)
+		FROM(CardTag).
+		WHERE(where).
+		ORDER_BY(CardTag.Name.ASC(), CardTag.ID.ASC()).
+		LIMIT(param.Pagination.PageSize()).
+		OFFSET(param.Pagination.Offset())
 
-	if where != nil {
-		stmt = stmt.WHERE(where)
+	if err = stmt.QueryContext(ctx, r.db, &result.Data); err != nil {
+		return result, trace.Wrap(err)
 	}
+	return result, nil
+}
 
-	stmt = stmt.ORDER_BY(CardTag.Name.ASC()).
-		LIMIT(param.Limit).
-		OFFSET(param.Offset)
-
-	err := stmt.QueryContext(ctx, r.db, &dest)
-	if err != nil {
-		return dest, trace.Wrap(err)
-	}
-
-	return dest, nil
+func (p FindAllParam) Where() postgres.BoolExpression {
+	return filter.And(
+		filter.ILike(p.Search, CardTag.Name),
+	)
 }

@@ -16,12 +16,12 @@ type Card struct {
 	ID        uuid.UUID `sql:"primary_key"`
 	MalID     int32
 	AnimeID   uuid.UUID
+	Rarity    CardRarity
 	Name      string
 	Image     string
-	CreatedAt time.Time
-	UpdatedAt time.Time
-	Rarity    CardRarity
 	Config    string
 	TagID     uuid.UUID
 	Favorite  int32
+	CreatedAt time.Time
+	UpdatedAt time.Time
 }

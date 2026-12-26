@@ -16,7 +16,7 @@ type Anime struct {
 	ID         uuid.UUID `sql:"primary_key"`
 	MalID      int32
 	Title      string
-	Synopsis   *string
+	Synopsis   string
 	CoverImage *string
 	CreatedAt  time.Time
 	UpdatedAt  time.Time

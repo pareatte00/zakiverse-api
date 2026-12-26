@@ -14,39 +14,37 @@ import (
 	"github.com/shopspring/decimal"
 )
 
-const (
-	errNonStructReceived = "a non struct is received"
-	errReflectError      = "reflect field error"
-	errEmptyTagValue     = "value of tag '%s' in field '%s' is empty"
-)
+const errNonStructReceived = "a non struct is received"
 
 const (
-	tagRequired          = "required"
-	tagEmail             = "email"
-	tagMin               = "min"
-	tagMax               = "max"
-	tagUUID              = "uuid"
-	tagUUID4             = "uuid4"
-	tagOneOf             = "oneof"
-	tagHttpUrl           = "http_url"
-	tagBase64            = "base64"
-	tagStartsWith        = "startswith"
-	tagEndsWith          = "endswith"
-	tagJwt               = "jwt"
+	// tagRequired          = "required"
+	// tagEmail             = "email"
+	// tagMin               = "min"
+	// tagMax               = "max"
+	// tagUUID              = "uuid"
+	// tagUUID4             = "uuid4"
+	// tagOneOf             = "oneof"
+	// tagHttpUrl           = "http_url"
+	// tagBase64            = "base64"
+	// tagStartsWith        = "startswith"
+	// tagEndsWith          = "endswith"
+	// tagJwt               = "jwt"
+	// tagDateTime          = "datetime"
+	// tagAlpha             = "alpha"
+	// tagIso3166Alpha2     = "iso3166_alpha2"
+	// tagIso3166Alpha3     = "iso3166_alpha3"
 	tagE164              = "e164"
-	tagDateTime          = "datetime"
-	tagAlpha             = "alpha"
-	tagIso3166Alpha2     = "iso3166_alpha2"
-	tagIso3166Alpha3     = "iso3166_alpha3"
 	tagIso8601Datetime   = "iso8601datetime"
 	tagIso8601NoTimezone = "iso8601notz"
 	tagGoUUID            = "gouuid"
 	tagGoTime            = "gotime"
 	tagDate              = "date"
+	tagBirthdate         = "birthdate"
 	tagTime              = "time"
 	tagAlphaSpace        = "alpha_space"
 	tagAlphaSpaceTH      = "alpha_space_th"
 	tagAlphaTH           = "alpha_th"
+	tagAlphaNumTH        = "alphanum_th"
 	tagUniqueField       = "uniquefield"
 	tagSplitOneOf        = "splitoneof"
 	tagSplitUUID         = "splituuid"
@@ -62,9 +60,10 @@ const (
 )
 
 type FieldError struct {
-	Field    string `json:"field"`
-	Value    any    `json:"value"`
-	ErrorMsg string `json:"error_message"`
+	Field           string `json:"field"`
+	RejectedValue   any    `json:"rejected_value"`
+	Rule            string `json:"rule,omitempty"`
+	ConstraintValue string `json:"constraint_value,omitempty"`
 }
 
 var validate *validator.Validate
@@ -78,10 +77,12 @@ func init() {
 	validate.RegisterValidation(tagIso8601Datetime, vxiso8601datetime)
 	validate.RegisterValidation(tagIso8601NoTimezone, vxiso8601notimezone)
 	validate.RegisterValidation(tagDate, vxdate)
+	validate.RegisterValidation(tagBirthdate, vxbirthdate)
 	validate.RegisterValidation(tagTime, vxtime)
 	validate.RegisterValidation(tagAlphaSpace, vxalphaspace)
 	validate.RegisterValidation(tagAlphaSpaceTH, vxalphaspaceth)
 	validate.RegisterValidation(tagAlphaTH, vxalphath)
+	validate.RegisterValidation(tagAlphaNumTH, vxalphanumth)
 	validate.RegisterValidation(tagUniqueField, vxuniquefield)
 	validate.RegisterValidation(tagSplitOneOf, vxsplitoneof)
 	validate.RegisterValidation(tagSplitUUID, vxsplituuid)
@@ -94,87 +95,6 @@ func init() {
 	validate.RegisterValidation(tagDecimalLt, vxdlt)
 	validate.RegisterValidation(tagDecimalLte, vxdlte)
 	validate.RegisterValidation(tagDecimalNe, vxdne)
-}
-
-func getErrorMessage(errTag string, errParam any) string {
-	switch errTag {
-	case tagRequired:
-		return "this field is required"
-	case tagEmail:
-		return "this field must be a valid email address"
-	case tagMin:
-		return fmt.Sprintf("this field must be at least %s characters", errParam)
-	case tagMax:
-		return fmt.Sprintf("this field must be not longer than %s characters", errParam)
-	case tagUUID:
-		return "this field must be a valid UUID"
-	case tagUUID4:
-		return "this field must be a valid UUID4"
-	case tagOneOf:
-		return fmt.Sprintf("this field must be one of %s", strings.Replace(errParam.(string), " ", ",", -1))
-	case tagHttpUrl:
-		return "this field must be a valid URL"
-	case tagBase64:
-		return "this field must be a valid base64 string"
-	case tagStartsWith:
-		return fmt.Sprintf("this field must be start with %s", errParam)
-	case tagEndsWith:
-		return fmt.Sprintf("this field must be end with %s", errParam)
-	case tagJwt:
-		return "this field must be a valid JWT"
-	case tagE164:
-		return "this field must be a valid E.164 phone number"
-	case tagDateTime:
-		return "this field must be a valid datetime"
-	case tagDate:
-		return "This field must be a valid date"
-	case tagTime:
-		return "This field must be a valid time"
-	case tagGoUUID:
-		return "This field must be a valid uuid.UUID"
-	case tagGoTime:
-		return "This field must be a valid time.Time"
-	case tagIso8601Datetime:
-		return "This field must be a valid ISO8601 datetime"
-	case tagIso8601NoTimezone:
-		return "This field must be a valid ISO8601 datetime without timezone"
-	case tagIso3166Alpha2:
-		return "This field must be a valid ISO3166 alpha-2 country code"
-	case tagIso3166Alpha3:
-		return "This field must be a valid ISO3166 alpha-3 country code"
-	case tagAlpha:
-		return "This field must contain letters only"
-	case tagAlphaSpace:
-		return "this field must contain letters and spaces only"
-	case tagAlphaSpaceTH:
-		return "this field must contain letters and spaces only"
-	case tagAlphaTH:
-		return "this field must contain letters only"
-	case tagSplitOneOf:
-		return fmt.Sprintf("this field must be one of %s", strings.Replace(errParam.(string), " ", ",", -1))
-	case tagSplitUUID:
-		return "this field must be a valid UUID"
-	case tagAllOrNone:
-		return fmt.Sprintf("Required all %s or none", errParam)
-	case tagDecimal:
-		return "this field must be a valid 2 points decimal"
-	case tagUnsignedDecimal:
-		return "this field must be a valid decimal"
-	case tagDecimalEq:
-		return fmt.Sprintf("this field must be a decimal and equal %s", errParam)
-	case tagDecimalGt:
-		return fmt.Sprintf("this field must be a decimal and greater than %s", errParam)
-	case tagDecimalGte:
-		return fmt.Sprintf("this field must be a decimal and greater than or equal %s", errParam)
-	case tagDecimalLt:
-		return fmt.Sprintf("this field must be a decimal and less than %s", errParam)
-	case tagDecimalLte:
-		return fmt.Sprintf("this field must be a decimal and less than or equal %s", errParam)
-	case tagDecimalNe:
-		return fmt.Sprintf("this field must be a decimal and not equal %s", errParam)
-	}
-
-	return "this field is invalid"
 }
 
 var extractIndexRegex = regexp.MustCompile(`\[(\d+)\]$`)
@@ -191,8 +111,8 @@ func extractIndex(s string) (string, string) {
 var defaultTags = []string{"json", "form", "uri", "header", "mapstructure"}
 
 func findField(t reflect.Type, name string) (reflect.StructField, bool) {
-	for i := 0; i < t.NumField(); i++ {
-		f := t.Field(i)
+	for f := range t.Fields() {
+		f := f
 
 		if f.Name == name {
 			return f, true
@@ -200,7 +120,7 @@ func findField(t reflect.Type, name string) (reflect.StructField, bool) {
 
 		if f.Anonymous {
 			ft := f.Type
-			for ft.Kind() == reflect.Ptr {
+			for ft.Kind() == reflect.Pointer {
 				ft = ft.Elem()
 			}
 
@@ -214,79 +134,70 @@ func findField(t reflect.Type, name string) (reflect.StructField, bool) {
 	return reflect.StructField{}, false
 }
 
-type GetFieldNameParam struct {
-	Struct    any
-	FieldName string
-	TagName   []string
-}
-
-func getFieldName(config GetFieldNameParam) (string, bool, error) {
-	t := reflect.TypeOf(config.Struct)
-	for t.Kind() == reflect.Ptr {
+// structField dereferences t to a struct type and locates name on it,
+// including fields promoted through embedded structs.
+func structField(t reflect.Type, name string) (reflect.StructField, bool) {
+	if t == nil {
+		return reflect.StructField{}, false
+	}
+	for t.Kind() == reflect.Pointer {
 		t = t.Elem()
 	}
-
 	if t.Kind() != reflect.Struct {
-		return "", false, errors.New(errReflectError)
+		return reflect.StructField{}, false
 	}
-
-	field, ok := findField(t, config.FieldName)
-	if !ok {
-		return config.FieldName, false, nil
-	}
-
-	for _, tag := range config.TagName {
-		if v := field.Tag.Get(tag); v != "" {
-			return v, true, nil
-		}
-	}
-
-	return config.FieldName, false, nil
+	return findField(t, name)
 }
 
-func getInnerStruct(errorStruct any, fieldName string) any {
-	if errorStruct == nil {
+func getFieldName(t reflect.Type, fieldName string, tags []string) string {
+	field, ok := structField(t, fieldName)
+	if !ok {
+		return fieldName
+	}
+	for _, tag := range tags {
+		if v := field.Tag.Get(tag); v != "" {
+			return v
+		}
+	}
+	return fieldName
+}
+
+// getInnerType resolves the struct type behind fieldName, unwrapping pointers
+// and slice/array elements. Navigation stays at the type level on purpose:
+// reflect values reached through unexported embedded fields are read-only and
+// panic on Interface(), but types carry no such restriction.
+func getInnerType(t reflect.Type, fieldName string) reflect.Type {
+	field, ok := structField(t, fieldName)
+	if !ok {
 		return nil
 	}
 
-	v := reflect.ValueOf(errorStruct)
-	for v.Kind() == reflect.Ptr {
-		v = v.Elem()
+	ft := field.Type
+	for ft.Kind() == reflect.Pointer {
+		ft = ft.Elem()
 	}
-
-	if v.Kind() != reflect.Struct {
-		return nil
-	}
-
-	f := v.FieldByName(fieldName)
-	if f.IsValid() {
-		if f.Kind() == reflect.Slice || f.Kind() == reflect.Array {
-			if f.Len() == 0 {
-				return nil
-			}
-			f = f.Index(0)
-		}
-
-		if f.Kind() == reflect.Struct {
-			return f.Interface()
+	if ft.Kind() == reflect.Slice || ft.Kind() == reflect.Array {
+		ft = ft.Elem()
+		for ft.Kind() == reflect.Pointer {
+			ft = ft.Elem()
 		}
 	}
 
-	for i := 0; i < v.NumField(); i++ {
-		sf := v.Type().Field(i)
-		if !sf.Anonymous {
-			continue
-		}
-
-		fv := v.Field(i)
-		if fv.Kind() == reflect.Struct {
-			if inner := getInnerStruct(fv.Interface(), fieldName); inner != nil {
-				return inner
-			}
-		}
+	if ft.Kind() == reflect.Struct {
+		return ft
 	}
-
 	return nil
+}
+
+// safeValue guards FieldError.Value(), which panics for values the validator
+// captured through unexported embedded fields.
+func safeValue(ferr validator.FieldError) (v any) {
+	defer func() {
+		if recover() != nil {
+			v = nil
+		}
+	}()
+	return ferr.Value()
 }
 
 func Validate(vs any) (isValid bool, fieldErrors []FieldError, validatorError error) {
@@ -301,7 +212,7 @@ func Validate(vs any) (isValid bool, fieldErrors []FieldError, validatorError er
 	}
 
 	t := reflect.TypeOf(vs)
-	for t.Kind() == reflect.Ptr {
+	for t.Kind() == reflect.Pointer {
 		t = t.Elem()
 	}
 
@@ -320,7 +231,7 @@ func Validate(vs any) (isValid bool, fieldErrors []FieldError, validatorError er
 	}
 
 	for _, ferr := range validationErrors {
-		errorStruct := vs
+		errorType := t
 
 		structInfo := strings.Split(ferr.StructNamespace(), ".")
 		if len(structInfo) <= 1 {
@@ -335,51 +246,29 @@ func Validate(vs any) (isValid bool, fieldErrors []FieldError, validatorError er
 				continue
 			}
 			if fieldIndex >= 2 {
-				errorStruct = getInnerStruct(errorStruct, prevOriginalFieldName)
+				errorType = getInnerType(errorType, prevOriginalFieldName)
 			}
 
 			fieldNamePattern, indexPattern := extractIndex(originalFieldName)
+			prevOriginalFieldName = fieldNamePattern
 
-			fieldName, _, errGetFieldName := getFieldName(GetFieldNameParam{
-				Struct:    errorStruct,
-				FieldName: fieldNamePattern,
-				TagName:   defaultTags,
-			})
-			if errGetFieldName != nil {
-				return false, nil, errGetFieldName
+			// Embedded structs are flattened on the wire — skip their segment.
+			if field, ok := structField(errorType, fieldNamePattern); ok && field.Anonymous {
+				continue
 			}
 
-			innerErrFieldName := fieldName + indexPattern
-			if fieldIndex >= 2 {
+			innerErrFieldName := getFieldName(errorType, fieldNamePattern, defaultTags) + indexPattern
+			if errFieldName != "" {
 				innerErrFieldName = "." + innerErrFieldName
 			}
-
 			errFieldName += innerErrFieldName
-			prevOriginalFieldName = fieldNamePattern
-		}
-
-		// --- Resolve error message ---
-		customMessage, foundCustomTag, errCustom := getFieldName(GetFieldNameParam{
-			Struct:    errorStruct,
-			FieldName: prevOriginalFieldName,
-			TagName:   []string{"validateErrorMessage"},
-		})
-
-		if errCustom != nil || !foundCustomTag {
-			customMessage = getErrorMessage(ferr.Tag(), ferr.Param())
-		} else {
-			switch customMessage {
-			case "HIDE":
-				customMessage = ""
-			case "DEFAULT":
-				customMessage = "this field is invalid"
-			}
 		}
 
 		fieldErrors = append(fieldErrors, FieldError{
-			Field:    errFieldName,
-			Value:    ferr.Value(),
-			ErrorMsg: customMessage,
+			Field:           errFieldName,
+			RejectedValue:   safeValue(ferr),
+			Rule:            ferr.Tag(),
+			ConstraintValue: ferr.Param(),
 		})
 	}
 
@@ -403,7 +292,7 @@ func vxiso8601notimezone(fl validator.FieldLevel) bool {
 func vxgotime(fl validator.FieldLevel) bool {
 	field := fl.Field()
 
-	if field.Kind() == reflect.Ptr {
+	if field.Kind() == reflect.Pointer {
 		if field.IsNil() {
 			return true
 		}
@@ -421,6 +310,13 @@ func vxgotime(fl validator.FieldLevel) bool {
 func vxgouuid(fl validator.FieldLevel) bool {
 	field := fl.Field()
 
+	if field.Kind() == reflect.Pointer {
+		if field.IsNil() {
+			return true
+		}
+		field = field.Elem()
+	}
+
 	t, ok := field.Interface().(uuid.UUID)
 	if !ok {
 		return false
@@ -434,6 +330,14 @@ var vxdateregex = regexp.MustCompile(vxdateregexstr)
 
 func vxdate(fl validator.FieldLevel) bool {
 	return vxdateregex.MatchString(fl.Field().String())
+}
+
+var vxyearregex = regexp.MustCompile(`^[1-9]\d{3}$`)
+
+// vxbirthdate accepts a full date or a year alone.
+func vxbirthdate(fl validator.FieldLevel) bool {
+	s := fl.Field().String()
+	return vxdateregex.MatchString(s) || vxyearregex.MatchString(s)
 }
 
 var vxtimeregexstr = `^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,9})?$`
@@ -479,6 +383,17 @@ var vxalphathregex = regexp.MustCompile(vxalphathregexstr)
 // Ref regex https://www.ninenik.com/%E0%B9%81%E0%B8%99%E0%B8%A7%E0%B8%97%E0%B8%B2%E0%B8%87%E0%B8%95%E0%B8%A3%E0%B8%A7%E0%B8%88%E0%B8%82%E0%B9%89%E0%B8%AD%E0%B8%A1%E0%B8%B9%E0%B8%A5%E0%B9%80%E0%B8%89%E0%B8%9E%E0%B8%B2%E0%B8%B0%E0%B8%A0%E0%B8%B2%E0%B8%A9%E0%B8%B2%E0%B9%84%E0%B8%97%E0%B8%A2_%E0%B8%A0%E0%B8%B2%E0%B8%A9%E0%B8%B2%E0%B8%AD%E0%B8%B1%E0%B8%87%E0%B8%81%E0%B8%A4%E0%B8%A9%E0%B8%94%E0%B9%89%E0%B8%A7%E0%B8%A2_Regular_Expression-877.html
 func vxalphath(fl validator.FieldLevel) bool {
 	return vxalphathregex.MatchString(fl.Field().String())
+}
+
+// Latin letters, digits and Thai — and deliberately nothing else. No space, no
+// underscore, no punctuation, and no zero-width or combining characters from
+// outside the Thai block, which is what stops invisible-character evasion of the
+// username word filter before it starts.
+var vxalphanumthregexstr = `^[a-zA-Z0-9ก-๏]+$`
+var vxalphanumthregex = regexp.MustCompile(vxalphanumthregexstr)
+
+func vxalphanumth(fl validator.FieldLevel) bool {
+	return vxalphanumthregex.MatchString(fl.Field().String())
 }
 
 func vxuniquefield(fl validator.FieldLevel) bool {
@@ -529,9 +444,9 @@ func vxsplitoneof(fl validator.FieldLevel) bool {
 
 	optionStr := fl.Param()
 	options := strings.Split(optionStr, " ")
-	v2 := strings.Split(v, ",")
+	v2 := strings.SplitSeq(v, ",")
 
-	for _, v3 := range v2 {
+	for v3 := range v2 {
 		if slices.Contains(options, v3) {
 			return true
 		}
@@ -586,7 +501,7 @@ func isemptyvalue(value any) bool {
 		return v.Len() == 0
 	case reflect.Map:
 		return v.Len() == 0
-	case reflect.Ptr:
+	case reflect.Pointer:
 		return v.IsNil()
 	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
 		return v.Int() == 0
@@ -604,9 +519,9 @@ func vxsplituuid(fl validator.FieldLevel) bool {
 		return false
 	}
 
-	v2 := strings.Split(v, ",")
+	v2 := strings.SplitSeq(v, ",")
 
-	for _, v3 := range v2 {
+	for v3 := range v2 {
 		if _, ok := uuid.Parse(v3); ok != nil {
 			return false
 		}

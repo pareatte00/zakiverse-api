@@ -3,7 +3,7 @@ package router
 import (
 	"github.com/gin-gonic/gin"
 	"github.com/zakiverse/zakiverse-api/config"
-	"github.com/zakiverse/zakiverse-api/src/handler/account"
+	clientaccount "github.com/zakiverse/zakiverse-api/src/handler/client/account"
 	"github.com/zakiverse/zakiverse-api/src/middleware"
 	"github.com/zakiverse/zakiverse-api/src/service"
 )
@@ -16,16 +16,16 @@ type AccountDependency struct {
 }
 
 func Account(router *gin.RouterGroup, d AccountDependency) {
-	handler := account.New(account.Dependency{
+	clientHandler := clientaccount.New(clientaccount.Dependency{
 		Config:     d.Config,
 		Credential: d.Credential,
 		Service:    d.Service,
 	})
 
-	r := router.Group("account")
-	r.POST("auth/discord", handler.AuthDiscord)
-	auth := r.Use(d.Middleware.AuthJWT)
+	auth := router.Group("account", d.Middleware.AuthJWT)
 	{
-		auth.GET("me", handler.FindOneById)
+		auth.GET("me", clientHandler.Me)
+		auth.GET("me/balance", clientHandler.MyBalance)
+		auth.GET("me/card", clientHandler.MyCards)
 	}
 }

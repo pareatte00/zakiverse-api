@@ -6,6 +6,18 @@ import (
 	"github.com/zakiverse/zakiverse-api/config"
 	"github.com/zakiverse/zakiverse-api/src/outbound"
 	"github.com/zakiverse/zakiverse-api/src/repository"
+	"github.com/zakiverse/zakiverse-api/src/service/account"
+	"github.com/zakiverse/zakiverse-api/src/service/anime"
+	"github.com/zakiverse/zakiverse-api/src/service/card"
+	cardtag "github.com/zakiverse/zakiverse-api/src/service/card_tag"
+	checkin "github.com/zakiverse/zakiverse-api/src/service/check_in"
+	checkinplan "github.com/zakiverse/zakiverse-api/src/service/check_in_plan"
+	"github.com/zakiverse/zakiverse-api/src/service/monitoring"
+	"github.com/zakiverse/zakiverse-api/src/service/pack"
+	packpool "github.com/zakiverse/zakiverse-api/src/service/pack_pool"
+	userbalance "github.com/zakiverse/zakiverse-api/src/service/user_balance"
+	usercard "github.com/zakiverse/zakiverse-api/src/service/user_card"
+	userprofile "github.com/zakiverse/zakiverse-api/src/service/user_profile"
 )
 
 type Dependency struct {
@@ -17,43 +29,89 @@ type Dependency struct {
 }
 
 type Service struct {
-	config     config.ConfigConstant
-	credential config.ConfigCredential
-	database   *sql.DB
-	repository *repository.Repository
-	outbound   *outbound.Outbound
-
-	Account        *AccountService
-	AccountBalance *AccountBalanceService
-	Anime          *AnimeService
-	Card           *CardService
-	AccountCard    *AccountCardService
-	CardTag        *CardTagService
-	CheckIn        *CheckInService
-	Pack           *PackService
-	PackPool       *PackPoolService
-	Profile        *ProfileService
+	Account     *account.Service
+	Anime       *anime.Service
+	Card        *card.Service
+	CardTag     *cardtag.Service
+	CheckIn     *checkin.Service
+	CheckInPlan *checkinplan.Service
+	Monitoring  *monitoring.Service
+	Pack        *pack.Service
+	PackPool    *packpool.Service
+	UserBalance *userbalance.Service
+	UserCard    *usercard.Service
+	UserProfile *userprofile.Service
 }
 
 func New(d Dependency) *Service {
-	service := &Service{
-		config:     d.Config,
-		credential: d.Credential,
-		database:   d.Database,
-		repository: d.Repository,
-		outbound:   d.Outbound,
+	return &Service{
+		Account: account.New(account.Dependency{
+			Config:     d.Config,
+			Credential: d.Credential,
+			Database:   d.Database,
+			Repository: d.Repository,
+			Outbound:   d.Outbound,
+		}),
+		Anime: anime.New(anime.Dependency{
+			Config:     d.Config,
+			Credential: d.Credential,
+			Database:   d.Database,
+			Repository: d.Repository,
+		}),
+		Card: card.New(card.Dependency{
+			Config:     d.Config,
+			Credential: d.Credential,
+			Database:   d.Database,
+			Repository: d.Repository,
+		}),
+		CardTag: cardtag.New(cardtag.Dependency{
+			Config:     d.Config,
+			Credential: d.Credential,
+			Database:   d.Database,
+			Repository: d.Repository,
+		}),
+		CheckIn: checkin.New(checkin.Dependency{
+			Config:     d.Config,
+			Credential: d.Credential,
+			Database:   d.Database,
+			Repository: d.Repository,
+		}),
+		CheckInPlan: checkinplan.New(checkinplan.Dependency{
+			Config:     d.Config,
+			Credential: d.Credential,
+			Database:   d.Database,
+			Repository: d.Repository,
+		}),
+		Monitoring: monitoring.New(monitoring.Dependency{Repository: d.Repository}),
+		Pack: pack.New(pack.Dependency{
+			Config:     d.Config,
+			Credential: d.Credential,
+			Database:   d.Database,
+			Repository: d.Repository,
+		}),
+		PackPool: packpool.New(packpool.Dependency{
+			Config:     d.Config,
+			Credential: d.Credential,
+			Database:   d.Database,
+			Repository: d.Repository,
+		}),
+		UserBalance: userbalance.New(userbalance.Dependency{
+			Config:     d.Config,
+			Credential: d.Credential,
+			Database:   d.Database,
+			Repository: d.Repository,
+		}),
+		UserCard: usercard.New(usercard.Dependency{
+			Config:     d.Config,
+			Credential: d.Credential,
+			Database:   d.Database,
+			Repository: d.Repository,
+		}),
+		UserProfile: userprofile.New(userprofile.Dependency{
+			Config:     d.Config,
+			Credential: d.Credential,
+			Database:   d.Database,
+			Repository: d.Repository,
+		}),
 	}
-
-	service.Account = &AccountService{service: service}
-	service.AccountBalance = &AccountBalanceService{service: service}
-	service.Anime = &AnimeService{service: service}
-	service.Card = &CardService{service: service}
-	service.CardTag = &CardTagService{service: service}
-	service.AccountCard = &AccountCardService{service: service}
-	service.CheckIn = &CheckInService{service: service}
-	service.Pack = &PackService{service: service}
-	service.PackPool = &PackPoolService{service: service}
-	service.Profile = &ProfileService{service: service}
-
-	return service
 }

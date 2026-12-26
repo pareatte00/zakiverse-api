@@ -1,8 +1,10 @@
-package check_in_plan
+package checkinplan
 
 import (
 	"context"
+	"time"
 
+	modelx "github.com/zakiverse/zakiverse-api/database/model"
 	"github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/model"
 	. "github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/table"
 	"github.com/zakiverse/zakiverse-api/util/trace"
@@ -11,21 +13,19 @@ import (
 type CreateOneParam struct {
 	Code        string
 	Name        string
-	Description *string
-	Type        string
+	Description string
+	Type        model.CheckInType
 	Interval    int32
 	MaxClaims   int32
 	Rewards     string
-	ResetPolicy string
+	ResetPolicy model.CheckInResetPolicy
 	IsActive    bool
-	StartsAt    interface{}
-	EndsAt      interface{}
+	StartsAt    *time.Time
+	EndsAt      *time.Time
 	SortOrder   int32
 }
 
-func (r *Repository) CreateOne(ctx context.Context, param CreateOneParam) (model.CheckInPlan, error) {
-	var dest model.CheckInPlan
-
+func (r *Repository) CreateOne(ctx context.Context, param CreateOneParam) (row modelx.CheckInPlan, err error) {
 	stmt := CheckInPlan.INSERT(
 		CheckInPlan.Code,
 		CheckInPlan.Name,
@@ -39,25 +39,23 @@ func (r *Repository) CreateOne(ctx context.Context, param CreateOneParam) (model
 		CheckInPlan.StartsAt,
 		CheckInPlan.EndsAt,
 		CheckInPlan.SortOrder,
-	).VALUES(
-		param.Code,
-		param.Name,
-		param.Description,
-		param.Type,
-		param.Interval,
-		param.MaxClaims,
-		param.Rewards,
-		param.ResetPolicy,
-		param.IsActive,
-		param.StartsAt,
-		param.EndsAt,
-		param.SortOrder,
-	).RETURNING(CheckInPlan.AllColumns)
+	).MODEL(model.CheckInPlan{
+		Code:        param.Code,
+		Name:        param.Name,
+		Description: param.Description,
+		Type:        param.Type,
+		Interval:    param.Interval,
+		MaxClaims:   param.MaxClaims,
+		Rewards:     param.Rewards,
+		ResetPolicy: param.ResetPolicy,
+		IsActive:    param.IsActive,
+		StartsAt:    param.StartsAt,
+		EndsAt:      param.EndsAt,
+		SortOrder:   param.SortOrder,
+	}).RETURNING(CheckInPlan.AllColumns)
 
-	err := stmt.QueryContext(ctx, r.db, &dest)
-	if err != nil {
-		return dest, trace.Wrap(err)
+	if err := stmt.QueryContext(ctx, r.db, &row); err != nil {
+		return row, trace.Wrap(err)
 	}
-
-	return dest, nil
+	return row, nil
 }

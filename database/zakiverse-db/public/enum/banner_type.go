@@ -12,13 +12,7 @@ import "github.com/go-jet/jet/v2/postgres"
 var BannerType = &struct {
 	Standard postgres.StringExpression
 	Featured postgres.StringExpression
-	Event    postgres.StringExpression
-	Beginner postgres.StringExpression
-	Seasonal postgres.StringExpression
 }{
 	Standard: postgres.NewEnumValue("standard"),
 	Featured: postgres.NewEnumValue("featured"),
-	Event:    postgres.NewEnumValue("event"),
-	Beginner: postgres.NewEnumValue("beginner"),
-	Seasonal: postgres.NewEnumValue("seasonal"),
 }

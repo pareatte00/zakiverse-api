@@ -33,7 +33,7 @@ func StringPtr(m map[string]any, key string) opt.Optional[*string] {
 
 	switch v := val.(type) {
 	case string:
-		return opt.Defined(opt.Ptr(v))
+		return opt.Defined(new(v))
 	default:
 		return opt.Defined[*string](nil)
 	}
@@ -92,7 +92,7 @@ func IntPtr(m map[string]any, key string) opt.Optional[*int64] {
 
 	v := Int(m, key)
 	if opt.IsDefined(v) {
-		return opt.Defined(opt.Ptr(v.V))
+		return opt.Defined(new(v.V))
 	}
 
 	return opt.Defined[*int64](nil)
@@ -148,7 +148,7 @@ func FloatPtr(m map[string]any, key string) opt.Optional[*float64] {
 
 	v := Float(m, key)
 	if opt.IsDefined(v) {
-		return opt.Defined(opt.Ptr(v.V))
+		return opt.Defined(new(v.V))
 	}
 
 	return opt.Defined[*float64](nil)
@@ -166,7 +166,7 @@ func Boolean(m map[string]any, key string) opt.Optional[bool] {
 func BooleanPtr(m map[string]any, key string) opt.Optional[*bool] {
 	if val, ok := m[key]; ok {
 		if cov, covok := val.(bool); covok {
-			return opt.Defined(opt.Ptr(cov))
+			return opt.Defined(new(cov))
 		}
 		return opt.Defined[*bool](nil)
 	}
@@ -204,7 +204,7 @@ func TimePtr(m map[string]any, key string) opt.Optional[*time.Time] {
 
 	switch v := val.(type) {
 	case time.Time:
-		return opt.Defined(opt.Ptr(v))
+		return opt.Defined(new(v))
 	case *time.Time:
 		return opt.Defined(v)
 	case string:
@@ -212,7 +212,7 @@ func TimePtr(m map[string]any, key string) opt.Optional[*time.Time] {
 		if err != nil {
 			return opt.Defined[*time.Time](nil)
 		}
-		return opt.Defined(opt.Ptr(t))
+		return opt.Defined(new(t))
 	default:
 		return opt.Undefined[*time.Time]()
 	}
@@ -255,5 +255,5 @@ func RawJsonPtr(m map[string]any, key string) opt.Optional[*json.RawMessage] {
 		return opt.Defined[*json.RawMessage](nil)
 	}
 
-	return opt.Defined(opt.Ptr[json.RawMessage](raw))
+	return opt.Defined(new(json.RawMessage(raw)))
 }

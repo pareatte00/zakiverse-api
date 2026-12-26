@@ -3,25 +3,25 @@ package card
 import (
 	"context"
 
+	"github.com/google/uuid"
+	modelx "github.com/zakiverse/zakiverse-api/database/model"
 	"github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/model"
 	. "github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/table"
 	"github.com/zakiverse/zakiverse-api/util/trace"
 )
 
 type CreateOneParam struct {
-	MalId   int32
-	AnimeId string
-	Rarity  string
-	Name    string
-	Image   string
+	MalID    int32
+	AnimeID  uuid.UUID
+	Rarity   model.CardRarity
+	Name     string
+	Image    string
 	Config   string
-	TagId    string
+	TagID    uuid.UUID
 	Favorite int32
 }
 
-func (r *Repository) CreateOne(ctx context.Context, param CreateOneParam) (model.Card, error) {
-	var dest model.Card
-
+func (r *Repository) CreateOne(ctx context.Context, param CreateOneParam) (row modelx.Card, err error) {
 	stmt := Card.INSERT(
 		Card.MalID,
 		Card.AnimeID,
@@ -31,21 +31,19 @@ func (r *Repository) CreateOne(ctx context.Context, param CreateOneParam) (model
 		Card.Config,
 		Card.TagID,
 		Card.Favorite,
-	).VALUES(
-		param.MalId,
-		param.AnimeId,
-		param.Rarity,
-		param.Name,
-		param.Image,
-		param.Config,
-		param.TagId,
-		param.Favorite,
-	).RETURNING(Card.AllColumns)
+	).MODEL(model.Card{
+		MalID:    param.MalID,
+		AnimeID:  param.AnimeID,
+		Rarity:   param.Rarity,
+		Name:     param.Name,
+		Image:    param.Image,
+		Config:   param.Config,
+		TagID:    param.TagID,
+		Favorite: param.Favorite,
+	}).RETURNING(Card.AllColumns)
 
-	err := stmt.QueryContext(ctx, r.db, &dest)
-	if err != nil {
-		return dest, trace.Wrap(err)
+	if err := stmt.QueryContext(ctx, r.db, &row); err != nil {
+		return row, trace.Wrap(err)
 	}
-
-	return dest, nil
+	return row, nil
 }

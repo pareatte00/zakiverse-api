@@ -20,23 +20,23 @@ type packPoolTable struct {
 	ID                postgres.ColumnString
 	Name              postgres.ColumnString
 	Description       postgres.ColumnString
-	ActiveCount       postgres.ColumnInteger
-	RotationDay       postgres.ColumnInteger
-	LastRotatedAt     postgres.ColumnTimestampz
-	CreatedAt         postgres.ColumnTimestampz
-	UpdatedAt         postgres.ColumnTimestampz
 	Image             postgres.ColumnString
 	BannerType        postgres.ColumnString
 	SortOrder         postgres.ColumnInteger
 	IsActive          postgres.ColumnBool
 	OpenAt            postgres.ColumnTimestampz
 	CloseAt           postgres.ColumnTimestampz
+	ActiveCount       postgres.ColumnInteger
 	RotationType      postgres.ColumnString
+	RotationDay       postgres.ColumnInteger
 	RotationInterval  postgres.ColumnInteger
 	RotationHour      postgres.ColumnInteger
 	RotationOrderMode postgres.ColumnString
 	NextRotationAt    postgres.ColumnTimestampz
+	LastRotatedAt     postgres.ColumnTimestampz
 	PreviewDays       postgres.ColumnInteger
+	CreatedAt         postgres.ColumnTimestampz
+	UpdatedAt         postgres.ColumnTimestampz
 
 	AllColumns     postgres.ColumnList
 	MutableColumns postgres.ColumnList
@@ -81,26 +81,26 @@ func newPackPoolTableImpl(schemaName, tableName, alias string) packPoolTable {
 		IDColumn                = postgres.StringColumn("id")
 		NameColumn              = postgres.StringColumn("name")
 		DescriptionColumn       = postgres.StringColumn("description")
-		ActiveCountColumn       = postgres.IntegerColumn("active_count")
-		RotationDayColumn       = postgres.IntegerColumn("rotation_day")
-		LastRotatedAtColumn     = postgres.TimestampzColumn("last_rotated_at")
-		CreatedAtColumn         = postgres.TimestampzColumn("created_at")
-		UpdatedAtColumn         = postgres.TimestampzColumn("updated_at")
 		ImageColumn             = postgres.StringColumn("image")
 		BannerTypeColumn        = postgres.StringColumn("banner_type")
 		SortOrderColumn         = postgres.IntegerColumn("sort_order")
 		IsActiveColumn          = postgres.BoolColumn("is_active")
 		OpenAtColumn            = postgres.TimestampzColumn("open_at")
 		CloseAtColumn           = postgres.TimestampzColumn("close_at")
+		ActiveCountColumn       = postgres.IntegerColumn("active_count")
 		RotationTypeColumn      = postgres.StringColumn("rotation_type")
+		RotationDayColumn       = postgres.IntegerColumn("rotation_day")
 		RotationIntervalColumn  = postgres.IntegerColumn("rotation_interval")
 		RotationHourColumn      = postgres.IntegerColumn("rotation_hour")
 		RotationOrderModeColumn = postgres.StringColumn("rotation_order_mode")
 		NextRotationAtColumn    = postgres.TimestampzColumn("next_rotation_at")
+		LastRotatedAtColumn     = postgres.TimestampzColumn("last_rotated_at")
 		PreviewDaysColumn       = postgres.IntegerColumn("preview_days")
-		allColumns              = postgres.ColumnList{IDColumn, NameColumn, DescriptionColumn, ActiveCountColumn, RotationDayColumn, LastRotatedAtColumn, CreatedAtColumn, UpdatedAtColumn, ImageColumn, BannerTypeColumn, SortOrderColumn, IsActiveColumn, OpenAtColumn, CloseAtColumn, RotationTypeColumn, RotationIntervalColumn, RotationHourColumn, RotationOrderModeColumn, NextRotationAtColumn, PreviewDaysColumn}
-		mutableColumns          = postgres.ColumnList{NameColumn, DescriptionColumn, ActiveCountColumn, RotationDayColumn, LastRotatedAtColumn, CreatedAtColumn, UpdatedAtColumn, ImageColumn, BannerTypeColumn, SortOrderColumn, IsActiveColumn, OpenAtColumn, CloseAtColumn, RotationTypeColumn, RotationIntervalColumn, RotationHourColumn, RotationOrderModeColumn, NextRotationAtColumn, PreviewDaysColumn}
-		defaultColumns          = postgres.ColumnList{IDColumn, ActiveCountColumn, CreatedAtColumn, UpdatedAtColumn, BannerTypeColumn, SortOrderColumn, IsActiveColumn, RotationTypeColumn, RotationIntervalColumn, RotationHourColumn, RotationOrderModeColumn, PreviewDaysColumn}
+		CreatedAtColumn         = postgres.TimestampzColumn("created_at")
+		UpdatedAtColumn         = postgres.TimestampzColumn("updated_at")
+		allColumns              = postgres.ColumnList{IDColumn, NameColumn, DescriptionColumn, ImageColumn, BannerTypeColumn, SortOrderColumn, IsActiveColumn, OpenAtColumn, CloseAtColumn, ActiveCountColumn, RotationTypeColumn, RotationDayColumn, RotationIntervalColumn, RotationHourColumn, RotationOrderModeColumn, NextRotationAtColumn, LastRotatedAtColumn, PreviewDaysColumn, CreatedAtColumn, UpdatedAtColumn}
+		mutableColumns          = postgres.ColumnList{NameColumn, DescriptionColumn, ImageColumn, BannerTypeColumn, SortOrderColumn, IsActiveColumn, OpenAtColumn, CloseAtColumn, ActiveCountColumn, RotationTypeColumn, RotationDayColumn, RotationIntervalColumn, RotationHourColumn, RotationOrderModeColumn, NextRotationAtColumn, LastRotatedAtColumn, PreviewDaysColumn, CreatedAtColumn, UpdatedAtColumn}
+		defaultColumns          = postgres.ColumnList{IDColumn, DescriptionColumn, BannerTypeColumn, SortOrderColumn, IsActiveColumn, ActiveCountColumn, RotationTypeColumn, RotationIntervalColumn, RotationHourColumn, RotationOrderModeColumn, PreviewDaysColumn, CreatedAtColumn, UpdatedAtColumn}
 	)
 
 	return packPoolTable{
@@ -110,23 +110,23 @@ func newPackPoolTableImpl(schemaName, tableName, alias string) packPoolTable {
 		ID:                IDColumn,
 		Name:              NameColumn,
 		Description:       DescriptionColumn,
-		ActiveCount:       ActiveCountColumn,
-		RotationDay:       RotationDayColumn,
-		LastRotatedAt:     LastRotatedAtColumn,
-		CreatedAt:         CreatedAtColumn,
-		UpdatedAt:         UpdatedAtColumn,
 		Image:             ImageColumn,
 		BannerType:        BannerTypeColumn,
 		SortOrder:         SortOrderColumn,
 		IsActive:          IsActiveColumn,
 		OpenAt:            OpenAtColumn,
 		CloseAt:           CloseAtColumn,
+		ActiveCount:       ActiveCountColumn,
 		RotationType:      RotationTypeColumn,
+		RotationDay:       RotationDayColumn,
 		RotationInterval:  RotationIntervalColumn,
 		RotationHour:      RotationHourColumn,
 		RotationOrderMode: RotationOrderModeColumn,
 		NextRotationAt:    NextRotationAtColumn,
+		LastRotatedAt:     LastRotatedAtColumn,
 		PreviewDays:       PreviewDaysColumn,
+		CreatedAt:         CreatedAtColumn,
+		UpdatedAt:         UpdatedAtColumn,
 
 		AllColumns:     allColumns,
 		MutableColumns: mutableColumns,

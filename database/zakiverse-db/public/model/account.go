@@ -14,11 +14,11 @@ import (
 
 type Account struct {
 	ID        uuid.UUID `sql:"primary_key"`
+	DiscordID string
 	Username  string
 	Email     string
-	Role      AccountRole
+	Avatar    *string
+	Role      string
 	CreatedAt time.Time
 	UpdatedAt time.Time
-	DiscordID string
-	Avatar    *string
 }

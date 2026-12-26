@@ -9,10 +9,17 @@ import (
 )
 
 func SetTimeout(router *gin.Engine, max int) {
-	router.Use(timeout.New(
+	handler := timeout.New(
 		timeout.WithTimeout(time.Duration(max)*time.Second),
 		timeout.WithResponse(func(c *gin.Context) {
 			c.AbortWithStatus(http.StatusRequestTimeout)
 		}),
-	))
+	)
+	router.Use(func(c *gin.Context) {
+		if c.IsWebsocket() {
+			c.Next()
+			return
+		}
+		handler(c)
+	})
 }

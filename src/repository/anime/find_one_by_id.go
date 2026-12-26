@@ -2,24 +2,27 @@ package anime
 
 import (
 	"context"
+	"errors"
 
 	"github.com/go-jet/jet/v2/postgres"
-	"github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/model"
+	"github.com/go-jet/jet/v2/qrm"
+	"github.com/google/uuid"
+	modelx "github.com/zakiverse/zakiverse-api/database/model"
 	. "github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/table"
 	"github.com/zakiverse/zakiverse-api/util/trace"
 )
 
-func (r *Repository) FindOneById(ctx context.Context, id string) (model.Anime, error) {
-	var dest model.Anime
-
+func (r *Repository) FindOneById(ctx context.Context, id uuid.UUID) (row modelx.Anime, found bool, err error) {
 	stmt := postgres.SELECT(Anime.AllColumns).
 		FROM(Anime).
-		WHERE(Anime.ID.EQ(postgres.CAST(postgres.String(id)).AS_UUID()))
+		WHERE(Anime.ID.EQ(postgres.UUID(id))).
+		LIMIT(1)
 
-	err := stmt.QueryContext(ctx, r.db, &dest)
-	if err != nil {
-		return dest, trace.Wrap(err)
+	if err = stmt.QueryContext(ctx, r.db, &row); err != nil {
+		if errors.Is(err, qrm.ErrNoRows) {
+			return row, false, nil
+		}
+		return row, false, trace.Wrap(err)
 	}
-
-	return dest, nil
+	return row, true, nil
 }

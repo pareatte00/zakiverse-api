@@ -12,6 +12,8 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/zakiverse/zakiverse-api/config"
 	cst "github.com/zakiverse/zakiverse-api/core/cst"
+	"github.com/zakiverse/zakiverse-api/core/global"
+	"github.com/zakiverse/zakiverse-api/core/permission"
 	"github.com/zakiverse/zakiverse-api/database"
 	"github.com/zakiverse/zakiverse-api/logger"
 	"github.com/zakiverse/zakiverse-api/src/middleware"
@@ -29,6 +31,7 @@ func init() {
 func main() {
 	// Config
 	conf, credential := config.InitConfig()
+	global.Init(conf, credential)
 
 	// Logger
 	logger.InitLogger(conf.Application.DeployMode)
@@ -39,7 +42,12 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	ginRouter := gin.Default()
+	// gin.New() not gin.Default(): the structured RequestLog middleware replaces
+	// gin's built-in (unstructured) Logger, so we keep only Recovery here to
+	// avoid a duplicate access-log line per request.
+	ginRouter := gin.New()
+	ginRouter.Use(gin.Recovery())
+	config.SetTrustedProxies(ginRouter, conf.Application.TrustedProxies)
 	config.SetCors(ginRouter, conf.Application.CorsAllowOrigins)
 	config.SetRateLimit(ginRouter, conf.Application.RateLimitPerSecond)
 	config.SetTimeout(ginRouter, conf.Application.Timeout)
@@ -50,6 +58,11 @@ func main() {
 		Credential: credential,
 		Database:   dbConn,
 	})
+
+	// Permission boot: sync codegen routes, prune orphans, force super_admin
+	// grants, load the resolver, and self-test against lockout. Idempotent.
+	permResolver := permission.Init(context.Background(), repo.Permission, 30*time.Second)
+
 	ob := outbound.New(conf)
 	serv := service.New(service.Dependency{
 		Config:     conf,
@@ -62,6 +75,8 @@ func main() {
 		Config:     conf,
 		Credential: credential,
 		Service:    serv,
+		Outbound:   ob,
+		Permission: permResolver,
 	})
 	router.Bind(router.Dependency{
 		Router:     ginRouter,
@@ -71,13 +86,13 @@ func main() {
 		Service:    serv,
 	})
 
-	scheduler.Start(ctx, repo)
+	scheduler.Start(ctx, serv)
 
 	logger.Info("Services are now running and on standby")
 
 	go func() {
 		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			logger.Fatal("Service ListenAndServe fail", logger.Field(cst.KeyError, err))
+			logger.Fatal("Service ListenAndServe fail", logger.Field(cst.LoggerKeyError, err))
 		}
 	}()
 
@@ -90,14 +105,14 @@ func main() {
 
 	defer func() {
 		if err := dbConn.Close(); err != nil {
-			logger.Error("Failed to close database connection", logger.Field(cst.KeyError, err))
+			logger.Error("Failed to close database connection", logger.Field(cst.LoggerKeyError, err))
 		} else {
 			logger.Info("Database connection closed successfully")
 		}
 	}()
 
 	if err := server.Shutdown(ctx); err != nil {
-		logger.Error("Forced to shutdown fail", logger.Field(cst.KeyError, err))
+		logger.Error("Forced to shutdown fail", logger.Field(cst.LoggerKeyError, err))
 	}
 
 	logger.Info("Service shutting down completely")

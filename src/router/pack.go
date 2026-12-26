@@ -3,7 +3,8 @@ package router
 import (
 	"github.com/gin-gonic/gin"
 	"github.com/zakiverse/zakiverse-api/config"
-	"github.com/zakiverse/zakiverse-api/src/handler/pack"
+	adminpack "github.com/zakiverse/zakiverse-api/src/handler/admin/pack"
+	clientpack "github.com/zakiverse/zakiverse-api/src/handler/client/pack"
 	"github.com/zakiverse/zakiverse-api/src/middleware"
 	"github.com/zakiverse/zakiverse-api/src/service"
 )
@@ -16,27 +17,35 @@ type PackDependency struct {
 }
 
 func Pack(router *gin.RouterGroup, d PackDependency) {
-	handler := pack.New(pack.Dependency{
+	clientHandler := clientpack.New(clientpack.Dependency{
 		Config:     d.Config,
 		Credential: d.Credential,
 		Service:    d.Service,
 	})
 
-	r := router.Group("pack")
-	auth := r.Use(d.Middleware.AuthJWT)
+	auth := router.Group("pack", d.Middleware.AuthJWT)
 	{
-		auth.GET("", handler.FindAll)
-		auth.GET(":id", handler.FindOneById)
-		auth.GET(":id/pity", handler.GetPityInfo)
-		auth.GET(":id/history", handler.GetPullHistory)
-		auth.POST(":id/pull", handler.Pull)
+		auth.GET("", clientHandler.FindAll)
+		auth.GET(":id", clientHandler.FindOneById)
+		auth.GET(":id/pity", clientHandler.FindPity)
+		auth.GET(":id/history", clientHandler.FindPullHistory)
+		auth.POST(":id/pull", clientHandler.Pull)
 	}
-	admin := r.Use(d.Middleware.AuthJWT, d.Middleware.AuthAdmin)
+
+	adminHandler := adminpack.New(adminpack.Dependency{
+		Config:     d.Config,
+		Credential: d.Credential,
+		Service:    d.Service,
+	})
+
+	admin := router.Group("admin/pack", d.Middleware.AuthJWT, d.Middleware.EnforcePermission)
 	{
-		admin.POST("", handler.CreateOne)
-		admin.PATCH(":id", handler.UpdateOneById)
-		admin.DELETE(":id", handler.DeleteOneById)
-		admin.POST(":id/cards", handler.AddCards)
-		admin.DELETE(":id/cards", handler.RemoveCards)
+		admin.POST("", adminHandler.CreateOne)
+		admin.GET("", adminHandler.FindAll)
+		admin.GET(":id", adminHandler.FindOneById)
+		admin.PUT(":id", adminHandler.UpdateOne)
+		admin.DELETE(":id", adminHandler.DeleteOne)
+		admin.POST(":id/cards", adminHandler.AddCards)
+		admin.DELETE(":id/cards", adminHandler.RemoveCards)
 	}
 }

@@ -2,6 +2,8 @@ package middleware
 
 import (
 	"github.com/zakiverse/zakiverse-api/config"
+	"github.com/zakiverse/zakiverse-api/core/permission"
+	"github.com/zakiverse/zakiverse-api/src/outbound"
 	"github.com/zakiverse/zakiverse-api/src/service"
 )
 
@@ -9,12 +11,16 @@ type Middleware struct {
 	config     config.ConfigConstant
 	credential config.ConfigCredential
 	service    *service.Service
+	outbound   *outbound.Outbound
+	permission permission.Resolver
 }
 
 type Dependency struct {
 	Config     config.ConfigConstant
 	Credential config.ConfigCredential
 	Service    *service.Service
+	Outbound   *outbound.Outbound
+	Permission permission.Resolver
 }
 
 func New(d Dependency) *Middleware {
@@ -22,5 +28,7 @@ func New(d Dependency) *Middleware {
 		config:     d.Config,
 		credential: d.Credential,
 		service:    d.Service,
+		outbound:   d.Outbound,
+		permission: d.Permission,
 	}
 }

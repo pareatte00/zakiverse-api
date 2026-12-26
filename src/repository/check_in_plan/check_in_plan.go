@@ -1,4 +1,4 @@
-package check_in_plan
+package checkinplan
 
 import (
 	"github.com/go-jet/jet/v2/qrm"

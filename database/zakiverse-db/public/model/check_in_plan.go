@@ -13,10 +13,10 @@ import (
 )
 
 type CheckInPlan struct {
-	ID          uuid.UUID          `sql:"primary_key"`
+	ID          uuid.UUID `sql:"primary_key"`
 	Code        string
 	Name        string
-	Description *string
+	Description string
 	Type        CheckInType
 	Interval    int32
 	MaxClaims   int32

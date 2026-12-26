@@ -2,26 +2,27 @@ package card
 
 import (
 	"context"
+	"errors"
 
 	"github.com/go-jet/jet/v2/postgres"
+	"github.com/go-jet/jet/v2/qrm"
+	"github.com/google/uuid"
+	modelx "github.com/zakiverse/zakiverse-api/database/model"
 	. "github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/table"
 	"github.com/zakiverse/zakiverse-api/util/trace"
 )
 
-func (r *Repository) FindOneById(ctx context.Context, id string) (CardWithAnime, error) {
-	var dest CardWithAnime
+func (r *Repository) FindOneById(ctx context.Context, id uuid.UUID) (row modelx.Card, found bool, err error) {
+	stmt := postgres.SELECT(Card.AllColumns).
+		FROM(Card).
+		WHERE(Card.ID.EQ(postgres.UUID(id))).
+		LIMIT(1)
 
-	stmt := postgres.SELECT(Card.AllColumns, Anime.AllColumns, CardTag.AllColumns).
-		FROM(
-			Card.INNER_JOIN(Anime, Anime.ID.EQ(Card.AnimeID)).
-				LEFT_JOIN(CardTag, CardTag.ID.EQ(Card.TagID)),
-		).
-		WHERE(Card.ID.EQ(postgres.CAST(postgres.String(id)).AS_UUID()))
-
-	err := stmt.QueryContext(ctx, r.db, &dest)
-	if err != nil {
-		return dest, trace.Wrap(err)
+	if err = stmt.QueryContext(ctx, r.db, &row); err != nil {
+		if errors.Is(err, qrm.ErrNoRows) {
+			return row, false, nil
+		}
+		return row, false, trace.Wrap(err)
 	}
-
-	return dest, nil
+	return row, true, nil
 }

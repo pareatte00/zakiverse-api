@@ -3,7 +3,8 @@ package router
 import (
 	"github.com/gin-gonic/gin"
 	"github.com/zakiverse/zakiverse-api/config"
-	"github.com/zakiverse/zakiverse-api/src/handler/card"
+	admincard "github.com/zakiverse/zakiverse-api/src/handler/admin/card"
+	clientcard "github.com/zakiverse/zakiverse-api/src/handler/client/card"
 	"github.com/zakiverse/zakiverse-api/src/middleware"
 	"github.com/zakiverse/zakiverse-api/src/service"
 )
@@ -16,22 +17,30 @@ type CardDependency struct {
 }
 
 func Card(router *gin.RouterGroup, d CardDependency) {
-	handler := card.New(card.Dependency{
+	clientHandler := clientcard.New(clientcard.Dependency{
 		Config:     d.Config,
 		Credential: d.Credential,
 		Service:    d.Service,
 	})
 
-	r := router.Group("card")
-	auth := r.Use(d.Middleware.AuthJWT)
+	auth := router.Group("card", d.Middleware.AuthJWT)
 	{
-		auth.GET("", handler.FindAll)
-		auth.GET(":id", handler.FindOneById)
+		auth.GET("", clientHandler.FindAll)
+		auth.GET(":id", clientHandler.FindOneById)
 	}
-	admin := r.Use(d.Middleware.AuthJWT, d.Middleware.AuthAdmin)
+
+	adminHandler := admincard.New(admincard.Dependency{
+		Config:     d.Config,
+		Credential: d.Credential,
+		Service:    d.Service,
+	})
+
+	admin := router.Group("admin/card", d.Middleware.AuthJWT, d.Middleware.EnforcePermission)
 	{
-		admin.POST("", handler.CreateOne)
-		admin.PATCH(":id", handler.UpdateOneById)
-		admin.DELETE(":id", handler.DeleteOneById)
+		admin.POST("", adminHandler.CreateOne)
+		admin.GET("", adminHandler.FindAll)
+		admin.GET(":id", adminHandler.FindOneById)
+		admin.PUT(":id", adminHandler.UpdateOne)
+		admin.DELETE(":id", adminHandler.DeleteOne)
 	}
 }

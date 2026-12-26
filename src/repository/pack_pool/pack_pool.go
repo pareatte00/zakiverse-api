@@ -1,4 +1,4 @@
-package pack_pool
+package packpool
 
 import (
 	"github.com/go-jet/jet/v2/qrm"

@@ -2,160 +2,204 @@
 package code
 
 import (
-	"net/http"
-
 	"github.com/zakiverse/zakiverse-api/core/locale"
 )
 
 func init() {
 	reg(AccountDiscordAuthFailed, Definition{
-		StatusCode: http.StatusUnauthorized,
+		StatusCode: 401,
 		Message: map[locale.Locale]string{
 			locale.EN: "Discord authentication failed",
-		},
-	})
-	reg(AccountCardAlreadyOwned, Definition{
-		StatusCode: http.StatusConflict,
-		Message: map[locale.Locale]string{
-			locale.EN: "Account already owns this card",
+			locale.TH: "การยืนยันตัวตนผ่าน Discord ไม่สำเร็จ",
 		},
 	})
 	reg(AnimeAlreadyExists, Definition{
-		StatusCode: http.StatusConflict,
+		StatusCode: 409,
 		Message: map[locale.Locale]string{
 			locale.EN: "Anime already exists",
+			locale.TH: "มีอนิเมะเรื่องนี้อยู่แล้ว",
 		},
 	})
 	reg(AnimeDeleteHasCards, Definition{
-		StatusCode: http.StatusConflict,
+		StatusCode: 409,
 		Message: map[locale.Locale]string{
 			locale.EN: "Cannot delete anime that has cards",
+			locale.TH: "ลบอนิเมะที่ยังมีการ์ดอยู่ไม่ได้",
+		},
+	})
+	reg(AuthInvalidToken, Definition{
+		StatusCode: 401,
+		Message: map[locale.Locale]string{
+			locale.EN: "Invalid token",
+			locale.TH: "โทเคนไม่ถูกต้อง",
 		},
 	})
 	reg(DefaultInvalidTimezone, Definition{
-		StatusCode: http.StatusBadRequest,
+		StatusCode: 400,
 		Message: map[locale.Locale]string{
 			locale.EN: "Invalid timezone",
+			locale.TH: "เขตเวลาไม่ถูกต้อง",
 		},
 	})
 	reg(DefaultParseUrl, Definition{
-		StatusCode: http.StatusBadRequest,
+		StatusCode: 400,
 		Message: map[locale.Locale]string{
 			locale.EN: "Failed to parse url",
+			locale.TH: "อ่าน URL ไม่สำเร็จ",
 		},
 	})
 	reg(HttpBadRequest, Definition{
-		StatusCode: http.StatusBadRequest,
+		StatusCode: 400,
 		Message: map[locale.Locale]string{
 			locale.EN: "Bad request",
+			locale.TH: "คำขอไม่ถูกต้อง",
 		},
 	})
 	reg(HttpUnauthorized, Definition{
-		StatusCode: http.StatusUnauthorized,
+		StatusCode: 401,
 		Message: map[locale.Locale]string{
 			locale.EN: "Unauthorized",
+			locale.TH: "ยังไม่ได้ยืนยันตัวตน",
 		},
 	})
 	reg(HttpForbidden, Definition{
-		StatusCode: http.StatusForbidden,
+		StatusCode: 403,
 		Message: map[locale.Locale]string{
 			locale.EN: "Forbidden",
+			locale.TH: "ไม่มีสิทธิ์เข้าถึง",
 		},
 	})
 	reg(HttpNotFound, Definition{
-		StatusCode: http.StatusNotFound,
+		StatusCode: 404,
 		Message: map[locale.Locale]string{
 			locale.EN: "Not found",
+			locale.TH: "ไม่พบข้อมูล",
 		},
 	})
 	reg(HttpConflict, Definition{
-		StatusCode: http.StatusConflict,
+		StatusCode: 409,
 		Message: map[locale.Locale]string{
 			locale.EN: "Conflict",
+			locale.TH: "ข้อมูลขัดแย้งกัน",
 		},
 	})
 	reg(HttpInternalServerError, Definition{
-		StatusCode: http.StatusInternalServerError,
+		StatusCode: 500,
 		Message: map[locale.Locale]string{
 			locale.EN: "Internal server error",
+			locale.TH: "เซิร์ฟเวอร์ขัดข้อง",
 		},
 	})
 	reg(ModelNotFound, Definition{
-		StatusCode: http.StatusNotFound,
+		StatusCode: 404,
 		Message: map[locale.Locale]string{
 			locale.EN: "Data not found",
+			locale.TH: "ไม่พบข้อมูล",
 		},
 	})
 	reg(ErrorNotImplemented, Definition{
-		StatusCode: http.StatusNotImplemented,
+		StatusCode: 501,
 		Message: map[locale.Locale]string{
 			locale.EN: "Error not implemented",
+			locale.TH: "ยังไม่รองรับข้อผิดพลาดนี้",
 		},
 	})
 	reg(CardAlreadyExists, Definition{
-		StatusCode: http.StatusConflict,
+		StatusCode: 409,
 		Message: map[locale.Locale]string{
 			locale.EN: "Card already exists",
-		},
-	})
-	reg(PackNotActive, Definition{
-		StatusCode: http.StatusBadRequest,
-		Message: map[locale.Locale]string{
-			locale.EN: "Pack is not active",
-		},
-	})
-	reg(BannerNotActive, Definition{
-		StatusCode: http.StatusBadRequest,
-		Message: map[locale.Locale]string{
-			locale.EN: "Banner is not active",
-		},
-	})
-	reg(PackNotInRotation, Definition{
-		StatusCode: http.StatusBadRequest,
-		Message: map[locale.Locale]string{
-			locale.EN: "Pack is not in current rotation",
-		},
-	})
-	reg(InsufficientCoins, Definition{
-		StatusCode: http.StatusBadRequest,
-		Message: map[locale.Locale]string{
-			locale.EN: "Insufficient coins",
+			locale.TH: "มีการ์ดใบนี้อยู่แล้ว",
 		},
 	})
 	reg(CheckInTooEarly, Definition{
-		StatusCode: http.StatusBadRequest,
+		StatusCode: 400,
 		Message: map[locale.Locale]string{
 			locale.EN: "Cannot claim yet",
+			locale.TH: "ยังไม่ถึงเวลารับรางวัล",
 		},
 	})
 	reg(CheckInMaxReached, Definition{
-		StatusCode: http.StatusBadRequest,
+		StatusCode: 400,
 		Message: map[locale.Locale]string{
 			locale.EN: "Maximum claims reached",
+			locale.TH: "รับรางวัลครบจำนวนแล้ว",
 		},
 	})
 	reg(CheckInPlanInactive, Definition{
-		StatusCode: http.StatusBadRequest,
+		StatusCode: 400,
 		Message: map[locale.Locale]string{
 			locale.EN: "Check-in plan is not active",
+			locale.TH: "กิจกรรมเช็กอินนี้ไม่ได้เปิดใช้งาน",
+		},
+	})
+	reg(InsufficientCoins, Definition{
+		StatusCode: 400,
+		Message: map[locale.Locale]string{
+			locale.EN: "Insufficient coins",
+			locale.TH: "เหรียญไม่เพียงพอ",
+		},
+	})
+	reg(DbConstraintUnique, Definition{
+		StatusCode: 409,
+		Message: map[locale.Locale]string{
+			locale.EN: "Unique constraint violated",
+			locale.TH: "ข้อมูลซ้ำกับที่มีอยู่แล้ว",
+		},
+	})
+	reg(DbConstraintForeignKey, Definition{
+		StatusCode: 409,
+		Message: map[locale.Locale]string{
+			locale.EN: "Foreign key constraint violated",
+			locale.TH: "ข้อมูลอ้างอิงไม่ถูกต้อง",
+		},
+	})
+	reg(PackNotActive, Definition{
+		StatusCode: 400,
+		Message: map[locale.Locale]string{
+			locale.EN: "Pack is not active",
+			locale.TH: "แพ็กนี้ไม่ได้เปิดใช้งาน",
+		},
+	})
+	reg(BannerNotActive, Definition{
+		StatusCode: 400,
+		Message: map[locale.Locale]string{
+			locale.EN: "Banner is not active",
+			locale.TH: "แบนเนอร์นี้ไม่ได้เปิดใช้งาน",
+		},
+	})
+	reg(PackNotInRotation, Definition{
+		StatusCode: 400,
+		Message: map[locale.Locale]string{
+			locale.EN: "Pack is not in current rotation",
+			locale.TH: "แพ็กนี้ไม่ได้อยู่ในรอบหมุนเวียนปัจจุบัน",
 		},
 	})
 	reg(DisplayNameTaken, Definition{
-		StatusCode: http.StatusConflict,
+		StatusCode: 409,
 		Message: map[locale.Locale]string{
 			locale.EN: "Display name is already taken",
+			locale.TH: "ชื่อที่แสดงนี้ถูกใช้แล้ว",
 		},
 	})
 	reg(ShowcaseCardNotOwned, Definition{
-		StatusCode: http.StatusBadRequest,
+		StatusCode: 400,
 		Message: map[locale.Locale]string{
 			locale.EN: "Showcase card not owned",
+			locale.TH: "การ์ดที่จัดแสดงไม่ใช่การ์ดของคุณ",
 		},
 	})
 	reg(ShowcaseTooMany, Definition{
-		StatusCode: http.StatusBadRequest,
+		StatusCode: 400,
 		Message: map[locale.Locale]string{
 			locale.EN: "Maximum 6 showcase cards",
+			locale.TH: "จัดแสดงการ์ดได้สูงสุด 6 ใบ",
+		},
+	})
+	reg(AccountCardAlreadyOwned, Definition{
+		StatusCode: 409,
+		Message: map[locale.Locale]string{
+			locale.EN: "Account already owns this card",
+			locale.TH: "บัญชีนี้มีการ์ดใบนี้อยู่แล้ว",
 		},
 	})
 }

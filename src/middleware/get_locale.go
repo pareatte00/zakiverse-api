@@ -9,7 +9,9 @@ import (
 	"github.com/zakiverse/zakiverse-api/util/binder"
 )
 
+// @Header
 type getLocaleHeader struct {
+	// Response language (defaults to en)
 	Locale string `header:"X-Locale"`
 }
 

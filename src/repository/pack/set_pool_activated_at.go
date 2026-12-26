@@ -5,19 +5,21 @@ import (
 	"time"
 
 	"github.com/go-jet/jet/v2/postgres"
+	"github.com/google/uuid"
 	. "github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/table"
+	"github.com/zakiverse/zakiverse-api/src/repository/filter"
 	"github.com/zakiverse/zakiverse-api/util/trace"
 )
 
-func (r *Repository) SetPoolActivatedAt(ctx context.Context, id string, now time.Time) error {
-	stmt := Pack.UPDATE(Pack.LastPoolActivatedAt).
-		SET(now).
-		WHERE(Pack.ID.EQ(postgres.CAST(postgres.String(id)).AS_UUID()))
-
-	_, err := stmt.ExecContext(ctx, r.db)
-	if err != nil {
-		return trace.Wrap(err)
+func (r *Repository) SetPoolActivatedAt(ctx context.Context, ids []uuid.UUID, now time.Time) error {
+	if len(ids) == 0 {
+		return nil
 	}
 
-	return nil
+	stmt := Pack.UPDATE(Pack.LastPoolActivatedAt).
+		SET(postgres.TimestampzT(now)).
+		WHERE(filter.InUUIDs(Pack.ID, ids))
+
+	_, err := stmt.ExecContext(ctx, r.db)
+	return trace.Wrap(err)
 }

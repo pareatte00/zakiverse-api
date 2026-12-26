@@ -20,14 +20,14 @@ type cardTable struct {
 	ID        postgres.ColumnString
 	MalID     postgres.ColumnInteger
 	AnimeID   postgres.ColumnString
+	Rarity    postgres.ColumnString
 	Name      postgres.ColumnString
 	Image     postgres.ColumnString
-	CreatedAt postgres.ColumnTimestampz
-	UpdatedAt postgres.ColumnTimestampz
-	Rarity    postgres.ColumnString
 	Config    postgres.ColumnString
 	TagID     postgres.ColumnString
 	Favorite  postgres.ColumnInteger
+	CreatedAt postgres.ColumnTimestampz
+	UpdatedAt postgres.ColumnTimestampz
 
 	AllColumns     postgres.ColumnList
 	MutableColumns postgres.ColumnList
@@ -72,17 +72,17 @@ func newCardTableImpl(schemaName, tableName, alias string) cardTable {
 		IDColumn        = postgres.StringColumn("id")
 		MalIDColumn     = postgres.IntegerColumn("mal_id")
 		AnimeIDColumn   = postgres.StringColumn("anime_id")
+		RarityColumn    = postgres.StringColumn("rarity")
 		NameColumn      = postgres.StringColumn("name")
 		ImageColumn     = postgres.StringColumn("image")
-		CreatedAtColumn = postgres.TimestampzColumn("created_at")
-		UpdatedAtColumn = postgres.TimestampzColumn("updated_at")
-		RarityColumn    = postgres.StringColumn("rarity")
 		ConfigColumn    = postgres.StringColumn("config")
 		TagIDColumn     = postgres.StringColumn("tag_id")
 		FavoriteColumn  = postgres.IntegerColumn("favorite")
-		allColumns      = postgres.ColumnList{IDColumn, MalIDColumn, AnimeIDColumn, NameColumn, ImageColumn, CreatedAtColumn, UpdatedAtColumn, RarityColumn, ConfigColumn, TagIDColumn, FavoriteColumn}
-		mutableColumns  = postgres.ColumnList{MalIDColumn, AnimeIDColumn, NameColumn, ImageColumn, CreatedAtColumn, UpdatedAtColumn, RarityColumn, ConfigColumn, TagIDColumn, FavoriteColumn}
-		defaultColumns  = postgres.ColumnList{IDColumn, CreatedAtColumn, UpdatedAtColumn, ConfigColumn, FavoriteColumn}
+		CreatedAtColumn = postgres.TimestampzColumn("created_at")
+		UpdatedAtColumn = postgres.TimestampzColumn("updated_at")
+		allColumns      = postgres.ColumnList{IDColumn, MalIDColumn, AnimeIDColumn, RarityColumn, NameColumn, ImageColumn, ConfigColumn, TagIDColumn, FavoriteColumn, CreatedAtColumn, UpdatedAtColumn}
+		mutableColumns  = postgres.ColumnList{MalIDColumn, AnimeIDColumn, RarityColumn, NameColumn, ImageColumn, ConfigColumn, TagIDColumn, FavoriteColumn, CreatedAtColumn, UpdatedAtColumn}
+		defaultColumns  = postgres.ColumnList{IDColumn, ConfigColumn, FavoriteColumn, CreatedAtColumn, UpdatedAtColumn}
 	)
 
 	return cardTable{
@@ -92,14 +92,14 @@ func newCardTableImpl(schemaName, tableName, alias string) cardTable {
 		ID:        IDColumn,
 		MalID:     MalIDColumn,
 		AnimeID:   AnimeIDColumn,
+		Rarity:    RarityColumn,
 		Name:      NameColumn,
 		Image:     ImageColumn,
-		CreatedAt: CreatedAtColumn,
-		UpdatedAt: UpdatedAtColumn,
-		Rarity:    RarityColumn,
 		Config:    ConfigColumn,
 		TagID:     TagIDColumn,
 		Favorite:  FavoriteColumn,
+		CreatedAt: CreatedAtColumn,
+		UpdatedAt: UpdatedAtColumn,
 
 		AllColumns:     allColumns,
 		MutableColumns: mutableColumns,

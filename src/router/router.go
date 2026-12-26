@@ -18,15 +18,26 @@ type Dependency struct {
 func Bind(d Dependency) {
 	router := d.Router
 
-	router.Use(d.Middleware.GetLocale)
+	// Recovery sits last so trace_id and the route template exist when it fires,
+	// and so a caught panic still lets RequestLog emit its access-log line.
+	router.Use(d.Middleware.RequestLog, d.Middleware.Trace, d.Middleware.GetLocale, d.Middleware.Recovery)
 
 	router.NoRoute(empty)
 	router.GET("health", health)
-	router.GET("info", info)
+	router.GET("health/ready", ready(d.Service))
+	if d.Config.Application.EnableDocs {
+		Docs(router, d.Middleware)
+	}
 
 	v1 := router.Group("v1")
 	v1.Use(d.Middleware.AuthSystemServiceKey)
 
+	Auth(v1, AuthDependency{
+		Config:     d.Config,
+		Credential: d.Credential,
+		Middleware: d.Middleware,
+		Service:    d.Service,
+	})
 	Account(v1, AccountDependency{
 		Config:     d.Config,
 		Credential: d.Credential,
@@ -45,13 +56,19 @@ func Bind(d Dependency) {
 		Middleware: d.Middleware,
 		Service:    d.Service,
 	})
-	AccountCard(v1, AccountCardDependency{
+	CardTag(v1, CardTagDependency{
 		Config:     d.Config,
 		Credential: d.Credential,
 		Middleware: d.Middleware,
 		Service:    d.Service,
 	})
-	CardTag(v1, CardTagDependency{
+	CheckIn(v1, CheckInDependency{
+		Config:     d.Config,
+		Credential: d.Credential,
+		Middleware: d.Middleware,
+		Service:    d.Service,
+	})
+	CheckInPlan(v1, CheckInPlanDependency{
 		Config:     d.Config,
 		Credential: d.Credential,
 		Middleware: d.Middleware,
@@ -69,19 +86,13 @@ func Bind(d Dependency) {
 		Middleware: d.Middleware,
 		Service:    d.Service,
 	})
-	AccountBalance(v1, AccountBalanceDependency{
-		Config:     d.Config,
-		Credential: d.Credential,
-		Middleware: d.Middleware,
-		Service:    d.Service,
-	})
-	CheckIn(v1, CheckInDependency{
-		Config:     d.Config,
-		Credential: d.Credential,
-		Middleware: d.Middleware,
-		Service:    d.Service,
-	})
 	Profile(v1, ProfileDependency{
+		Config:     d.Config,
+		Credential: d.Credential,
+		Middleware: d.Middleware,
+		Service:    d.Service,
+	})
+	UserCard(v1, UserCardDependency{
 		Config:     d.Config,
 		Credential: d.Credential,
 		Middleware: d.Middleware,

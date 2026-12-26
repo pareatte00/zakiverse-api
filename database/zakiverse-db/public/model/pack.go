@@ -14,17 +14,17 @@ import (
 
 type Pack struct {
 	ID                  uuid.UUID `sql:"primary_key"`
+	Code                string
 	Name                string
-	Description         *string
+	Description         string
 	Image               string
+	NameImage           *string
 	CardsPerPull        int32
+	SortOrder           int32
 	Config              string
+	PoolID              *uuid.UUID
+	RotationOrder       *int32
+	LastPoolActivatedAt *time.Time
 	CreatedAt           time.Time
 	UpdatedAt           time.Time
-	Code                string
-	NameImage           *string
-	SortOrder           int32
-	PoolID              *uuid.UUID
-	LastPoolActivatedAt *time.Time
-	RotationOrder       *int32
 }

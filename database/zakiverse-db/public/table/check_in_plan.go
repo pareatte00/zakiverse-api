@@ -90,7 +90,7 @@ func newCheckInPlanTableImpl(schemaName, tableName, alias string) checkInPlanTab
 		UpdatedAtColumn   = postgres.TimestampzColumn("updated_at")
 		allColumns        = postgres.ColumnList{IDColumn, CodeColumn, NameColumn, DescriptionColumn, TypeColumn, IntervalColumn, MaxClaimsColumn, RewardsColumn, ResetPolicyColumn, IsActiveColumn, StartsAtColumn, EndsAtColumn, SortOrderColumn, CreatedAtColumn, UpdatedAtColumn}
 		mutableColumns    = postgres.ColumnList{CodeColumn, NameColumn, DescriptionColumn, TypeColumn, IntervalColumn, MaxClaimsColumn, RewardsColumn, ResetPolicyColumn, IsActiveColumn, StartsAtColumn, EndsAtColumn, SortOrderColumn, CreatedAtColumn, UpdatedAtColumn}
-		defaultColumns    = postgres.ColumnList{IDColumn, MaxClaimsColumn, IsActiveColumn, SortOrderColumn, CreatedAtColumn, UpdatedAtColumn}
+		defaultColumns    = postgres.ColumnList{IDColumn, DescriptionColumn, MaxClaimsColumn, IsActiveColumn, SortOrderColumn, CreatedAtColumn, UpdatedAtColumn}
 	)
 
 	return checkInPlanTable{

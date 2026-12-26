@@ -16,7 +16,9 @@ func SetCors(router *gin.Engine, allowDomain []string) {
 	config.AllowHeaders = []string{
 		"Origin", "Content-Length", "Content-Type", "Accept-Language", "Authorization",
 		"X-Locale", "X-System-Key",
-		"X-Actor-Id", "X-Actor-Type",
+	}
+	config.ExposeHeaders = []string{
+		"X-Trace-Id",
 	}
 	config.AllowCredentials = true
 	config.MaxAge = 10 * time.Minute

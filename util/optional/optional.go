@@ -1,9 +1,5 @@
 package opt
 
-func Ptr[T any](v T) *T {
-	return &v
-}
-
 type Optional[V any] struct {
 	V       V
 	defined bool

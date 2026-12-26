@@ -4,14 +4,13 @@ import (
 	"context"
 	"time"
 
-	"github.com/zakiverse/zakiverse-api/src/repository"
-	"github.com/zakiverse/zakiverse-api/src/scheduler/pool"
+	packpooljob "github.com/zakiverse/zakiverse-api/src/scheduler/pack_pool"
+	"github.com/zakiverse/zakiverse-api/src/service"
 )
 
-const (
-	t1m = 1 * time.Minute
-)
+// Each minute: a pool's open, close and rotation times are set to the minute.
+const t1m = time.Minute
 
-func Start(ctx context.Context, repository *repository.Repository) {
-	go New(t1m, pool.NewScheduler(repository)).Start(ctx)
+func Start(ctx context.Context, service *service.Service) {
+	go New(t1m, packpooljob.NewScheduler(service.PackPool)).Start(ctx)
 }

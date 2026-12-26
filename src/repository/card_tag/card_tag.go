@@ -1,6 +1,8 @@
-package card_tag
+package cardtag
 
-import "github.com/go-jet/jet/v2/qrm"
+import (
+	"github.com/go-jet/jet/v2/qrm"
+)
 
 type Repository struct {
 	db qrm.DB

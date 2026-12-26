@@ -1,7 +1,8 @@
 package code
 
 const (
-	// @Http StatusNotFound
+	// @Http 404
 	// @Locale EN "Data not found"
+	// @Locale TH "ไม่พบข้อมูล"
 	ModelNotFound Code = "MDL-001"
 )

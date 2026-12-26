@@ -4,51 +4,61 @@ import (
 	"context"
 
 	"github.com/go-jet/jet/v2/postgres"
-	"github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/model"
+	"github.com/google/uuid"
+	"github.com/zakiverse/zakiverse-api/core/pagination"
 	. "github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/table"
+	"github.com/zakiverse/zakiverse-api/src/repository/filter"
+	"github.com/zakiverse/zakiverse-api/src/repository/model"
 	"github.com/zakiverse/zakiverse-api/util/trace"
 )
 
 type FindAllParam struct {
-	Search     string
-	Unassigned bool
-	Limit      int64
-	Offset     int64
+	Pagination pagination.Param
+	Search     *string
+	Unassigned *bool
+	PoolID     *uuid.UUID
 }
 
-type PackWithCardCount struct {
-	model.Pack
-
-	TotalCards int64
+type FindAllResult struct {
+	Data       []WithCardCount
+	Pagination pagination.Param
 }
 
-func (r *Repository) FindAll(ctx context.Context, param FindAllParam) ([]PackWithCardCount, error) {
-	var dest []PackWithCardCount
+func (r *Repository) FindAll(ctx context.Context, param FindAllParam) (result FindAllResult, err error) {
+	where := param.Where()
 
-	condition := postgres.Bool(true)
-	if param.Search != "" {
-		search := postgres.String("%" + param.Search + "%")
-		condition = condition.AND(postgres.LOWER(Pack.Name).LIKE(postgres.LOWER(search)))
+	var countDest model.Count
+	countStmt := countDest.SelectStmt().FROM(Pack).WHERE(where)
+	if err = countStmt.QueryContext(ctx, r.db, &countDest); err != nil {
+		return result, trace.Wrap(err)
 	}
-	if param.Unassigned {
-		condition = condition.AND(Pack.PoolID.IS_NULL())
+
+	result.Pagination = param.Pagination.SetTotalItems(countDest.Count)
+	if param.Pagination.Offset() >= countDest.Count {
+		return result, nil
 	}
 
 	stmt := postgres.SELECT(
 		Pack.AllColumns,
-		postgres.COUNT(PackCard.ID).AS("pack_with_card_count.total_cards"),
+		postgres.COUNT(PackCard.ID).AS("with_card_count.total_cards"),
 	).
 		FROM(Pack.LEFT_JOIN(PackCard, PackCard.PackID.EQ(Pack.ID))).
-		WHERE(condition).
+		WHERE(where).
 		GROUP_BY(Pack.ID).
 		ORDER_BY(Pack.SortOrder.ASC(), Pack.CreatedAt.DESC()).
-		LIMIT(param.Limit).
-		OFFSET(param.Offset)
+		LIMIT(param.Pagination.PageSize()).
+		OFFSET(param.Pagination.Offset())
 
-	err := stmt.QueryContext(ctx, r.db, &dest)
-	if err != nil {
-		return dest, trace.Wrap(err)
+	if err = stmt.QueryContext(ctx, r.db, &result.Data); err != nil {
+		return result, trace.Wrap(err)
 	}
+	return result, nil
+}
 
-	return dest, nil
+func (p FindAllParam) Where() postgres.BoolExpression {
+	return filter.And(
+		filter.ILike(p.Search, Pack.Code, Pack.Name),
+		filter.IsNull(Pack.PoolID, p.Unassigned),
+		filter.EqUUID(Pack.PoolID, p.PoolID),
+	)
 }

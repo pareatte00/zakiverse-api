@@ -3,7 +3,8 @@ package router
 import (
 	"github.com/gin-gonic/gin"
 	"github.com/zakiverse/zakiverse-api/config"
-	"github.com/zakiverse/zakiverse-api/src/handler/card_tag"
+	admincardtag "github.com/zakiverse/zakiverse-api/src/handler/admin/card_tag"
+	clientcardtag "github.com/zakiverse/zakiverse-api/src/handler/client/card_tag"
 	"github.com/zakiverse/zakiverse-api/src/middleware"
 	"github.com/zakiverse/zakiverse-api/src/service"
 )
@@ -16,19 +17,29 @@ type CardTagDependency struct {
 }
 
 func CardTag(router *gin.RouterGroup, d CardTagDependency) {
-	handler := card_tag.New(card_tag.Dependency{
+	clientHandler := clientcardtag.New(clientcardtag.Dependency{
 		Config:     d.Config,
 		Credential: d.Credential,
 		Service:    d.Service,
 	})
 
-	r := router.Group("card-tag")
-	admin := r.Use(d.Middleware.AuthJWT, d.Middleware.AuthAdmin)
+	auth := router.Group("card-tag", d.Middleware.AuthJWT)
 	{
-		admin.GET("", handler.FindAll)
-		admin.GET(":id", handler.FindOneById)
-		admin.POST("", handler.CreateOne)
-		admin.PATCH(":id", handler.UpdateOneById)
-		admin.DELETE(":id", handler.DeleteOneById)
+		auth.GET("", clientHandler.FindAll)
+	}
+
+	adminHandler := admincardtag.New(admincardtag.Dependency{
+		Config:     d.Config,
+		Credential: d.Credential,
+		Service:    d.Service,
+	})
+
+	admin := router.Group("admin/card-tag", d.Middleware.AuthJWT, d.Middleware.EnforcePermission)
+	{
+		admin.POST("", adminHandler.CreateOne)
+		admin.GET("", adminHandler.FindAll)
+		admin.GET(":id", adminHandler.FindOneById)
+		admin.PUT(":id", adminHandler.UpdateOne)
+		admin.DELETE(":id", adminHandler.DeleteOne)
 	}
 }

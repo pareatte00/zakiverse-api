@@ -1,0 +1,25 @@
+# Environment files
+.env*
+!.env.example
+
+# Config (matches .gitignore)
+config_file/
+
+# Temp and dev files
+tmp/
+.vscode/
+.zed/
+.DS_Store
+.git/
+.gitignore
+
+# Debug and misc
+__debug*
+security_events.log
+program_versioning
+temp_db
+app.py
+
+# Docker
+docker-compose.yml
+

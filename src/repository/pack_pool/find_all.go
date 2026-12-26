@@ -1,51 +1,67 @@
-package pack_pool
+package packpool
 
 import (
 	"context"
 
 	"github.com/go-jet/jet/v2/postgres"
-	"github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/model"
+	"github.com/zakiverse/zakiverse-api/core/pagination"
+	modelx "github.com/zakiverse/zakiverse-api/database/model"
 	. "github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/table"
+	"github.com/zakiverse/zakiverse-api/src/repository/filter"
+	"github.com/zakiverse/zakiverse-api/src/repository/model"
 	"github.com/zakiverse/zakiverse-api/util/trace"
 )
 
 type FindAllParam struct {
-	Search     string
-	BannerType string
-	ActiveOnly bool
-	Limit      int64
-	Offset     int64
+	Pagination pagination.Param
+	Search     *string
+	BannerType *string
+	IsActive   *bool
 }
 
-func (r *Repository) FindAll(ctx context.Context, param FindAllParam) ([]model.PackPool, error) {
-	var dest []model.PackPool
+type FindAllResult struct {
+	Data       []modelx.PackPool
+	Pagination pagination.Param
+}
 
-	condition := postgres.Bool(true)
+func (r *Repository) FindAll(ctx context.Context, param FindAllParam) (result FindAllResult, err error) {
+	where := param.Where()
 
-	if param.Search != "" {
-		search := postgres.String("%" + param.Search + "%")
-		condition = condition.AND(postgres.LOWER(PackPool.Name).LIKE(postgres.LOWER(search)))
+	var countDest model.Count
+	countStmt := countDest.SelectStmt().FROM(PackPool).WHERE(where)
+	if err = countStmt.QueryContext(ctx, r.db, &countDest); err != nil {
+		return result, trace.Wrap(err)
 	}
 
-	if param.BannerType != "" {
-		condition = condition.AND(PackPool.BannerType.EQ(postgres.NewEnumValue(param.BannerType)))
-	}
-
-	if param.ActiveOnly {
-		condition = condition.AND(PackPool.IsActive.EQ(postgres.Bool(true)))
+	result.Pagination = param.Pagination.SetTotalItems(countDest.Count)
+	if param.Pagination.Offset() >= countDest.Count {
+		return result, nil
 	}
 
 	stmt := postgres.SELECT(PackPool.AllColumns).
 		FROM(PackPool).
-		WHERE(condition).
+		WHERE(where).
 		ORDER_BY(PackPool.SortOrder.ASC(), PackPool.CreatedAt.DESC()).
-		LIMIT(param.Limit).
-		OFFSET(param.Offset)
+		LIMIT(param.Pagination.PageSize()).
+		OFFSET(param.Pagination.Offset())
 
-	err := stmt.QueryContext(ctx, r.db, &dest)
-	if err != nil {
-		return dest, trace.Wrap(err)
+	if err = stmt.QueryContext(ctx, r.db, &result.Data); err != nil {
+		return result, trace.Wrap(err)
 	}
+	return result, nil
+}
 
-	return dest, nil
+func (p FindAllParam) Where() postgres.BoolExpression {
+	return filter.And(
+		filter.ILike(p.Search, PackPool.Name),
+		eqBannerType(p.BannerType),
+		filter.EqBool(PackPool.IsActive, p.IsActive),
+	)
+}
+
+func eqBannerType(v *string) postgres.BoolExpression {
+	if v == nil {
+		return nil
+	}
+	return PackPool.BannerType.EQ(postgres.NewEnumValue(*v))
 }

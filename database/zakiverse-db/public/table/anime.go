@@ -74,7 +74,7 @@ func newAnimeTableImpl(schemaName, tableName, alias string) animeTable {
 		UpdatedAtColumn  = postgres.TimestampzColumn("updated_at")
 		allColumns       = postgres.ColumnList{IDColumn, MalIDColumn, TitleColumn, SynopsisColumn, CoverImageColumn, CreatedAtColumn, UpdatedAtColumn}
 		mutableColumns   = postgres.ColumnList{MalIDColumn, TitleColumn, SynopsisColumn, CoverImageColumn, CreatedAtColumn, UpdatedAtColumn}
-		defaultColumns   = postgres.ColumnList{IDColumn, CreatedAtColumn, UpdatedAtColumn}
+		defaultColumns   = postgres.ColumnList{IDColumn, SynopsisColumn, CreatedAtColumn, UpdatedAtColumn}
 	)
 
 	return animeTable{

@@ -10,8 +10,12 @@ const (
 	unknownFunctionName = "unknown"
 )
 
-func GetFuncName() string {
-	pc, _, _, success := runtime.Caller(2)
+func GetFuncName(addSkip *int) string {
+	skip := 2
+	if addSkip != nil {
+		skip = skip + *addSkip
+	}
+	pc, _, _, success := runtime.Caller(skip)
 	if !success {
 		return fmt.Sprintf(formatFunctionName, unknownFunctionName)
 	}

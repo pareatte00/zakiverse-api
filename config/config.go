@@ -3,10 +3,8 @@ package config
 import "github.com/zakiverse/zakiverse-api/core/cst"
 
 func InitConfig() (ConfigConstant, ConfigCredential) {
+	loadEnvFile()
 	conf := initConstant()
-	if conf.Application.DeployMode == cst.DeployModeDevelopment {
-		loadEnvFile()
-	}
 	credential := initCredential(conf.CredentialPrefix)
 
 	setGlobalTimezone(conf.Application.Timezone)

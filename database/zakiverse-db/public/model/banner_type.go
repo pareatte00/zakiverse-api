@@ -14,17 +14,11 @@ type BannerType string
 const (
 	BannerType_Standard BannerType = "standard"
 	BannerType_Featured BannerType = "featured"
-	BannerType_Event    BannerType = "event"
-	BannerType_Beginner BannerType = "beginner"
-	BannerType_Seasonal BannerType = "seasonal"
 )
 
 var BannerTypeAllValues = []BannerType{
 	BannerType_Standard,
 	BannerType_Featured,
-	BannerType_Event,
-	BannerType_Beginner,
-	BannerType_Seasonal,
 }
 
 func (e *BannerType) Scan(value interface{}) error {
@@ -43,12 +37,6 @@ func (e *BannerType) Scan(value interface{}) error {
 		*e = BannerType_Standard
 	case "featured":
 		*e = BannerType_Featured
-	case "event":
-		*e = BannerType_Event
-	case "beginner":
-		*e = BannerType_Beginner
-	case "seasonal":
-		*e = BannerType_Seasonal
 	default:
 		return errors.New("jet: Invalid scan value '" + enumValue + "' for BannerType enum")
 	}

@@ -11,6 +11,11 @@ type authSystemServiceKeyHeader struct {
 	SystemServiceKey string `header:"X-System-Key" validate:"required"`
 }
 
+// @ErrorCode
+var _ = []code.Code{
+	code.HttpUnauthorized,
+}
+
 func (m *Middleware) AuthSystemServiceKey(c *gin.Context) {
 	var header authSystemServiceKeyHeader
 

@@ -1,8 +1,9 @@
-package card_tag
+package cardtag
 
 import (
 	"context"
 
+	modelx "github.com/zakiverse/zakiverse-api/database/model"
 	"github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/model"
 	. "github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/table"
 	"github.com/zakiverse/zakiverse-api/util/trace"
@@ -12,19 +13,15 @@ type CreateOneParam struct {
 	Name string
 }
 
-func (r *Repository) CreateOne(ctx context.Context, param CreateOneParam) (model.CardTag, error) {
-	var dest model.CardTag
-
+func (r *Repository) CreateOne(ctx context.Context, param CreateOneParam) (row modelx.CardTag, err error) {
 	stmt := CardTag.INSERT(
 		CardTag.Name,
-	).VALUES(
-		param.Name,
-	).RETURNING(CardTag.AllColumns)
+	).MODEL(model.CardTag{
+		Name: param.Name,
+	}).RETURNING(CardTag.AllColumns)
 
-	err := stmt.QueryContext(ctx, r.db, &dest)
-	if err != nil {
-		return dest, trace.Wrap(err)
+	if err := stmt.QueryContext(ctx, r.db, &row); err != nil {
+		return row, trace.Wrap(err)
 	}
-
-	return dest, nil
+	return row, nil
 }

@@ -3,7 +3,8 @@ package router
 import (
 	"github.com/gin-gonic/gin"
 	"github.com/zakiverse/zakiverse-api/config"
-	"github.com/zakiverse/zakiverse-api/src/handler/pack_pool"
+	adminpackpool "github.com/zakiverse/zakiverse-api/src/handler/admin/pack_pool"
+	clientpackpool "github.com/zakiverse/zakiverse-api/src/handler/client/pack_pool"
 	"github.com/zakiverse/zakiverse-api/src/middleware"
 	"github.com/zakiverse/zakiverse-api/src/service"
 )
@@ -16,28 +17,35 @@ type PackPoolDependency struct {
 }
 
 func PackPool(router *gin.RouterGroup, d PackPoolDependency) {
-	handler := pack_pool.New(pack_pool.Dependency{
+	clientHandler := clientpackpool.New(clientpackpool.Dependency{
 		Config:     d.Config,
 		Credential: d.Credential,
 		Service:    d.Service,
 	})
 
-	r := router.Group("pack-pool")
-	auth := r.Use(d.Middleware.AuthJWT)
+	auth := router.Group("pack-pool", d.Middleware.AuthJWT)
 	{
-		auth.GET("active", handler.FindActiveBanners)
-		auth.GET(":id", handler.FindOneWithPacks)
-		auth.GET(":id/next-packs", handler.FindNextPacks)
+		auth.GET("active", clientHandler.FindAllActive)
+		auth.GET(":id", clientHandler.FindOneById)
+		auth.GET(":id/next-packs", clientHandler.FindNextPacks)
 	}
-	admin := r.Use(d.Middleware.AuthJWT, d.Middleware.AuthAdmin)
+
+	adminHandler := adminpackpool.New(adminpackpool.Dependency{
+		Config:     d.Config,
+		Credential: d.Credential,
+		Service:    d.Service,
+	})
+
+	admin := router.Group("admin/pack-pool", d.Middleware.AuthJWT, d.Middleware.EnforcePermission)
 	{
-		admin.GET("", handler.FindAll)
-		admin.POST("", handler.CreateOne)
-		admin.POST("sort", handler.Sort)
-		admin.PATCH(":id", handler.UpdateOneById)
-		admin.DELETE(":id", handler.DeleteOneById)
-		admin.POST(":id/assign-packs", handler.AssignPacks)
-		admin.POST(":id/sort-packs", handler.SortPacks)
-		admin.POST(":id/sort-rotation", handler.SortRotation)
+		admin.POST("", adminHandler.CreateOne)
+		admin.GET("", adminHandler.FindAll)
+		admin.PUT("reorder", adminHandler.Reorder)
+		admin.GET(":id", adminHandler.FindOneById)
+		admin.PUT(":id", adminHandler.UpdateOne)
+		admin.DELETE(":id", adminHandler.DeleteOne)
+		admin.PUT(":id/packs", adminHandler.AssignPacks)
+		admin.PUT(":id/packs/reorder", adminHandler.ReorderPacks)
+		admin.PUT(":id/rotation/reorder", adminHandler.ReorderRotation)
 	}
 }

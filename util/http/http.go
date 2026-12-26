@@ -56,7 +56,7 @@ func New(baseUrl string) (*Client, error) {
 func MustNew(baseUrl string) *Client {
 	client, err := New(baseUrl)
 	if err != nil {
-		logger.Fatal("Failed to init outbound client", logger.Field(cst.KeyError, err), logger.Field(cst.KeyBaseUrl, baseUrl))
+		logger.Fatal("Failed to init outbound client", logger.Field(cst.LoggerKeyError, err), logger.Field(cst.LoggerKeyBaseUrl, baseUrl))
 	}
 
 	return client
@@ -73,6 +73,10 @@ func (c *Client) newRequest(ctx context.Context, method string, p string, body a
 
 	u := *c.baseUrl
 	u.Path = path.Join(c.baseUrl.Path, p)
+	// path.Join cleans away a trailing slash; TikTok's token endpoint is documented with one.
+	if strings.HasSuffix(p, "/") && !strings.HasSuffix(u.Path, "/") {
+		u.Path += "/"
+	}
 
 	var bodyReader io.Reader
 

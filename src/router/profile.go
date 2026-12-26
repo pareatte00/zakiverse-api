@@ -3,7 +3,7 @@ package router
 import (
 	"github.com/gin-gonic/gin"
 	"github.com/zakiverse/zakiverse-api/config"
-	profileHandler "github.com/zakiverse/zakiverse-api/src/handler/profile"
+	clientprofile "github.com/zakiverse/zakiverse-api/src/handler/client/profile"
 	"github.com/zakiverse/zakiverse-api/src/middleware"
 	"github.com/zakiverse/zakiverse-api/src/service"
 )
@@ -16,18 +16,17 @@ type ProfileDependency struct {
 }
 
 func Profile(router *gin.RouterGroup, d ProfileDependency) {
-	handler := profileHandler.New(profileHandler.Dependency{
+	clientHandler := clientprofile.New(clientprofile.Dependency{
 		Config:     d.Config,
 		Credential: d.Credential,
 		Service:    d.Service,
 	})
 
-	r := router.Group("profile")
-	auth := r.Use(d.Middleware.AuthJWT)
+	auth := router.Group("profile", d.Middleware.AuthJWT)
 	{
-		auth.GET("me", handler.GetMe)
-		auth.PATCH("me", handler.UpdateMe)
-		auth.GET("search", handler.Search)
-		auth.GET(":identifier", handler.GetByIdOrName)
+		auth.GET("", clientHandler.FindAll)
+		auth.GET("me", clientHandler.Me)
+		auth.PUT("me", clientHandler.UpdateMe)
+		auth.GET(":identifier", clientHandler.FindOne)
 	}
 }

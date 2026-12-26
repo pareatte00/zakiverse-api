@@ -7,6 +7,8 @@
 
 package model
 
+import "errors"
+
 type CheckInType string
 
 const (
@@ -14,3 +16,38 @@ const (
 	CheckInType_Streak    CheckInType = "streak"
 	CheckInType_Calendar  CheckInType = "calendar"
 )
+
+var CheckInTypeAllValues = []CheckInType{
+	CheckInType_Recurring,
+	CheckInType_Streak,
+	CheckInType_Calendar,
+}
+
+func (e *CheckInType) Scan(value interface{}) error {
+	var enumValue string
+	switch val := value.(type) {
+	case string:
+		enumValue = val
+	case []byte:
+		enumValue = string(val)
+	default:
+		return errors.New("jet: Invalid scan value for AllTypesEnum enum. Enum value has to be of type string or []byte")
+	}
+
+	switch enumValue {
+	case "recurring":
+		*e = CheckInType_Recurring
+	case "streak":
+		*e = CheckInType_Streak
+	case "calendar":
+		*e = CheckInType_Calendar
+	default:
+		return errors.New("jet: Invalid scan value '" + enumValue + "' for CheckInType enum")
+	}
+
+	return nil
+}
+
+func (e CheckInType) String() string {
+	return string(e)
+}

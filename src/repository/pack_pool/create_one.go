@@ -1,9 +1,10 @@
-package pack_pool
+package packpool
 
 import (
 	"context"
 	"time"
 
+	modelx "github.com/zakiverse/zakiverse-api/database/model"
 	"github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/model"
 	. "github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/table"
 	"github.com/zakiverse/zakiverse-api/util/trace"
@@ -11,66 +12,62 @@ import (
 
 type CreateOneParam struct {
 	Name              string
-	Description       *string
-	ActiveCount       int32
-	RotationDay       *int32
+	Description       string
 	Image             *string
-	BannerType        string
+	BannerType        model.BannerType
 	SortOrder         int32
 	IsActive          bool
 	OpenAt            *time.Time
 	CloseAt           *time.Time
-	RotationType      string
+	ActiveCount       int32
+	RotationType      model.RotationType
+	RotationDay       *int32
 	RotationInterval  int32
 	RotationHour      int32
-	RotationOrderMode string
+	RotationOrderMode model.RotationOrderMode
 	NextRotationAt    *time.Time
 	PreviewDays       int32
 }
 
-func (r *Repository) CreateOne(ctx context.Context, param CreateOneParam) (model.PackPool, error) {
-	var dest model.PackPool
-
+func (r *Repository) CreateOne(ctx context.Context, param CreateOneParam) (row modelx.PackPool, err error) {
 	stmt := PackPool.INSERT(
 		PackPool.Name,
 		PackPool.Description,
-		PackPool.ActiveCount,
-		PackPool.RotationDay,
 		PackPool.Image,
 		PackPool.BannerType,
 		PackPool.SortOrder,
 		PackPool.IsActive,
 		PackPool.OpenAt,
 		PackPool.CloseAt,
+		PackPool.ActiveCount,
 		PackPool.RotationType,
+		PackPool.RotationDay,
 		PackPool.RotationInterval,
 		PackPool.RotationHour,
 		PackPool.RotationOrderMode,
 		PackPool.NextRotationAt,
 		PackPool.PreviewDays,
-	).VALUES(
-		param.Name,
-		param.Description,
-		param.ActiveCount,
-		param.RotationDay,
-		param.Image,
-		param.BannerType,
-		param.SortOrder,
-		param.IsActive,
-		param.OpenAt,
-		param.CloseAt,
-		param.RotationType,
-		param.RotationInterval,
-		param.RotationHour,
-		param.RotationOrderMode,
-		param.NextRotationAt,
-		param.PreviewDays,
-	).RETURNING(PackPool.AllColumns)
+	).MODEL(model.PackPool{
+		Name:              param.Name,
+		Description:       param.Description,
+		Image:             param.Image,
+		BannerType:        param.BannerType,
+		SortOrder:         param.SortOrder,
+		IsActive:          param.IsActive,
+		OpenAt:            param.OpenAt,
+		CloseAt:           param.CloseAt,
+		ActiveCount:       param.ActiveCount,
+		RotationType:      param.RotationType,
+		RotationDay:       param.RotationDay,
+		RotationInterval:  param.RotationInterval,
+		RotationHour:      param.RotationHour,
+		RotationOrderMode: param.RotationOrderMode,
+		NextRotationAt:    param.NextRotationAt,
+		PreviewDays:       param.PreviewDays,
+	}).RETURNING(PackPool.AllColumns)
 
-	err := stmt.QueryContext(ctx, r.db, &dest)
-	if err != nil {
-		return dest, trace.Wrap(err)
+	if err := stmt.QueryContext(ctx, r.db, &row); err != nil {
+		return row, trace.Wrap(err)
 	}
-
-	return dest, nil
+	return row, nil
 }

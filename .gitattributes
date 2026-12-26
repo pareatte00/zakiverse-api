@@ -1,0 +1,5 @@
+*.sql text eol=lf
+# atlas hashes the migration bytes, so the sum file has to see what CI does.
+atlas.sum text eol=lf
+# bash refuses CRLF scripts.
+*.sh text eol=lf

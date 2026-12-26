@@ -41,7 +41,7 @@ func ReadModuleName() string {
 		if err != nil {
 			continue
 		}
-		for _, line := range strings.Split(string(data), "\n") {
+		for line := range strings.SplitSeq(string(data), "\n") {
 			if after, ok := strings.CutPrefix(line, "module "); ok {
 				return strings.TrimSpace(after)
 			}

@@ -1,55 +1,58 @@
-package check_in_plan
+package checkinplan
 
 import (
 	"context"
-	"time"
 
 	"github.com/go-jet/jet/v2/postgres"
-	"github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/model"
+	"github.com/zakiverse/zakiverse-api/core/pagination"
+	modelx "github.com/zakiverse/zakiverse-api/database/model"
 	. "github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/table"
+	"github.com/zakiverse/zakiverse-api/src/repository/filter"
+	"github.com/zakiverse/zakiverse-api/src/repository/model"
 	"github.com/zakiverse/zakiverse-api/util/trace"
 )
 
 type FindAllParam struct {
-	Limit  int64
-	Offset int64
+	Pagination pagination.Param
+	Search     *string
+	IsActive   *bool
 }
 
-func (r *Repository) FindAll(ctx context.Context, param FindAllParam) ([]model.CheckInPlan, error) {
-	var dest []model.CheckInPlan
+type FindAllResult struct {
+	Data       []modelx.CheckInPlan
+	Pagination pagination.Param
+}
+
+func (r *Repository) FindAll(ctx context.Context, param FindAllParam) (result FindAllResult, err error) {
+	where := param.Where()
+
+	var countDest model.Count
+	countStmt := countDest.SelectStmt().FROM(CheckInPlan).WHERE(where)
+	if err = countStmt.QueryContext(ctx, r.db, &countDest); err != nil {
+		return result, trace.Wrap(err)
+	}
+
+	result.Pagination = param.Pagination.SetTotalItems(countDest.Count)
+	if param.Pagination.Offset() >= countDest.Count {
+		return result, nil
+	}
 
 	stmt := postgres.SELECT(CheckInPlan.AllColumns).
 		FROM(CheckInPlan).
+		WHERE(where).
 		ORDER_BY(CheckInPlan.SortOrder.ASC(), CheckInPlan.CreatedAt.DESC()).
-		LIMIT(param.Limit).
-		OFFSET(param.Offset)
+		LIMIT(param.Pagination.PageSize()).
+		OFFSET(param.Pagination.Offset())
 
-	err := stmt.QueryContext(ctx, r.db, &dest)
-	if err != nil {
-		return dest, trace.Wrap(err)
+	if err = stmt.QueryContext(ctx, r.db, &result.Data); err != nil {
+		return result, trace.Wrap(err)
 	}
-
-	return dest, nil
+	return result, nil
 }
 
-func (r *Repository) FindActive(ctx context.Context) ([]model.CheckInPlan, error) {
-	var dest []model.CheckInPlan
-
-	stmt := postgres.SELECT(CheckInPlan.AllColumns).
-		FROM(CheckInPlan).
-		WHERE(
-			CheckInPlan.IsActive.EQ(postgres.Bool(true)).AND(
-				CheckInPlan.StartsAt.IS_NULL().OR(CheckInPlan.StartsAt.LT_EQ(postgres.TimestampzT(time.Now()))),
-			).AND(
-				CheckInPlan.EndsAt.IS_NULL().OR(CheckInPlan.EndsAt.GT(postgres.TimestampzT(time.Now()))),
-			),
-		).
-		ORDER_BY(CheckInPlan.SortOrder.ASC())
-
-	err := stmt.QueryContext(ctx, r.db, &dest)
-	if err != nil {
-		return dest, trace.Wrap(err)
-	}
-
-	return dest, nil
+func (p FindAllParam) Where() postgres.BoolExpression {
+	return filter.And(
+		filter.ILike(p.Search, CheckInPlan.Code, CheckInPlan.Name),
+		filter.EqBool(CheckInPlan.IsActive, p.IsActive),
+	)
 }

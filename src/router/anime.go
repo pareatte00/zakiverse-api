@@ -3,7 +3,8 @@ package router
 import (
 	"github.com/gin-gonic/gin"
 	"github.com/zakiverse/zakiverse-api/config"
-	"github.com/zakiverse/zakiverse-api/src/handler/anime"
+	adminanime "github.com/zakiverse/zakiverse-api/src/handler/admin/anime"
+	clientanime "github.com/zakiverse/zakiverse-api/src/handler/client/anime"
 	"github.com/zakiverse/zakiverse-api/src/middleware"
 	"github.com/zakiverse/zakiverse-api/src/service"
 )
@@ -16,22 +17,30 @@ type AnimeDependency struct {
 }
 
 func Anime(router *gin.RouterGroup, d AnimeDependency) {
-	handler := anime.New(anime.Dependency{
+	clientHandler := clientanime.New(clientanime.Dependency{
 		Config:     d.Config,
 		Credential: d.Credential,
 		Service:    d.Service,
 	})
 
-	r := router.Group("anime")
-	auth := r.Use(d.Middleware.AuthJWT)
+	auth := router.Group("anime", d.Middleware.AuthJWT)
 	{
-		auth.GET("", handler.FindAll)
-		auth.GET(":id", handler.FindOneById)
+		auth.GET("", clientHandler.FindAll)
+		auth.GET(":id", clientHandler.FindOneById)
 	}
-	admin := r.Use(d.Middleware.AuthJWT, d.Middleware.AuthAdmin)
+
+	adminHandler := adminanime.New(adminanime.Dependency{
+		Config:     d.Config,
+		Credential: d.Credential,
+		Service:    d.Service,
+	})
+
+	admin := router.Group("admin/anime", d.Middleware.AuthJWT, d.Middleware.EnforcePermission)
 	{
-		admin.POST("", handler.CreateOne)
-		admin.PUT(":id", handler.UpdateOneById)
-		admin.DELETE(":id", handler.DeleteOneById)
+		admin.POST("", adminHandler.CreateOne)
+		admin.GET("", adminHandler.FindAll)
+		admin.GET(":id", adminHandler.FindOneById)
+		admin.PUT(":id", adminHandler.UpdateOne)
+		admin.DELETE(":id", adminHandler.DeleteOne)
 	}
 }

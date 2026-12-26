@@ -15,22 +15,22 @@ import (
 type PackPool struct {
 	ID                uuid.UUID `sql:"primary_key"`
 	Name              string
-	Description       *string
-	ActiveCount       int32
-	RotationDay       *int32
-	LastRotatedAt     *time.Time
-	CreatedAt         time.Time
-	UpdatedAt         time.Time
+	Description       string
 	Image             *string
 	BannerType        BannerType
 	SortOrder         int32
 	IsActive          bool
 	OpenAt            *time.Time
 	CloseAt           *time.Time
+	ActiveCount       int32
 	RotationType      RotationType
+	RotationDay       *int32
 	RotationInterval  int32
 	RotationHour      int32
 	RotationOrderMode RotationOrderMode
 	NextRotationAt    *time.Time
+	LastRotatedAt     *time.Time
 	PreviewDays       int32
+	CreatedAt         time.Time
+	UpdatedAt         time.Time
 }

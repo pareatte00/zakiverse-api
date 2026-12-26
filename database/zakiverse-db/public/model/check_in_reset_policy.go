@@ -7,6 +7,8 @@
 
 package model
 
+import "errors"
+
 type CheckInResetPolicy string
 
 const (
@@ -15,3 +17,41 @@ const (
 	CheckInResetPolicy_WeeklyReset  CheckInResetPolicy = "weekly_reset"
 	CheckInResetPolicy_MonthlyReset CheckInResetPolicy = "monthly_reset"
 )
+
+var CheckInResetPolicyAllValues = []CheckInResetPolicy{
+	CheckInResetPolicy_Rolling,
+	CheckInResetPolicy_DailyReset,
+	CheckInResetPolicy_WeeklyReset,
+	CheckInResetPolicy_MonthlyReset,
+}
+
+func (e *CheckInResetPolicy) Scan(value interface{}) error {
+	var enumValue string
+	switch val := value.(type) {
+	case string:
+		enumValue = val
+	case []byte:
+		enumValue = string(val)
+	default:
+		return errors.New("jet: Invalid scan value for AllTypesEnum enum. Enum value has to be of type string or []byte")
+	}
+
+	switch enumValue {
+	case "rolling":
+		*e = CheckInResetPolicy_Rolling
+	case "daily_reset":
+		*e = CheckInResetPolicy_DailyReset
+	case "weekly_reset":
+		*e = CheckInResetPolicy_WeeklyReset
+	case "monthly_reset":
+		*e = CheckInResetPolicy_MonthlyReset
+	default:
+		return errors.New("jet: Invalid scan value '" + enumValue + "' for CheckInResetPolicy enum")
+	}
+
+	return nil
+}
+
+func (e CheckInResetPolicy) String() string {
+	return string(e)
+}
