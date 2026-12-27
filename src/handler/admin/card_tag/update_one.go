@@ -6,6 +6,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	"github.com/zakiverse/zakiverse-api/core/code"
+	jetmodel "github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/model"
 	"github.com/zakiverse/zakiverse-api/src/handler/model"
 	cardtagservice "github.com/zakiverse/zakiverse-api/src/service/card_tag"
 	"github.com/zakiverse/zakiverse-api/util/binder"
@@ -26,6 +27,8 @@ type updateOneUri struct {
 // @Request
 type updateOneRequest struct {
 	Name string `json:"name" validate:"omitempty,min=1,max=50"`
+	// Gives every card with this tag the event's look. Null removes it.
+	Event *string `json:"event" validate:"omitempty,oneof=new_year chinese_new_year valentine songkran halloween loy_krathong christmas"`
 }
 
 // @Response 200
@@ -47,7 +50,8 @@ func (h Handler) UpdateOne(c *gin.Context) {
 	}
 
 	updated, codeErr := h.service.CardTag.UpdateOne(c.Request.Context(), uuid.MustParse(uri.ID), cardtagservice.UpdateOneParam{
-		Name: binder.JsonOpt(c, "name", request.Name),
+		Name:  binder.JsonOpt(c, "name", request.Name),
+		Event: binder.JsonOpt(c, "event", (*jetmodel.CardEvent)(request.Event)),
 	})
 	if !codeErr.OK() {
 		response.FromCode(c, codeErr)

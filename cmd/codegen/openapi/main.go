@@ -140,7 +140,7 @@ func buildDocument(routes []routeInfo, reg *typeRegistry, codes *codeRegistry, m
 				"BearerAuth": {
 					Type:         "http",
 					Scheme:       "bearer",
-					BearerFormat: "JWT",
+					BearerFormat: "Firebase ID token",
 				},
 			},
 		},

@@ -5,6 +5,7 @@ import (
 
 	"github.com/zakiverse/zakiverse-api/core/code"
 	modelx "github.com/zakiverse/zakiverse-api/database/model"
+	"github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/model"
 	. "github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/table"
 	cardtagrepo "github.com/zakiverse/zakiverse-api/src/repository/card_tag"
 	pgerror "github.com/zakiverse/zakiverse-api/src/repository/pg_error"
@@ -13,14 +14,16 @@ import (
 )
 
 type CreateOneParam struct {
-	Name string
+	Name  string
+	Event *model.CardEvent
 }
 
 func (s *Service) CreateOne(ctx context.Context, param CreateOneParam) (modelx.CardTag, code.I) {
 	name := normalizeName(param.Name)
 
 	created, err := s.repository.CardTag.CreateOne(ctx, cardtagrepo.CreateOneParam{
-		Name: name,
+		Name:  name,
+		Event: param.Event,
 	})
 	if pgerror.IsUniqueViolation(err) {
 		return modelx.CardTag{}, code.DbConstraintUnique.Err().WithFields(validator.FieldError{

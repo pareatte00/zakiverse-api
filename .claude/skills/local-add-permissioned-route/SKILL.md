@@ -5,7 +5,7 @@ description: Add a new admin route with permission gating and codegen refresh. U
 
 # Add a permissioned admin route
 
-1. **Add the route** to the admin group in `src/router/<resource>.go`, so the path is `/v1/admin/...`. The group already carries `AuthJWT` and `EnforcePermission`; don't bypass either.
+1. **Add the route** to the admin group in `src/router/<resource>.go`, so the path is `/v1/admin/...`. The group already carries `AuthFirebase` and `EnforcePermission`; don't bypass either.
 
 2. **Write the handler** in its own file under `src/handler/admin/<resource>/`, with:
    ```go

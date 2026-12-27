@@ -23,7 +23,7 @@ func PackPool(router *gin.RouterGroup, d PackPoolDependency) {
 		Service:    d.Service,
 	})
 
-	auth := router.Group("pack-pool", d.Middleware.AuthJWT)
+	auth := router.Group("pack-pool", d.Middleware.AuthFirebase)
 	{
 		auth.GET("active", clientHandler.FindAllActive)
 		auth.GET(":id", clientHandler.FindOneById)
@@ -36,7 +36,7 @@ func PackPool(router *gin.RouterGroup, d PackPoolDependency) {
 		Service:    d.Service,
 	})
 
-	admin := router.Group("admin/pack-pool", d.Middleware.AuthJWT, d.Middleware.EnforcePermission)
+	admin := router.Group("admin/pack-pool", d.Middleware.AuthFirebase, d.Middleware.EnforcePermission, d.Middleware.RecordChange)
 	{
 		admin.POST("", adminHandler.CreateOne)
 		admin.GET("", adminHandler.FindAll)

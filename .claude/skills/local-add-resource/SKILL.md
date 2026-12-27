@@ -17,7 +17,7 @@ description: Scaffold a new REST resource end-to-end (table → CRUD admin/clien
 
 5. **Handler**: `src/handler/admin/<entity>/` and/or `src/handler/client/<entity>/`, one file per endpoint, annotated per CLAUDE.md. Shared response shapes go in `src/handler/model/<entity>.go`.
 
-6. **Router**: `src/router/<entity>.go`, registered in `src/router/router.go`. Client group: `AuthJWT`. Admin group: `AuthJWT` + `EnforcePermission`.
+6. **Router**: `src/router/<entity>.go`, registered in `src/router/router.go`. Client group: `AuthFirebase`. Admin group: `AuthFirebase` + `EnforcePermission`.
 
 7. **API codegen**: `make gen-api`, then check the routes appear in `docs/openapi.json` and `routes.gen.go`.
 

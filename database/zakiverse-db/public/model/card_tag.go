@@ -17,4 +17,5 @@ type CardTag struct {
 	Name      string
 	CreatedAt time.Time
 	UpdatedAt time.Time
+	Event     *CardEvent
 }

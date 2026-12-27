@@ -15,7 +15,7 @@ var _ = []code.Code{
 }
 
 // EnforcePermission gates requests on the resolver. Must run after
-// AuthJWT. Stores the grant's bypass_owner_scope flag in gin context so
+// AuthFirebase. Stores the grant's bypass_owner_scope flag in gin context so
 // service-layer ownership checks can read it.
 func (m *Middleware) EnforcePermission(c *gin.Context) {
 	auth := corecontext.MustGetAuthenticated(c)

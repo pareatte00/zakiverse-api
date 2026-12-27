@@ -18,7 +18,7 @@ type findAllQuery struct {
 	model.SortQuery
 
 	Search  *string `form:"search" validate:"omitempty,max=100"` // card name or anime title
-	Rarity  *string `form:"rarity" validate:"omitempty,oneof=common uncommon rare epic legendary prismatic"`
+	Rarity  *string `form:"rarity" validate:"omitempty,oneof=common rare epic legendary prismatic"`
 	TagID   *string `form:"tag_id" validate:"omitempty,uuid"`
 	AnimeID *string `form:"anime_id" validate:"omitempty,uuid"`
 }

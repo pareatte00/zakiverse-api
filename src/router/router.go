@@ -63,6 +63,18 @@ func Bind(d Dependency) {
 		Middleware: d.Middleware,
 		Service:    d.Service,
 	})
+	Catalog(v1, CatalogDependency{
+		Config:     d.Config,
+		Credential: d.Credential,
+		Middleware: d.Middleware,
+		Service:    d.Service,
+	})
+	Change(v1, ChangeDependency{
+		Config:     d.Config,
+		Credential: d.Credential,
+		Middleware: d.Middleware,
+		Service:    d.Service,
+	})
 	CheckIn(v1, CheckInDependency{
 		Config:     d.Config,
 		Credential: d.Credential,

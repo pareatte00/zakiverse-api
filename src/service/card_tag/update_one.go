@@ -6,6 +6,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/zakiverse/zakiverse-api/core/code"
 	modelx "github.com/zakiverse/zakiverse-api/database/model"
+	"github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/model"
 	. "github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/table"
 	pgerror "github.com/zakiverse/zakiverse-api/src/repository/pg_error"
 	opt "github.com/zakiverse/zakiverse-api/util/optional"
@@ -14,11 +15,12 @@ import (
 )
 
 type UpdateOneParam struct {
-	Name opt.Optional[string]
+	Name  opt.Optional[string]
+	Event opt.Optional[*model.CardEvent]
 }
 
 func (s *Service) UpdateOne(ctx context.Context, id uuid.UUID, param UpdateOneParam) (modelx.CardTag, code.I) {
-	patch := modelx.CardTagPatch{}
+	patch := modelx.CardTagPatch{Event: param.Event}
 	if opt.IsDefined(param.Name) {
 		patch.Name = opt.Defined(normalizeName(param.Name.V))
 	}

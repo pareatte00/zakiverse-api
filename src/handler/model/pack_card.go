@@ -44,6 +44,7 @@ type PackCardDetailResponse struct {
 	Name    string            `json:"name"`
 	Image   string            `json:"image"`
 	TagName string            `json:"tag_name"`
+	Event   *string           `json:"event"`
 	Rarity  string            `json:"rarity"`
 	Anime   CardAnimeResponse `json:"anime"`
 }
@@ -54,6 +55,7 @@ func (r PackCardDetailResponse) FromModel(card packservice.CardDetail) PackCardD
 		Name:             card.Card.Name,
 		Image:            card.Card.Image,
 		TagName:          card.CardTag.Name,
+		Event:            (*string)(card.CardTag.Event),
 		Rarity:           card.Card.Rarity.String(),
 		Anime:            CardAnimeResponse{Title: card.Anime.Title, CoverImage: card.Anime.CoverImage},
 	}

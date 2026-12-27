@@ -49,16 +49,33 @@ type ConfigConstantDatabase struct {
 }
 
 type ConfigConstantOutbound struct {
-	Discord ConfigConstantOutboundDiscord `mapstructure:"discord" validate:"required"`
+	Discord  ConfigConstantOutboundDiscord  `mapstructure:"discord" validate:"required"`
+	Firebase ConfigConstantOutboundFirebase `mapstructure:"firebase" validate:"required"`
+	Tenrai   ConfigConstantOutboundTenrai   `mapstructure:"tenrai" validate:"required"`
 }
 
 type ConfigConstantOutboundDiscord struct {
 	BaseUrl string `mapstructure:"base_url" validate:"required"`
 }
 
+type ConfigConstantOutboundFirebase struct {
+	// CredentialPath is the Admin SDK service-account JSON.
+	CredentialPath string `mapstructure:"credential_path" validate:"required_without=AuthEmulatorHost"`
+	// AuthEmulatorHost points at a local Firebase Auth emulator, which accepts
+	// unsigned tokens. Refused outside DEPLOY_MODE=development.
+	AuthEmulatorHost string `mapstructure:"auth_emulator_host"`
+	// ProjectId is read only with the emulator; otherwise the credential names it.
+	ProjectId string `mapstructure:"project_id" validate:"required_with=AuthEmulatorHost"`
+}
+
+// ConfigConstantOutboundTenrai is the MyAnimeList data API. Any server that
+// speaks the Jikan v4 format works.
+type ConfigConstantOutboundTenrai struct {
+	BaseUrl string `mapstructure:"base_url" validate:"required"`
+}
+
 type ConfigConstantAuth struct {
-	AccessTokenExpiryMin int    `mapstructure:"access_token_expiry_min" validate:"gte=1"`
-	DiscordRedirectUri   string `mapstructure:"discord_redirect_uri" validate:"required"`
+	DiscordRedirectUri string `mapstructure:"discord_redirect_uri" validate:"required"`
 }
 
 // ConfigConstantGame holds the gacha economy knobs.
@@ -98,10 +115,17 @@ func initConstant() ConfigConstant {
 			Discord: ConfigConstantOutboundDiscord{
 				BaseUrl: envString("DISCORD_BASE_URL", "https://discord.com/api/v10"),
 			},
+			Firebase: ConfigConstantOutboundFirebase{
+				CredentialPath:   envString("FIREBASE_CREDENTIAL_PATH", ""),
+				AuthEmulatorHost: envString("FIREBASE_AUTH_EMULATOR_HOST", ""),
+				ProjectId:        envString("FIREBASE_PROJECT_ID", ""),
+			},
+			Tenrai: ConfigConstantOutboundTenrai{
+				BaseUrl: envString("TENRAI_BASE_URL", "https://api.tenrai.org/v1"),
+			},
 		},
 		Auth: ConfigConstantAuth{
-			AccessTokenExpiryMin: envInt("ACCESS_TOKEN_EXPIRY_MIN", 1440),
-			DiscordRedirectUri:   envString("DISCORD_REDIRECT_URI", ""),
+			DiscordRedirectUri: envString("DISCORD_REDIRECT_URI", ""),
 		},
 		Game: ConfigConstantGame{
 			PullCostSingle: envInt("GAME_PULL_COST_SINGLE", 10),
@@ -119,7 +143,14 @@ func initConstant() ConfigConstant {
 	if !isValidatePass {
 		log.Fatalf("Failed to validate configuration: %v", errorFieldList)
 	}
+	if !emulatorAllowed(c) {
+		log.Fatalf("FIREBASE_AUTH_EMULATOR_HOST lets anyone sign in as anyone; it only works with DEPLOY_MODE=development")
+	}
 	return c
+}
+
+func emulatorAllowed(c ConfigConstant) bool {
+	return c.Outbound.Firebase.AuthEmulatorHost == "" || c.Application.DeployMode == "development"
 }
 
 func envString(key, fallback string) string {

@@ -16,7 +16,7 @@ var ErrInvalidToken = errors.New("invalid or expired access token")
 type Session struct {
 	AccountID uuid.UUID
 	ExpiresAt time.Time
-	// Auth signs the admin's API calls. AuthJWT reads the account and its role
+	// Auth signs the admin's API calls. AuthFirebase reads the account and its role
 	// from the database, so a demoted admin loses access on the next call.
 	Auth adminmcp.SystemAuth
 }

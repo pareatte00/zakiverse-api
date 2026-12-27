@@ -8,17 +8,17 @@ import (
 	"github.com/zakiverse/zakiverse-api/util/trace"
 )
 
+// Issuer marks tokens the API mints for its own in-process calls (admin MCP).
+// Players and admins sign in with Firebase tokens instead.
+const Issuer = "zakiverse-api"
+
 type Claims struct {
 	AccountId uuid.UUID `json:"account_id"`
-	Username  string    `json:"username"`
-	Role      string    `json:"role"`
 	jwt.RegisteredClaims
 }
 
 type GenerateParam struct {
 	AccountId     uuid.UUID
-	Username      string
-	Role          string
 	Secret        string
 	ExpiryMinutes int
 }
@@ -27,9 +27,8 @@ func Generate(param GenerateParam) (string, error) {
 	now := time.Now()
 	claims := Claims{
 		AccountId: param.AccountId,
-		Username:  param.Username,
-		Role:      param.Role,
 		RegisteredClaims: jwt.RegisteredClaims{
+			Issuer:    Issuer,
 			ExpiresAt: jwt.NewNumericDate(now.Add(time.Duration(param.ExpiryMinutes) * time.Minute)),
 			IssuedAt:  jwt.NewNumericDate(now),
 			NotBefore: jwt.NewNumericDate(now),
@@ -51,7 +50,7 @@ func Parse(tokenString, secret string) (*Claims, error) {
 			return nil, jwt.ErrSignatureInvalid
 		}
 		return []byte(secret), nil
-	})
+	}, jwt.WithIssuer(Issuer))
 	if err != nil {
 		return nil, trace.Wrap(err)
 	}

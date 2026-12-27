@@ -24,6 +24,12 @@
       "name": "Admin / Card tag"
     },
     {
+      "name": "Admin / Catalog"
+    },
+    {
+      "name": "Admin / Change"
+    },
+    {
       "name": "Admin / CheckIn plan"
     },
     {
@@ -2010,11 +2016,10 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "description": "Validation: omitempty,oneof=common uncommon rare epic legendary prismatic",
+              "description": "Validation: omitempty,oneof=common rare epic legendary prismatic",
               "nullable": true,
               "enum": [
                 "common",
-                "uncommon",
                 "rare",
                 "epic",
                 "legendary",
@@ -2248,10 +2253,9 @@
                   },
                   "rarity": {
                     "type": "string",
-                    "description": "Validation: required,oneof=common uncommon rare epic legendary prismatic",
+                    "description": "Validation: required,oneof=common rare epic legendary prismatic",
                     "enum": [
                       "common",
-                      "uncommon",
                       "rare",
                       "epic",
                       "legendary",
@@ -2685,7 +2689,7 @@
           "Admin / Card tag"
         ],
         "summary": "Create a card tag",
-        "description": "The name is trimmed and lower-cased.",
+        "description": "The name is trimmed and lower-cased. An event gives every card with this tag its effects; a character can have a normal card and an event card by using two tags.",
         "operationId": "AdminCardtagCreateOne",
         "parameters": [
           {
@@ -2704,6 +2708,20 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "event": {
+                    "type": "string",
+                    "description": "Gives every card with this tag the event's look.\n\nValidation: omitempty,oneof=new_year chinese_new_year valentine songkran halloween loy_krathong christmas",
+                    "nullable": true,
+                    "enum": [
+                      "new_year",
+                      "chinese_new_year",
+                      "valentine",
+                      "songkran",
+                      "halloween",
+                      "loy_krathong",
+                      "christmas"
+                    ]
+                  },
                   "name": {
                     "type": "string",
                     "description": "Validation: required,max=50"
@@ -3109,6 +3127,20 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "event": {
+                    "type": "string",
+                    "description": "Gives every card with this tag the event's look. Null removes it.\n\nValidation: omitempty,oneof=new_year chinese_new_year valentine songkran halloween loy_krathong christmas",
+                    "nullable": true,
+                    "enum": [
+                      "new_year",
+                      "chinese_new_year",
+                      "valentine",
+                      "songkran",
+                      "halloween",
+                      "loy_krathong",
+                      "christmas"
+                    ]
+                  },
                   "name": {
                     "type": "string",
                     "description": "Validation: omitempty,min=1,max=50"
@@ -3772,10 +3804,9 @@
                   },
                   "rarity": {
                     "type": "string",
-                    "description": "Validation: omitempty,oneof=common uncommon rare epic legendary prismatic",
+                    "description": "Validation: omitempty,oneof=common rare epic legendary prismatic",
                     "enum": [
                       "common",
-                      "uncommon",
                       "rare",
                       "epic",
                       "legendary",
@@ -4233,6 +4264,1279 @@
           }
         ],
         "x-permission": "DELETE:/v1/admin/card/:id"
+      }
+    },
+    "/v1/admin/catalog/anime": {
+      "get": {
+        "tags": [
+          "Admin / Catalog"
+        ],
+        "summary": "Search MyAnimeList for an anime",
+        "description": "Finds anime that may not be in Zakiverse yet. Each season is its own entry; members is how many people list it.",
+        "operationId": "AdminCatalogFindAllAnime",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Validation: required,max=100"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "description": "default 10\n\nValidation: omitempty,min=1,max=25"
+            }
+          },
+          {
+            "name": "X-Locale",
+            "in": "header",
+            "description": "Response language (defaults to en)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "debug": {
+                      "type": "string"
+                    },
+                    "meta": {
+                      "description": "Optional metadata"
+                    },
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CatalogAnimeResponse"
+                      }
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "timestamp",
+                    "version"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-401",
+                                "AUTH-001"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-403"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-500"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "CAT-001"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-permission": "GET:/v1/admin/catalog/anime"
+      }
+    },
+    "/v1/admin/catalog/anime/{mal_id}/pack-plan": {
+      "get": {
+        "tags": [
+          "Admin / Catalog"
+        ],
+        "summary": "Plan a pack from an anime",
+        "description": "Suggests the characters and rarities for a pack; saves nothing. Send lead_mal_id for the real protagonist, picked from main_characters. The lead is prismatic with 5,000+ favorites, up to two others with 20,000+, and the rest go by favorites rank. A card that already exists keeps its rarity.",
+        "operationId": "AdminCatalogPlanPack",
+        "parameters": [
+          {
+            "name": "mal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Validation: required,min=1"
+            }
+          },
+          {
+            "name": "lead_mal_id",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "description": "the protagonist's character id\n\nValidation: omitempty,min=1",
+              "nullable": true
+            }
+          },
+          {
+            "name": "tag_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "marks cards that already exist with this tag\n\nValidation: omitempty,uuid",
+              "nullable": true
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "description": "default 50\n\nValidation: omitempty,min=5,max=100"
+            }
+          },
+          {
+            "name": "X-Locale",
+            "in": "header",
+            "description": "Response language (defaults to en)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "debug": {
+                      "type": "string"
+                    },
+                    "meta": {
+                      "description": "Optional metadata"
+                    },
+                    "payload": {
+                      "$ref": "#/components/schemas/AdminCatalogPlanPackResponse"
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "timestamp",
+                    "version"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-401",
+                                "AUTH-001"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-403"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "MDL-001"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-500"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "CAT-001"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-permission": "GET:/v1/admin/catalog/anime/:mal_id/pack-plan"
+      }
+    },
+    "/v1/admin/catalog/character": {
+      "get": {
+        "tags": [
+          "Admin / Catalog"
+        ],
+        "summary": "Search MyAnimeList for a character",
+        "description": "Most favorited first, with a picture link that works as a card image. image is empty when there is no picture.",
+        "operationId": "AdminCatalogFindAllCharacter",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Validation: required,max=100"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "description": "default 10\n\nValidation: omitempty,min=1,max=25"
+            }
+          },
+          {
+            "name": "X-Locale",
+            "in": "header",
+            "description": "Response language (defaults to en)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "debug": {
+                      "type": "string"
+                    },
+                    "meta": {
+                      "description": "Optional metadata"
+                    },
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CatalogCharacterResponse"
+                      }
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "timestamp",
+                    "version"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-401",
+                                "AUTH-001"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-403"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-500"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "CAT-001"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-permission": "GET:/v1/admin/catalog/character"
+      }
+    },
+    "/v1/admin/catalog/character/{mal_id}": {
+      "get": {
+        "tags": [
+          "Admin / Catalog"
+        ],
+        "summary": "Get a MyAnimeList character",
+        "description": "The character's other pictures, which all work as a card image, and the anime they appear in, whose mal_id, title and image a new card needs as anime_mal_id, anime_title and anime_cover_image.",
+        "operationId": "AdminCatalogFindOneCharacter",
+        "parameters": [
+          {
+            "name": "mal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "description": "Validation: required,min=1"
+            }
+          },
+          {
+            "name": "X-Locale",
+            "in": "header",
+            "description": "Response language (defaults to en)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "debug": {
+                      "type": "string"
+                    },
+                    "meta": {
+                      "description": "Optional metadata"
+                    },
+                    "payload": {
+                      "$ref": "#/components/schemas/AdminCatalogFindOneCharacterResponse"
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "timestamp",
+                    "version"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-401",
+                                "AUTH-001"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-403"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "MDL-001"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-500"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "CAT-001"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-permission": "GET:/v1/admin/catalog/character/:mal_id"
+      }
+    },
+    "/v1/admin/change": {
+      "get": {
+        "tags": [
+          "Admin / Change"
+        ],
+        "summary": "List admin changes",
+        "description": "History of what admins created, updated and deleted, newest first. Filter by resource and resource_id for the history of one item.",
+        "operationId": "AdminChangeFindAll",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "description": "Validation: omitempty,gte=1"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "description": "Validation: omitempty,gte=1,lte=100"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "name of what changed, or the admin's username\n\nValidation: omitempty,max=100",
+              "nullable": true
+            }
+          },
+          {
+            "name": "resource",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Validation: omitempty,oneof=account anime card card-tag check-in-plan pack pack-pool",
+              "nullable": true,
+              "enum": [
+                "account",
+                "anime",
+                "card",
+                "card-tag",
+                "check-in-plan",
+                "pack",
+                "pack-pool"
+              ]
+            }
+          },
+          {
+            "name": "resource_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Validation: omitempty,uuid",
+              "nullable": true
+            }
+          },
+          {
+            "name": "account_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Validation: omitempty,uuid",
+              "nullable": true
+            }
+          },
+          {
+            "name": "X-Locale",
+            "in": "header",
+            "description": "Response language (defaults to en)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "debug": {
+                      "type": "string"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationResponse"
+                    },
+                    "payload": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ChangeResponse"
+                      }
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "timestamp",
+                    "version"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-401",
+                                "AUTH-001"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-403"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-500"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-permission": "GET:/v1/admin/change"
+      }
+    },
+    "/v1/admin/change/{id}": {
+      "get": {
+        "tags": [
+          "Admin / Change"
+        ],
+        "summary": "Get a change",
+        "description": "before and after keep only the fields that differ; before is null for a create and after for a delete.",
+        "operationId": "AdminChangeFindOneById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Validation: required,uuid"
+            }
+          },
+          {
+            "name": "X-Locale",
+            "in": "header",
+            "description": "Response language (defaults to en)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "debug": {
+                      "type": "string"
+                    },
+                    "meta": {
+                      "description": "Optional metadata"
+                    },
+                    "payload": {
+                      "$ref": "#/components/schemas/AdminChangeFindOneByIdResponse"
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "timestamp",
+                    "version"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-401",
+                                "AUTH-001"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-403"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "MDL-001"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-500"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-permission": "GET:/v1/admin/change/:id"
       }
     },
     "/v1/admin/check-in-plan": {
@@ -8659,6 +9963,346 @@
         "x-permission": "PUT:/v1/admin/pack-pool/:id/rotation/reorder"
       }
     },
+    "/v1/admin/pack/from-anime": {
+      "post": {
+        "tags": [
+          "Admin / Pack"
+        ],
+        "summary": "Create a pack from an anime",
+        "description": "Creates the pack and its missing cards together, or nothing. Plan the pack first and send the cards the admin agreed to. Names, pictures and favorites come from MyAnimeList; a character that already has a card with this tag reuses it. The pack is in no pool, so players cannot open it yet.",
+        "operationId": "AdminPackCreateFromAnime",
+        "parameters": [
+          {
+            "name": "X-Locale",
+            "in": "header",
+            "description": "Response language (defaults to en)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "anime_mal_id": {
+                    "type": "integer",
+                    "description": "Validation: required,min=1"
+                  },
+                  "cards": {
+                    "type": "array",
+                    "description": "Validation: required,min=1,max=100,unique=MalID,dive",
+                    "items": {
+                      "$ref": "#/components/schemas/AdminPackCreateFromAnimeRequestCard"
+                    }
+                  },
+                  "cards_per_pull": {
+                    "type": "integer",
+                    "description": "Without it each pull gives 5 cards.\n\nValidation: omitempty,min=1,max=20"
+                  },
+                  "code": {
+                    "type": "string",
+                    "description": "Validation: required,max=20"
+                  },
+                  "config": {
+                    "description": "Without it the rates are 60 common, 25 rare, 10 epic, 4 legendary, 1 prismatic.",
+                    "nullable": true,
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/PackConfig"
+                      }
+                    ]
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "image": {
+                    "type": "string",
+                    "description": "Without it the pack uses the anime's cover.\n\nValidation: omitempty,max=500",
+                    "nullable": true
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Validation: required,max=100"
+                  },
+                  "tag_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Validation: required,gouuid"
+                  }
+                },
+                "required": [
+                  "anime_mal_id",
+                  "code",
+                  "name",
+                  "description",
+                  "tag_id",
+                  "cards"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "debug": {
+                      "type": "string"
+                    },
+                    "meta": {
+                      "description": "Optional metadata"
+                    },
+                    "payload": {
+                      "$ref": "#/components/schemas/AdminPackCreateFromAnimeResponse"
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "timestamp",
+                    "version"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "IMG-001"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-401",
+                                "AUTH-001"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-403"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "MDL-001"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "CRD-002",
+                                "CRD-001",
+                                "ANI-001",
+                                "DB-001",
+                                "DB-002"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-500"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "CAT-001"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "x-permission": "POST:/v1/admin/pack/from-anime"
+      }
+    },
     "/v1/admin/pack/{id}": {
       "get": {
         "tags": [
@@ -10059,7 +11703,7 @@
           "Auth"
         ],
         "summary": "Log in with Discord",
-        "description": "Trades a Discord OAuth code for an access token. The first login creates the account.",
+        "description": "Trades a Discord OAuth code for a Firebase custom token, which the client signs in to Firebase with. The first login creates the account.",
         "operationId": "AuthLoginDiscord",
         "parameters": [
           {
@@ -10182,6 +11826,213 @@
                             "code": {
                               "type": "string",
                               "enum": [
+                                "AUTH-002",
+                                "DB-001"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-500"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/v1/auth/native": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Log in with a Firebase ID token",
+        "description": "For sign-ins Firebase handles itself (Google). The first login creates the account.",
+        "operationId": "AuthLogin",
+        "parameters": [
+          {
+            "name": "X-Locale",
+            "in": "header",
+            "description": "Response language (defaults to en)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token_id": {
+                    "type": "string",
+                    "description": "Validation: required"
+                  }
+                },
+                "required": [
+                  "token_id"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "debug": {
+                      "type": "string"
+                    },
+                    "meta": {
+                      "description": "Optional metadata"
+                    },
+                    "payload": {
+                      "$ref": "#/components/schemas/AuthLoginResponse"
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "timestamp",
+                    "version"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "AUTH-001",
+                                "HTP-401"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "MDL-001"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "AUTH-002",
                                 "DB-001"
                               ]
                             }
@@ -10287,11 +12138,10 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "description": "Validation: omitempty,oneof=common uncommon rare epic legendary prismatic",
+              "description": "Validation: omitempty,oneof=common rare epic legendary prismatic",
               "nullable": true,
               "enum": [
                 "common",
-                "uncommon",
                 "rare",
                 "epic",
                 "legendary",
@@ -13001,7 +14851,8 @@
             "format": "date-time"
           },
           "discord_id": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "email": {
             "type": "string"
@@ -13023,7 +14874,6 @@
         },
         "required": [
           "id",
-          "discord_id",
           "username",
           "email",
           "role",
@@ -13040,6 +14890,48 @@
         },
         "required": [
           "coin"
+        ]
+      },
+      "AccountResponse": {
+        "type": "object",
+        "properties": {
+          "avatar": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "discord_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "role": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "username": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "email",
+          "role",
+          "created_at",
+          "updated_at"
         ]
       },
       "AdminAnimeCreateOneResponse": {
@@ -13169,6 +15061,10 @@
             "type": "string",
             "format": "date-time"
           },
+          "event": {
+            "type": "string",
+            "nullable": true
+          },
           "favorite": {
             "type": "integer"
           },
@@ -13228,6 +15124,10 @@
             "type": "string",
             "format": "date-time"
           },
+          "event": {
+            "type": "string",
+            "nullable": true
+          },
           "favorite": {
             "type": "integer"
           },
@@ -13281,6 +15181,10 @@
             "type": "string",
             "format": "date-time"
           },
+          "event": {
+            "type": "string",
+            "nullable": true
+          },
           "id": {
             "type": "string",
             "format": "uuid"
@@ -13307,6 +15211,10 @@
             "type": "string",
             "format": "date-time"
           },
+          "event": {
+            "type": "string",
+            "nullable": true
+          },
           "id": {
             "type": "string",
             "format": "uuid"
@@ -13332,6 +15240,10 @@
           "created_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "event": {
+            "type": "string",
+            "nullable": true
           },
           "id": {
             "type": "string",
@@ -13364,6 +15276,10 @@
           "created_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "event": {
+            "type": "string",
+            "nullable": true
           },
           "favorite": {
             "type": "integer"
@@ -13409,6 +15325,146 @@
           "anime",
           "created_at",
           "updated_at"
+        ]
+      },
+      "AdminCatalogFindOneCharacterResponse": {
+        "type": "object",
+        "properties": {
+          "anime": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogRoleResponse"
+            }
+          },
+          "favorites": {
+            "type": "integer"
+          },
+          "image": {
+            "type": "string"
+          },
+          "mal_id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pictures": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "mal_id",
+          "name",
+          "image",
+          "favorites",
+          "pictures",
+          "anime"
+        ]
+      },
+      "AdminCatalogPlanPackResponse": {
+        "type": "object",
+        "properties": {
+          "anime": {
+            "$ref": "#/components/schemas/CatalogAnimeResponse"
+          },
+          "cards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlannedCardResponse"
+            }
+          },
+          "character_count": {
+            "type": "integer"
+          },
+          "lead": {
+            "$ref": "#/components/schemas/CatalogCharacterResponse"
+          },
+          "lead_is_guess": {
+            "type": "boolean",
+            "description": "True when lead_mal_id was not sent: the lead is then only the most favorited main character."
+          },
+          "main_characters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogCharacterResponse"
+            }
+          },
+          "rarity_counts": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "anime",
+          "lead",
+          "lead_is_guess",
+          "main_characters",
+          "character_count",
+          "rarity_counts",
+          "cards"
+        ]
+      },
+      "AdminChangeFindOneByIdResponse": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string",
+            "description": "what was done, e.g. \"Update a card\""
+          },
+          "after": {
+            "type": "object",
+            "nullable": true
+          },
+          "before": {
+            "type": "object",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "method": {
+            "type": "string"
+          },
+          "request": {
+            "type": "object"
+          },
+          "resource": {
+            "type": "string"
+          },
+          "resource_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "resource_name": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "account_id",
+          "username",
+          "action",
+          "method",
+          "resource",
+          "resource_name",
+          "created_at",
+          "request"
         ]
       },
       "AdminCheckInPlanCreateOneResponse": {
@@ -13731,6 +15787,106 @@
         "required": [
           "card_id",
           "is_featured"
+        ]
+      },
+      "AdminPackCreateFromAnimeRequestCard": {
+        "type": "object",
+        "properties": {
+          "mal_id": {
+            "type": "integer",
+            "description": "Validation: required,min=1"
+          },
+          "name": {
+            "type": "string",
+            "description": "Replaces the MyAnimeList name on a new card, e.g. \"Monkey D. Luffy\" for \"Luffy Monkey D.\".\n\nValidation: omitempty,min=1,max=100",
+            "nullable": true
+          },
+          "rarity": {
+            "type": "string",
+            "description": "Validation: required,oneof=common rare epic legendary prismatic",
+            "enum": [
+              "common",
+              "rare",
+              "epic",
+              "legendary",
+              "prismatic"
+            ]
+          }
+        },
+        "required": [
+          "mal_id",
+          "rarity"
+        ]
+      },
+      "AdminPackCreateFromAnimeResponse": {
+        "type": "object",
+        "properties": {
+          "cards_per_pull": {
+            "type": "integer"
+          },
+          "code": {
+            "type": "string"
+          },
+          "config": {
+            "$ref": "#/components/schemas/PackConfig"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_cards": {
+            "type": "integer"
+          },
+          "description": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "image": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "name_image": {
+            "type": "string",
+            "nullable": true
+          },
+          "pool_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "reused_cards": {
+            "type": "integer"
+          },
+          "rotation_order": {
+            "type": "integer",
+            "nullable": true
+          },
+          "sort_order": {
+            "type": "integer"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "description",
+          "image",
+          "cards_per_pull",
+          "sort_order",
+          "config",
+          "created_at",
+          "updated_at",
+          "created_cards",
+          "reused_cards"
         ]
       },
       "AdminPackCreateOneResponse": {
@@ -14337,12 +16493,58 @@
       "AuthLoginDiscordResponse": {
         "type": "object",
         "properties": {
-          "access_token": {
+          "account": {
+            "$ref": "#/components/schemas/AccountResponse"
+          },
+          "custom_token_id": {
             "type": "string"
           }
         },
         "required": [
-          "access_token"
+          "custom_token_id",
+          "account"
+        ]
+      },
+      "AuthLoginResponse": {
+        "type": "object",
+        "properties": {
+          "avatar": {
+            "type": "string",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "discord_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "role": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "username": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "email",
+          "role",
+          "created_at",
+          "updated_at"
         ]
       },
       "CardAnimeResponse": {
@@ -14381,6 +16583,10 @@
           "created_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "event": {
+            "type": "string",
+            "nullable": true
           },
           "favorite": {
             "type": "integer"
@@ -14445,6 +16651,10 @@
             "type": "string",
             "format": "date-time"
           },
+          "event": {
+            "type": "string",
+            "nullable": true
+          },
           "favorite": {
             "type": "integer"
           },
@@ -14504,6 +16714,10 @@
             "type": "string",
             "format": "date-time"
           },
+          "event": {
+            "type": "string",
+            "nullable": true
+          },
           "favorite": {
             "type": "integer"
           },
@@ -14557,6 +16771,10 @@
             "type": "string",
             "format": "date-time"
           },
+          "event": {
+            "type": "string",
+            "nullable": true
+          },
           "id": {
             "type": "string",
             "format": "uuid"
@@ -14574,6 +16792,135 @@
           "name",
           "created_at",
           "updated_at"
+        ]
+      },
+      "CatalogAnimeResponse": {
+        "type": "object",
+        "properties": {
+          "image": {
+            "type": "string"
+          },
+          "mal_id": {
+            "type": "integer"
+          },
+          "members": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "title_english": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "year": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "mal_id",
+          "title",
+          "title_english",
+          "image",
+          "type",
+          "year",
+          "members"
+        ]
+      },
+      "CatalogCharacterResponse": {
+        "type": "object",
+        "properties": {
+          "favorites": {
+            "type": "integer"
+          },
+          "image": {
+            "type": "string"
+          },
+          "mal_id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mal_id",
+          "name",
+          "image",
+          "favorites"
+        ]
+      },
+      "CatalogRoleResponse": {
+        "type": "object",
+        "properties": {
+          "image": {
+            "type": "string"
+          },
+          "is_main": {
+            "type": "boolean"
+          },
+          "mal_id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mal_id",
+          "title",
+          "image",
+          "is_main"
+        ]
+      },
+      "ChangeResponse": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string",
+            "description": "what was done, e.g. \"Update a card\""
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "method": {
+            "type": "string"
+          },
+          "resource": {
+            "type": "string"
+          },
+          "resource_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "resource_name": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "account_id",
+          "username",
+          "action",
+          "method",
+          "resource",
+          "resource_name",
+          "created_at"
         ]
       },
       "CheckInClaimResponse": {
@@ -14882,6 +17229,10 @@
             "type": "string",
             "format": "uuid"
           },
+          "event": {
+            "type": "string",
+            "nullable": true
+          },
           "featured_rate": {
             "type": "number",
             "nullable": true
@@ -15049,6 +17400,10 @@
           "card_id": {
             "type": "string",
             "format": "uuid"
+          },
+          "event": {
+            "type": "string",
+            "nullable": true
           },
           "featured_rate": {
             "type": "number",
@@ -15480,6 +17835,10 @@
           "config": {
             "$ref": "#/components/schemas/CardConfig"
           },
+          "event": {
+            "type": "string",
+            "nullable": true
+          },
           "favorite": {
             "type": "integer"
           },
@@ -15694,6 +18053,42 @@
           "page_size",
           "total_pages",
           "total_items"
+        ]
+      },
+      "PlannedCardResponse": {
+        "type": "object",
+        "properties": {
+          "existing_card_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "favorites": {
+            "type": "integer"
+          },
+          "image": {
+            "type": "string"
+          },
+          "is_main": {
+            "type": "boolean"
+          },
+          "mal_id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "rarity": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mal_id",
+          "name",
+          "image",
+          "favorites",
+          "is_main",
+          "rarity"
         ]
       },
       "ProfileCardResponse": {
@@ -15983,6 +18378,10 @@
           "card_name": {
             "type": "string"
           },
+          "event": {
+            "type": "string",
+            "nullable": true
+          },
           "id": {
             "type": "string",
             "format": "uuid"
@@ -16053,7 +18452,7 @@
       "BearerAuth": {
         "type": "http",
         "scheme": "bearer",
-        "bearerFormat": "JWT"
+        "bearerFormat": "Firebase ID token"
       }
     }
   }

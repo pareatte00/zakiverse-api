@@ -11,12 +11,14 @@ package table
 // this method only once at the beginning of the program.
 func UseSchema(schema string) {
 	Account = Account.FromSchema(schema)
+	AdminChange = AdminChange.FromSchema(schema)
 	Anime = Anime.FromSchema(schema)
 	Card = Card.FromSchema(schema)
 	CardTag = CardTag.FromSchema(schema)
 	CheckInPlan = CheckInPlan.FromSchema(schema)
 	McpClient = McpClient.FromSchema(schema)
 	McpGrant = McpGrant.FromSchema(schema)
+	McpPendingChange = McpPendingChange.FromSchema(schema)
 	Pack = Pack.FromSchema(schema)
 	PackCard = PackCard.FromSchema(schema)
 	PackPool = PackPool.FromSchema(schema)

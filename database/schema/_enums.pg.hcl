@@ -15,7 +15,12 @@ enum "rotation_order_mode" {
 
 enum "card_rarity" {
   schema = schema.public
-  values = ["common", "uncommon", "rare", "epic", "legendary", "prismatic"]
+  values = ["common", "rare", "epic", "legendary", "prismatic"]
+}
+
+enum "card_event" {
+  schema = schema.public
+  values = ["new_year", "chinese_new_year", "valentine", "songkran", "halloween", "loy_krathong", "christmas"]
 }
 
 enum "check_in_type" {

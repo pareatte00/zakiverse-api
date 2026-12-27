@@ -34,6 +34,13 @@ func init() {
 			locale.TH: "โทเคนไม่ถูกต้อง",
 		},
 	})
+	reg(AuthEmailTaken, Definition{
+		StatusCode: 409,
+		Message: map[locale.Locale]string{
+			locale.EN: "This email already has an account. Sign in the way you did the first time.",
+			locale.TH: "อีเมลนี้มีบัญชีอยู่แล้ว กรุณาเข้าสู่ระบบด้วยวิธีเดิมที่เคยใช้",
+		},
+	})
 	reg(DefaultInvalidTimezone, Definition{
 		StatusCode: 400,
 		Message: map[locale.Locale]string{
@@ -109,6 +116,20 @@ func init() {
 		Message: map[locale.Locale]string{
 			locale.EN: "Card already exists",
 			locale.TH: "มีการ์ดใบนี้อยู่แล้ว",
+		},
+	})
+	reg(CardRarityDiffers, Definition{
+		StatusCode: 409,
+		Message: map[locale.Locale]string{
+			locale.EN: "This character already has a card with another rarity",
+			locale.TH: "ตัวละครนี้มีการ์ดที่ความหายากอื่นอยู่แล้ว",
+		},
+	})
+	reg(CatalogUnavailable, Definition{
+		StatusCode: 502,
+		Message: map[locale.Locale]string{
+			locale.EN: "The anime data service is not answering, try again shortly",
+			locale.TH: "บริการข้อมูลอนิเมะไม่ตอบสนอง กรุณาลองใหม่อีกครั้ง",
 		},
 	})
 	reg(CheckInTooEarly, Definition{

@@ -13,22 +13,33 @@ const (
 	toolSearch   = "search_admin_routes"
 	toolDescribe = "describe_admin_route"
 	toolRead     = "admin_read"
-	toolWrite    = "admin_write"
+	toolPrepare  = "admin_prepare_changes"
+	toolSave     = "admin_save_changes"
 )
 
-const serverInstructions = `Zakiverse admin API. Only /v1/admin routes are reachable.
-Workflow: search_admin_routes to find an operation_id, describe_admin_route to see its params, body and response, then admin_read (GET) or admin_write (POST/PUT/DELETE).
+const serverInstructions = `Zakiverse admin API: the only place admins create, update and delete game data; the admin site just shows it. Only /v1/admin routes are reachable.
+Workflow: search_admin_routes to find an operation_id, describe_admin_route to see its params, body and response, then admin_read for a GET route, or the two steps below for a change.
+Changing anything takes two steps. (1) admin_prepare_changes takes one or many changes, saves nothing, and returns a preview with a change_id. Show the admin every change in plain words, before and after, using names rather than ids, then end your turn. (2) Only when they agree in a new message, call admin_save_changes with that change_id. "Yes" to one preview covers that preview only. If they want something different, prepare again.
+Put changes that belong together in one call so the admin answers once. A change cannot use an id created by another in the same call: save the first, then prepare the rest.
 Responses are the API's JSON envelope: data under "payload", pagination under "meta", failures under "error.code".
 List routes take page + page_size (max 100). Updates are PUT with partial semantics: send only the keys to change; null clears a nullable field.
 admin_read takes fields (e.g. ["name","rarity"]) to return only those keys of each payload item; id is always kept. Use it for long lists.
 A reply over about 60 KB keeps whole items only and says what it left out in "mcp_note"; it is never cut mid-JSON.
+Show data as a short table of the columns the admin cares about, never raw JSON.
 Images are saved as links, and nothing can be uploaded: use a public https URL that opens as an image, from the admin or a lookup. Never invent one; IMG-001 means the link did not open.
+Rarities are common, rare, epic, legendary and prismatic. A prismatic card needs config.background_image; its own image works, and is shown blurred.
+An event look (Halloween, Christmas and so on) is set on a card tag, and every card with that tag gets it. A character has one card per tag, so an event version needs its own tag, e.g. "halloween 2026".
+To make a pack from an anime: AdminCatalogFindAllAnime for its mal_id, AdminCatalogPlanPack with lead_mal_id set to the real protagonist (the data does not name one), show the admin the whole plan and apply their changes, then prepare AdminPackCreateFromAnime with the final cards.
+To make one card: AdminCatalogFindAllCharacter for its mal_id, then AdminCatalogFindOneCharacter for other pictures and the anime to put it under.
+Every saved change is in the history: AdminChangeFindAll. To undo one, read its "before" and prepare the change back.
 Every reply starts with the environment it came from. Every call runs as one admin account and is permission-checked by the API.`
 
 // Options configures NewServer.
 type Options struct {
 	// Environment names the API the tools reach, e.g. "staging" or a host.
 	Environment string
+	// SiteURL is the admin site's origin, for linking to an item's page.
+	SiteURL string
 }
 
 type searchInput struct {
@@ -48,13 +59,6 @@ type readInput struct {
 	Fields      []string          `json:"fields,omitempty" jsonschema:"optional payload keys to keep in each item, e.g. [\"name\",\"rarity\"]; id is always kept. Omit for the full item."`
 }
 
-type writeInput struct {
-	OperationID string            `json:"operation_id" jsonschema:"operation id of a POST, PUT or DELETE admin route"`
-	PathParams  map[string]string `json:"path_params,omitempty" jsonschema:"values for {placeholders} in the path"`
-	Query       map[string]any    `json:"query,omitempty" jsonschema:"query params, if the route has any"`
-	Body        any               `json:"body,omitempty" jsonschema:"JSON request body as described by describe_admin_route"`
-}
-
 // ClientSource picks the API client a tool call runs as: the admin behind the
 // request's OAuth token.
 type ClientSource func(ctx context.Context, req *mcp.CallToolRequest) (*Client, error)
@@ -69,8 +73,13 @@ func NewServer(s *Spec, clients ClientSource, opts Options) *mcp.Server {
 	if opts.Environment != "" {
 		instructions = "Environment: " + opts.Environment + ". Reads and changes here hit this environment's live data.\n" + instructions
 	}
+	if opts.SiteURL != "" {
+		page := opts.SiteURL + "/admin/"
+		instructions += "\nEvery item has a page on the admin site. Link it when you show or save one: " +
+			page + "cards/<id>, " + page + "tags/<id>, " + page + "packs/<id>, " + page + "pools/<id>, " + page + "anime/<id>, " + page + "check-ins/<id>, " + page + "changes/<id>."
+	}
 	server := mcp.NewServer(
-		&mcp.Implementation{Name: "zakiverse-admin", Version: "0.1.0"},
+		&mcp.Implementation{Name: "zakiverse-admin", Version: "0.2.0"},
 		&mcp.ServerOptions{Instructions: instructions},
 	)
 
@@ -115,27 +124,27 @@ func NewServer(s *Spec, clients ClientSource, opts Options) *mcp.Server {
 			return nil, nil, err
 		}
 		if o.Method != "GET" {
-			return nil, nil, fmt.Errorf("%s is %s; use %s", o.ID, o.Method, toolWrite)
+			return nil, nil, fmt.Errorf("%s is %s; use %s", o.ID, o.Method, toolPrepare)
 		}
 		return execute(ctx, clients, req, o, CallInput{PathParams: in.PathParams, Query: in.Query}, in.Fields)
 	})
 
 	mcp.AddTool(server, &mcp.Tool{
-		Name:        toolWrite,
-		Description: "Call a POST, PUT or DELETE admin route. Changes live data for the configured environment.",
+		Name:        toolPrepare,
+		Description: "Step 1 of a change: check and preview POST, PUT or DELETE admin calls. Saves nothing. Returns what would change and a change_id for " + toolSave + ".",
+		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
+	}, func(ctx context.Context, req *mcp.CallToolRequest, in prepareInput) (*mcp.CallToolResult, any, error) {
+		result, err := s.prepare(ctx, clients, req, in)
+		return result, nil, err
+	})
+
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        toolSave,
+		Description: "Step 2 of a change: save what " + toolPrepare + " previewed, once. Changes live data for the configured environment. Call it only after the admin has seen the preview and agreed.",
 		Annotations: &mcp.ToolAnnotations{DestructiveHint: ptr(true)},
-	}, func(ctx context.Context, req *mcp.CallToolRequest, in writeInput) (*mcp.CallToolResult, any, error) {
-		o, err := s.Lookup(in.OperationID)
-		if err != nil {
-			return nil, nil, err
-		}
-		if o.Method == "GET" {
-			return nil, nil, fmt.Errorf("%s is GET; use %s", o.ID, toolRead)
-		}
-		if strings.Contains(fmt.Sprint(o.raw["requestBody"]), "multipart/form-data") {
-			return nil, nil, fmt.Errorf("%s takes a multipart file upload, which this server cannot send", o.ID)
-		}
-		return execute(ctx, clients, req, o, CallInput{PathParams: in.PathParams, Query: in.Query, Body: in.Body}, nil)
+	}, func(ctx context.Context, req *mcp.CallToolRequest, in saveInput) (*mcp.CallToolResult, any, error) {
+		result, err := s.save(ctx, clients, req, in)
+		return result, nil, err
 	})
 
 	return server
@@ -158,11 +167,8 @@ func execute(ctx context.Context, clients ClientSource, req *mcp.CallToolRequest
 	if err != nil {
 		return nil, nil, err
 	}
-	head := fmt.Sprintf("HTTP %d %s %s", res.Status, o.Method, o.Path)
-	if client.Environment != "" {
-		head = "[" + client.Environment + "] " + head
-	}
-	result := TextResult(head + "\n" + shapeBody(res.Body, fields, maxReplyBytes-len(head)-1))
+	head := client.heading(fmt.Sprintf("HTTP %d %s %s", res.Status, o.Method, o.Path))
+	result := TextResult(head + shapeBody(res.Body, fields, maxReplyBytes-len(head)))
 	result.IsError = res.Status >= 400
 	return result, nil, nil
 }

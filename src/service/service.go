@@ -7,9 +7,11 @@ import (
 	"github.com/zakiverse/zakiverse-api/src/outbound"
 	"github.com/zakiverse/zakiverse-api/src/repository"
 	"github.com/zakiverse/zakiverse-api/src/service/account"
+	adminchange "github.com/zakiverse/zakiverse-api/src/service/admin_change"
 	"github.com/zakiverse/zakiverse-api/src/service/anime"
 	"github.com/zakiverse/zakiverse-api/src/service/card"
 	cardtag "github.com/zakiverse/zakiverse-api/src/service/card_tag"
+	"github.com/zakiverse/zakiverse-api/src/service/catalog"
 	checkin "github.com/zakiverse/zakiverse-api/src/service/check_in"
 	checkinplan "github.com/zakiverse/zakiverse-api/src/service/check_in_plan"
 	mcpoauth "github.com/zakiverse/zakiverse-api/src/service/mcp_oauth"
@@ -31,9 +33,11 @@ type Dependency struct {
 
 type Service struct {
 	Account     *account.Service
+	AdminChange *adminchange.Service
 	Anime       *anime.Service
 	Card        *card.Service
 	CardTag     *cardtag.Service
+	Catalog     *catalog.Service
 	CheckIn     *checkin.Service
 	CheckInPlan *checkinplan.Service
 	McpOAuth    *mcpoauth.Service
@@ -54,6 +58,7 @@ func New(d Dependency) *Service {
 			Repository: d.Repository,
 			Outbound:   d.Outbound,
 		}),
+		AdminChange: adminchange.New(adminchange.Dependency{Repository: d.Repository}),
 		Anime: anime.New(anime.Dependency{
 			Config:     d.Config,
 			Credential: d.Credential,
@@ -73,6 +78,10 @@ func New(d Dependency) *Service {
 			Credential: d.Credential,
 			Database:   d.Database,
 			Repository: d.Repository,
+		}),
+		Catalog: catalog.New(catalog.Dependency{
+			Repository: d.Repository,
+			Outbound:   d.Outbound,
 		}),
 		CheckIn: checkin.New(checkin.Dependency{
 			Config:     d.Config,

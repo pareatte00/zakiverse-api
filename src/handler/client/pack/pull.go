@@ -49,6 +49,7 @@ type pullResponseCard struct {
 	Image      string                  `json:"image"`
 	Config     modelx.CardConfig       `json:"config"`
 	TagName    string                  `json:"tag_name"`
+	Event      *string                 `json:"event"`
 	Favorite   int32                   `json:"favorite"`
 	Anime      model.CardAnimeResponse `json:"anime"`
 	// Set when a duplicate levelled the card up.
@@ -114,6 +115,7 @@ func newPullResponseCard(pulled packservice.PulledCard) pullResponseCard {
 		Image:      pulled.Card.Card.Image,
 		Config:     pulled.Card.Card.CardConfig(),
 		TagName:    pulled.Card.CardTag.Name,
+		Event:      (*string)(pulled.Card.CardTag.Event),
 		Favorite:   pulled.Card.Card.Favorite,
 		Anime: model.CardAnimeResponse{
 			Title:      pulled.Card.Anime.Title,

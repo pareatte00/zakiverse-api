@@ -10,6 +10,10 @@ table "card_tag" {
     null = false
     type = character_varying(50)
   }
+  column "event" {
+    null = true
+    type = enum.card_event
+  }
   column "created_at" {
     null    = false
     type    = timestamptz

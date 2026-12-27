@@ -13,7 +13,6 @@ type CardRarity string
 
 const (
 	CardRarity_Common    CardRarity = "common"
-	CardRarity_Uncommon  CardRarity = "uncommon"
 	CardRarity_Rare      CardRarity = "rare"
 	CardRarity_Epic      CardRarity = "epic"
 	CardRarity_Legendary CardRarity = "legendary"
@@ -22,7 +21,6 @@ const (
 
 var CardRarityAllValues = []CardRarity{
 	CardRarity_Common,
-	CardRarity_Uncommon,
 	CardRarity_Rare,
 	CardRarity_Epic,
 	CardRarity_Legendary,
@@ -43,8 +41,6 @@ func (e *CardRarity) Scan(value interface{}) error {
 	switch enumValue {
 	case "common":
 		*e = CardRarity_Common
-	case "uncommon":
-		*e = CardRarity_Uncommon
 	case "rare":
 		*e = CardRarity_Rare
 	case "epic":

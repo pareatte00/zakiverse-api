@@ -45,7 +45,7 @@ func TestRemoteConnectFlow(t *testing.T) {
 
 	var accountID uuid.UUID
 	name := "mcp" + uuid.NewString()[:8]
-	if err := db.QueryRowContext(ctx, `INSERT INTO account (discord_id, username, email) VALUES ($1, $1, $2) RETURNING id`,
+	if err := db.QueryRowContext(ctx, `INSERT INTO account (firebase_uid, username, email) VALUES ($1, $1, $2) RETURNING id`,
 		name, name+"@example.test").Scan(&accountID); err != nil {
 		t.Fatal(err)
 	}
@@ -165,7 +165,7 @@ func TestRemoteConnectFlow(t *testing.T) {
 	// 6. MCP calls run as the admin, in-process.
 	session := connectMCP(t, srv.URL+PathMCP, access)
 	tools, err := session.ListTools(ctx, nil)
-	if err != nil || len(tools.Tools) != 4 {
+	if err != nil || len(tools.Tools) != 5 {
 		t.Fatalf("tools: %v %v", tools, err)
 	}
 	res, err := session.CallTool(ctx, &mcp.CallToolParams{Name: "admin_read", Arguments: map[string]any{"operation_id": "AdminMCPFindConnections"}})

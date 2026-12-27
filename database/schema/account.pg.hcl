@@ -6,8 +6,13 @@ table "account" {
     type    = uuid
     default = sql("uuidv7()")
   }
-  column "discord_id" {
+  column "firebase_uid" {
     null = false
+    type = character_varying(128)
+  }
+  # NULL for accounts that sign in with Google.
+  column "discord_id" {
+    null = true
     type = character_varying(255)
   }
   column "username" {
@@ -55,6 +60,10 @@ table "account" {
 
   unique "account_discord_id_unique" {
     columns = [column.discord_id]
+  }
+
+  unique "account_firebase_uid_unique" {
+    columns = [column.firebase_uid]
   }
 
   unique "account_email_unique" {

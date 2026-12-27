@@ -16,7 +16,7 @@ const scalarHTML = `<!doctype html>
 </html>`
 
 func Docs(r gin.IRouter, m *middleware.Middleware) {
-	docsGroup := r.Group("docs", m.AuthJWT, m.EnforcePermission)
+	docsGroup := r.Group("docs", m.AuthFirebase, m.EnforcePermission)
 	docsGroup.GET("", func(c *gin.Context) {
 		c.Data(200, "text/html; charset=utf-8", []byte(scalarHTML))
 	})

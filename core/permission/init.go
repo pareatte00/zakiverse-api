@@ -23,7 +23,7 @@ type BootStore interface {
 // the codegen routes into the permission table, prune orphan rows, force
 // super_admin to hold every permission, then load the resolver. Idempotent on
 // every boot; fatals on any failure. A missing super_admin only warns: accounts
-// are created by the first Discord login, so a fresh database has none yet.
+// are created by the first login, so a fresh database has none yet.
 func Init(ctx context.Context, store BootStore, ttl time.Duration) *CachedResolver {
 	bootStart, err := store.SyncRoutes(ctx, KnownAllRoutes())
 	if err != nil {

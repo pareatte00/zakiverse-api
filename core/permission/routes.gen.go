@@ -21,6 +21,12 @@ var KnownRoutes = []Route{
 	{Method: "DELETE", Path: "/v1/admin/card/:id", SupportsOwnerScope: false, Description: "Delete a card"},
 	{Method: "GET", Path: "/v1/admin/card/:id", SupportsOwnerScope: false, Description: "Get a card"},
 	{Method: "PUT", Path: "/v1/admin/card/:id", SupportsOwnerScope: false, Description: "Update a card"},
+	{Method: "GET", Path: "/v1/admin/catalog/anime", SupportsOwnerScope: false, Description: "Search MyAnimeList for an anime"},
+	{Method: "GET", Path: "/v1/admin/catalog/anime/:mal_id/pack-plan", SupportsOwnerScope: false, Description: "Plan a pack from an anime"},
+	{Method: "GET", Path: "/v1/admin/catalog/character", SupportsOwnerScope: false, Description: "Search MyAnimeList for a character"},
+	{Method: "GET", Path: "/v1/admin/catalog/character/:mal_id", SupportsOwnerScope: false, Description: "Get a MyAnimeList character"},
+	{Method: "GET", Path: "/v1/admin/change", SupportsOwnerScope: false, Description: "List admin changes"},
+	{Method: "GET", Path: "/v1/admin/change/:id", SupportsOwnerScope: false, Description: "Get a change"},
 	{Method: "GET", Path: "/v1/admin/check-in-plan", SupportsOwnerScope: false, Description: "List check-in plans"},
 	{Method: "POST", Path: "/v1/admin/check-in-plan", SupportsOwnerScope: false, Description: "Create a check-in plan"},
 	{Method: "DELETE", Path: "/v1/admin/check-in-plan/:id", SupportsOwnerScope: false, Description: "Delete a check-in plan"},
@@ -46,4 +52,5 @@ var KnownRoutes = []Route{
 	{Method: "PUT", Path: "/v1/admin/pack/:id", SupportsOwnerScope: false, Description: "Update a pack"},
 	{Method: "DELETE", Path: "/v1/admin/pack/:id/cards", SupportsOwnerScope: false, Description: "Remove cards from a pack"},
 	{Method: "POST", Path: "/v1/admin/pack/:id/cards", SupportsOwnerScope: false, Description: "Add cards to a pack"},
+	{Method: "POST", Path: "/v1/admin/pack/from-anime", SupportsOwnerScope: false, Description: "Create a pack from an anime"},
 }

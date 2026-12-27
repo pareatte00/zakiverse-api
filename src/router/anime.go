@@ -23,7 +23,7 @@ func Anime(router *gin.RouterGroup, d AnimeDependency) {
 		Service:    d.Service,
 	})
 
-	auth := router.Group("anime", d.Middleware.AuthJWT)
+	auth := router.Group("anime", d.Middleware.AuthFirebase)
 	{
 		auth.GET("", clientHandler.FindAll)
 		auth.GET(":id", clientHandler.FindOneById)
@@ -35,7 +35,7 @@ func Anime(router *gin.RouterGroup, d AnimeDependency) {
 		Service:    d.Service,
 	})
 
-	admin := router.Group("admin/anime", d.Middleware.AuthJWT, d.Middleware.EnforcePermission)
+	admin := router.Group("admin/anime", d.Middleware.AuthFirebase, d.Middleware.EnforcePermission, d.Middleware.RecordChange)
 	{
 		admin.POST("", adminHandler.CreateOne)
 		admin.GET("", adminHandler.FindAll)

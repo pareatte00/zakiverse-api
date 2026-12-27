@@ -14,6 +14,7 @@ type UserPullHistoryResponse struct {
 	CardName   string    `json:"card_name"`
 	CardImage  string    `json:"card_image"`
 	TagName    string    `json:"tag_name"`
+	Event      *string   `json:"event"`
 	Rarity     string    `json:"rarity"`
 	IsPity     bool      `json:"is_pity"`
 	IsFeatured bool      `json:"is_featured"`
@@ -29,6 +30,7 @@ func (r UserPullHistoryResponse) FromModel(pull userpullhistoryrepo.Detail) User
 		CardName:   pull.Card.Name,
 		CardImage:  pull.Card.Image,
 		TagName:    pull.CardTag.Name,
+		Event:      (*string)(pull.CardTag.Event),
 		Rarity:     pull.Rarity.String(),
 		IsPity:     pull.IsPity,
 		IsFeatured: pull.IsFeatured,

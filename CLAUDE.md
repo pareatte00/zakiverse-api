@@ -1,6 +1,6 @@
 # zakiverse-api
 
-Go 1.26 / Gin / go-jet / PostgreSQL 18 API for Zakiverse, an anime card-collecting game. The frontend (player app and admin dashboard) is the sibling repo `zakiverse-gg`. Structure and conventions follow gamepleng-api; login is Discord only.
+Go 1.26 / Gin / go-jet / PostgreSQL 18 API for Zakiverse, an anime card-collecting game. The frontend (player app and admin dashboard) is the sibling repo `zakiverse-gg`. Structure and conventions follow gamepleng-api; login is Firebase, with Discord and Google.
 
 ## Never edit: auto-generated files
 
@@ -39,16 +39,21 @@ Strict top-down: `router → middleware → handler → service → repository �
 
 - One operation per file at every layer (`create_one.go`, `find_all.go`, …).
 - Business rules and validation against the database live in **service**, never in handler or repository.
-- Outbound clients (`src/outbound`, Discord) are injected into service, not called from handlers.
+- Outbound clients (`src/outbound`, Discord, Firebase) are injected into service, not called from handlers.
 - Multi-table writes run inside `repo.TxFuncCode(ctx, func(tx *Repository) code.I { ... })`.
 - Response structs shared by several handlers live in `src/handler/model`.
 - Map constraint errors with `src/repository/pg_error` (`IsUniqueViolation`, `IsFKViolation`) to a typed code; a constraint the user can hit must never surface as a 500.
 
 ## Auth
 
-- `POST /v1/auth/discord` swaps a Discord code for our own JWT. There is no other login and no refresh token.
-- Every `/v1` route needs `X-System-Key` (`AuthSystemServiceKey`). Signed-in routes add `AuthJWT`, admin routes add `EnforcePermission`.
-- `AuthJWT` reads the account on each request, so role changes apply at once.
+- Firebase holds the session. Clients send a Firebase ID token or session cookie as the bearer token.
+- Discord: `POST /v1/auth/discord` checks the Discord code and returns a Firebase custom token (Firebase has no Discord sign-in). Google: the client signs in with Firebase, then `POST /v1/auth/native` creates the account on first login.
+- An email already used by the other sign-in is refused (`AUTH-002`), never linked: Discord emails may be unverified.
+- `firebaseUIDFromDiscordID` must keep matching the `account_firebase_uid` migration, or existing players lose their accounts.
+- `JWT_SECRET` only signs the admin MCP server's own calls to the API.
+- `FIREBASE_AUTH_EMULATOR_HOST` runs against a local Auth emulator, which accepts unsigned tokens; config refuses it outside `DEPLOY_MODE=development`.
+- Every `/v1` route needs `X-System-Key` (`AuthSystemServiceKey`). Signed-in routes add `AuthFirebase`, admin routes add `EnforcePermission`.
+- `AuthFirebase` reads the account on each request, so role changes apply at once.
 
 ## Annotation contract (for codegen)
 

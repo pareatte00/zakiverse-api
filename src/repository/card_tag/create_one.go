@@ -10,14 +10,17 @@ import (
 )
 
 type CreateOneParam struct {
-	Name string
+	Name  string
+	Event *model.CardEvent
 }
 
 func (r *Repository) CreateOne(ctx context.Context, param CreateOneParam) (row modelx.CardTag, err error) {
 	stmt := CardTag.INSERT(
 		CardTag.Name,
+		CardTag.Event,
 	).MODEL(model.CardTag{
-		Name: param.Name,
+		Name:  param.Name,
+		Event: param.Event,
 	}).RETURNING(CardTag.AllColumns)
 
 	if err := stmt.QueryContext(ctx, r.db, &row); err != nil {

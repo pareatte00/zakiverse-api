@@ -36,6 +36,15 @@ type Client struct {
 	// Environment names the API this client reaches, e.g. "staging (api.example.com)".
 	// It heads every tool reply so the AI never mixes up two connected environments.
 	Environment string
+	Pending     PendingStore
+}
+
+// heading is the first line of a reply: the environment, then text.
+func (c *Client) heading(text string) string {
+	if c.Environment != "" {
+		text = strings.TrimSpace("[" + c.Environment + "] " + text)
+	}
+	return text + "\n"
 }
 
 func NewClient(baseURL string, auth Authenticator, httpClient *http.Client) *Client {

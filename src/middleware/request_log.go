@@ -63,7 +63,7 @@ func (m *Middleware) RequestLog(c *gin.Context) {
 		logger.Field(cst.LoggerKeyTraceId, c.GetString(cst.MiddlewareKeyTraceId)),
 	}
 
-	// Set only on authenticated routes (AuthJWT); omit the keys otherwise.
+	// Set only on authenticated routes (AuthFirebase); omit the keys otherwise.
 	accountId := c.GetString(cst.MiddlewareKeyAccountId)
 	if accountId != "" {
 		fields = append(fields, logger.Field(cst.LoggerKeyAccountId, accountId))

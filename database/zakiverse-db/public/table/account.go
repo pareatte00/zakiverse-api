@@ -17,14 +17,15 @@ type accountTable struct {
 	postgres.Table
 
 	// Columns
-	ID        postgres.ColumnString
-	DiscordID postgres.ColumnString
-	Username  postgres.ColumnString
-	Email     postgres.ColumnString
-	Avatar    postgres.ColumnString
-	Role      postgres.ColumnString
-	CreatedAt postgres.ColumnTimestampz
-	UpdatedAt postgres.ColumnTimestampz
+	ID          postgres.ColumnString
+	DiscordID   postgres.ColumnString
+	Username    postgres.ColumnString
+	Email       postgres.ColumnString
+	Avatar      postgres.ColumnString
+	Role        postgres.ColumnString
+	CreatedAt   postgres.ColumnTimestampz
+	UpdatedAt   postgres.ColumnTimestampz
+	FirebaseUID postgres.ColumnString
 
 	AllColumns     postgres.ColumnList
 	MutableColumns postgres.ColumnList
@@ -66,31 +67,33 @@ func newAccountTable(schemaName, tableName, alias string) *AccountTable {
 
 func newAccountTableImpl(schemaName, tableName, alias string) accountTable {
 	var (
-		IDColumn        = postgres.StringColumn("id")
-		DiscordIDColumn = postgres.StringColumn("discord_id")
-		UsernameColumn  = postgres.StringColumn("username")
-		EmailColumn     = postgres.StringColumn("email")
-		AvatarColumn    = postgres.StringColumn("avatar")
-		RoleColumn      = postgres.StringColumn("role")
-		CreatedAtColumn = postgres.TimestampzColumn("created_at")
-		UpdatedAtColumn = postgres.TimestampzColumn("updated_at")
-		allColumns      = postgres.ColumnList{IDColumn, DiscordIDColumn, UsernameColumn, EmailColumn, AvatarColumn, RoleColumn, CreatedAtColumn, UpdatedAtColumn}
-		mutableColumns  = postgres.ColumnList{DiscordIDColumn, UsernameColumn, EmailColumn, AvatarColumn, RoleColumn, CreatedAtColumn, UpdatedAtColumn}
-		defaultColumns  = postgres.ColumnList{IDColumn, RoleColumn, CreatedAtColumn, UpdatedAtColumn}
+		IDColumn          = postgres.StringColumn("id")
+		DiscordIDColumn   = postgres.StringColumn("discord_id")
+		UsernameColumn    = postgres.StringColumn("username")
+		EmailColumn       = postgres.StringColumn("email")
+		AvatarColumn      = postgres.StringColumn("avatar")
+		RoleColumn        = postgres.StringColumn("role")
+		CreatedAtColumn   = postgres.TimestampzColumn("created_at")
+		UpdatedAtColumn   = postgres.TimestampzColumn("updated_at")
+		FirebaseUIDColumn = postgres.StringColumn("firebase_uid")
+		allColumns        = postgres.ColumnList{IDColumn, DiscordIDColumn, UsernameColumn, EmailColumn, AvatarColumn, RoleColumn, CreatedAtColumn, UpdatedAtColumn, FirebaseUIDColumn}
+		mutableColumns    = postgres.ColumnList{DiscordIDColumn, UsernameColumn, EmailColumn, AvatarColumn, RoleColumn, CreatedAtColumn, UpdatedAtColumn, FirebaseUIDColumn}
+		defaultColumns    = postgres.ColumnList{IDColumn, RoleColumn, CreatedAtColumn, UpdatedAtColumn}
 	)
 
 	return accountTable{
 		Table: postgres.NewTable(schemaName, tableName, alias, allColumns...),
 
 		//Columns
-		ID:        IDColumn,
-		DiscordID: DiscordIDColumn,
-		Username:  UsernameColumn,
-		Email:     EmailColumn,
-		Avatar:    AvatarColumn,
-		Role:      RoleColumn,
-		CreatedAt: CreatedAtColumn,
-		UpdatedAt: UpdatedAtColumn,
+		ID:          IDColumn,
+		DiscordID:   DiscordIDColumn,
+		Username:    UsernameColumn,
+		Email:       EmailColumn,
+		Avatar:      AvatarColumn,
+		Role:        RoleColumn,
+		CreatedAt:   CreatedAtColumn,
+		UpdatedAt:   UpdatedAtColumn,
+		FirebaseUID: FirebaseUIDColumn,
 
 		AllColumns:     allColumns,
 		MutableColumns: mutableColumns,

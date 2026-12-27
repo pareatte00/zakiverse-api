@@ -10,6 +10,8 @@ import jetmodel "github.com/zakiverse/zakiverse-api/database/zakiverse-db/public
 
 type Account jetmodel.Account
 
+type AdminChange jetmodel.AdminChange
+
 type Anime jetmodel.Anime
 
 type Card jetmodel.Card
@@ -21,6 +23,8 @@ type CheckInPlan jetmodel.CheckInPlan
 type McpClient jetmodel.McpClient
 
 type McpGrant jetmodel.McpGrant
+
+type McpPendingChange jetmodel.McpPendingChange
 
 type Pack jetmodel.Pack
 

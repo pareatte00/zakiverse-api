@@ -1,6 +1,13 @@
 #!/bin/sh
 set -e
 
+# Decode the Firebase service account if provided via env var
+if [ -n "$FIREBASE_CREDENTIAL_JSON" ]; then
+  mkdir -p /app/config_file
+  echo "$FIREBASE_CREDENTIAL_JSON" | base64 -d > /app/config_file/firebase.json
+  export FIREBASE_CREDENTIAL_PATH=/app/config_file/firebase.json
+fi
+
 export DEPLOY_PORT="${DEPLOY_PORT:-${PORT:-8080}}"
 
 # Atlas needs a direct connection — its session-level migration lock and the

@@ -2,24 +2,27 @@ package account
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 
 	"github.com/zakiverse/zakiverse-api/core/code"
 	modelx "github.com/zakiverse/zakiverse-api/database/model"
 	"github.com/zakiverse/zakiverse-api/src/outbound/discord"
 	accountrepo "github.com/zakiverse/zakiverse-api/src/repository/account"
-	pgerror "github.com/zakiverse/zakiverse-api/src/repository/pg_error"
-	jwtutil "github.com/zakiverse/zakiverse-api/util/jwt"
 	opt "github.com/zakiverse/zakiverse-api/util/optional"
 	"github.com/zakiverse/zakiverse-api/util/trace"
-	"github.com/zakiverse/zakiverse-api/util/validator"
 )
 
 type LoginWithDiscordPayload struct {
-	AccessToken string
+	// CustomTokenId is what the client trades for a Firebase session.
+	CustomTokenId string
+	Account       modelx.Account
 }
 
-// LoginWithDiscord trades a Discord OAuth code for an access token, creating
-// the account on first login and refreshing its Discord details after that.
+// LoginWithDiscord trades a Discord OAuth code for a Firebase custom token,
+// creating the account on first login and refreshing its Discord details after
+// that. Firebase has no Discord sign-in of its own, so the API vouches for it;
+// Firebase adds its user when the client first uses the token.
 func (s *Service) LoginWithDiscord(ctx context.Context, discordCode string) (LoginWithDiscordPayload, code.I) {
 	token, err := s.outbound.Discord.ExchangeCode(ctx, discord.ExchangeCodeParam{
 		ClientId:     s.credential.DiscordClientId,
@@ -41,17 +44,11 @@ func (s *Service) LoginWithDiscord(ctx context.Context, discordCode string) (Log
 		return LoginWithDiscordPayload{}, codeErr
 	}
 
-	accessToken, err := jwtutil.Generate(jwtutil.GenerateParam{
-		AccountId:     account.ID,
-		Username:      account.Username,
-		Role:          account.Role,
-		Secret:        s.credential.JwtSecret,
-		ExpiryMinutes: s.config.Auth.AccessTokenExpiryMin,
-	})
+	customToken, err := s.outbound.Firebase.Auth.CustomToken(ctx, account.FirebaseUID)
 	if err != nil {
 		return LoginWithDiscordPayload{}, code.HttpInternalServerError.Err().WithError(trace.Wrap(err))
 	}
-	return LoginWithDiscordPayload{AccessToken: accessToken}, code.OK()
+	return LoginWithDiscordPayload{CustomTokenId: customToken, Account: account}, code.OK()
 }
 
 func (s *Service) syncDiscordAccount(ctx context.Context, user discord.User) (modelx.Account, code.I) {
@@ -73,19 +70,22 @@ func (s *Service) syncDiscordAccount(ctx context.Context, user discord.User) (mo
 		})
 	} else {
 		account, err = s.repository.Account.CreateOne(ctx, accountrepo.CreateOneParam{
-			DiscordID: user.ID,
-			Username:  user.Username,
-			Email:     user.Email,
-			Avatar:    avatar,
+			FirebaseUID: firebaseUIDFromDiscordID(user.ID),
+			DiscordID:   &user.ID,
+			Username:    user.Username,
+			Email:       user.Email,
+			Avatar:      avatar,
 		})
 	}
-	if pgerror.IsUniqueViolation(err) {
-		return modelx.Account{}, code.DbConstraintUnique.Err().WithFields(validator.FieldError{
-			Field: pgerror.ConstraintName(err),
-		}).WithError(err)
-	}
 	if err != nil {
-		return modelx.Account{}, code.HttpInternalServerError.Err().WithError(trace.Wrap(err))
+		return modelx.Account{}, saveError(err)
 	}
 	return account, code.OK()
+}
+
+// firebaseUIDFromDiscordID must stay as it is: the migration that added
+// account.firebase_uid filled existing rows with the same formula.
+func firebaseUIDFromDiscordID(discordID string) string {
+	sum := sha256.Sum256([]byte("discord:" + discordID))
+	return "dc_" + hex.EncodeToString(sum[:13])
 }

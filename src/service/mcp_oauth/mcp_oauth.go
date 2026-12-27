@@ -63,6 +63,9 @@ func New(d Dependency) *Service {
 // dashboard URL to send admins to for approval.
 func (s *Service) Enabled() bool { return s.backOfficeURL != "" }
 
+// BackOfficeURL is the dashboard's origin, without a trailing slash.
+func (s *Service) BackOfficeURL() string { return s.backOfficeURL }
+
 // DeployMode is this deployment's DEPLOY_MODE (development, staging or production).
 func (s *Service) DeployMode() string { return s.deployMode }
 

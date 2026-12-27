@@ -24,6 +24,7 @@ func Auth(router *gin.RouterGroup, d AuthDependency) {
 
 	r := router.Group("auth")
 	{
+		r.POST("native", clientHandler.Login)
 		r.POST("discord", clientHandler.LoginDiscord)
 	}
 }

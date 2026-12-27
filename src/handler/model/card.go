@@ -17,6 +17,7 @@ type CardResponse struct {
 	Config    modelx.CardConfig `json:"config"`
 	TagID     uuid.UUID         `json:"tag_id"`
 	TagName   string            `json:"tag_name"`
+	Event     *string           `json:"event"`
 	Favorite  int32             `json:"favorite"`
 	Anime     AnimeResponse     `json:"anime"`
 	CreatedAt time.Time         `json:"created_at"`
@@ -33,6 +34,7 @@ func (r CardResponse) FromModel(card cardservice.Detail) CardResponse {
 		Config:    card.CardConfig(),
 		TagID:     card.TagID,
 		TagName:   card.CardTag.Name,
+		Event:     (*string)(card.CardTag.Event),
 		Favorite:  card.Favorite,
 		Anime:     AnimeResponse{}.FromModel(card.Anime),
 		CreatedAt: card.CreatedAt,

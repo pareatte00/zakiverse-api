@@ -26,7 +26,7 @@ var _ = []code.Code{
 // @Request
 type createOneRequest struct {
 	MalID    int32             `json:"mal_id" validate:"required"`
-	Rarity   string            `json:"rarity" validate:"required,oneof=common uncommon rare epic legendary prismatic"`
+	Rarity   string            `json:"rarity" validate:"required,oneof=common rare epic legendary prismatic"`
 	Name     string            `json:"name" validate:"required,max=100"`
 	Image    string            `json:"image" validate:"required,max=500"`
 	Config   modelx.CardConfig `json:"config"`

@@ -22,7 +22,7 @@ func Profile(router *gin.RouterGroup, d ProfileDependency) {
 		Service:    d.Service,
 	})
 
-	auth := router.Group("profile", d.Middleware.AuthJWT)
+	auth := router.Group("profile", d.Middleware.AuthFirebase)
 	{
 		auth.GET("", clientHandler.FindAll)
 		auth.GET("me", clientHandler.Me)

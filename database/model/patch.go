@@ -13,11 +13,12 @@ import (
 )
 
 type AccountPatch struct {
-	DiscordID opt.Optional[string]
-	Username  opt.Optional[string]
-	Email     opt.Optional[string]
-	Avatar    opt.Optional[*string]
-	Role      opt.Optional[string]
+	DiscordID   opt.Optional[*string]
+	Username    opt.Optional[string]
+	Email       opt.Optional[string]
+	Avatar      opt.Optional[*string]
+	Role        opt.Optional[string]
+	FirebaseUID opt.Optional[string]
 }
 
 func (p AccountPatch) SetClause() (postgres.ColumnList, []any) {
@@ -43,6 +44,66 @@ func (p AccountPatch) SetClause() (postgres.ColumnList, []any) {
 	if opt.IsDefined(p.Role) {
 		cols = append(cols, table.Account.Role)
 		vals = append(vals, p.Role.V)
+	}
+	if opt.IsDefined(p.FirebaseUID) {
+		cols = append(cols, table.Account.FirebaseUID)
+		vals = append(vals, p.FirebaseUID.V)
+	}
+
+	return cols, vals
+}
+
+type AdminChangePatch struct {
+	AccountID    opt.Optional[uuid.UUID]
+	Method       opt.Optional[string]
+	Route        opt.Optional[string]
+	Resource     opt.Optional[string]
+	ResourceID   opt.Optional[*uuid.UUID]
+	ResourceName opt.Optional[string]
+	Request      opt.Optional[string]
+	Before       opt.Optional[*string]
+	After        opt.Optional[*string]
+}
+
+func (p AdminChangePatch) SetClause() (postgres.ColumnList, []any) {
+	var cols postgres.ColumnList
+	var vals []any
+
+	if opt.IsDefined(p.AccountID) {
+		cols = append(cols, table.AdminChange.AccountID)
+		vals = append(vals, p.AccountID.V)
+	}
+	if opt.IsDefined(p.Method) {
+		cols = append(cols, table.AdminChange.Method)
+		vals = append(vals, p.Method.V)
+	}
+	if opt.IsDefined(p.Route) {
+		cols = append(cols, table.AdminChange.Route)
+		vals = append(vals, p.Route.V)
+	}
+	if opt.IsDefined(p.Resource) {
+		cols = append(cols, table.AdminChange.Resource)
+		vals = append(vals, p.Resource.V)
+	}
+	if opt.IsDefined(p.ResourceID) {
+		cols = append(cols, table.AdminChange.ResourceID)
+		vals = append(vals, p.ResourceID.V)
+	}
+	if opt.IsDefined(p.ResourceName) {
+		cols = append(cols, table.AdminChange.ResourceName)
+		vals = append(vals, p.ResourceName.V)
+	}
+	if opt.IsDefined(p.Request) {
+		cols = append(cols, table.AdminChange.Request)
+		vals = append(vals, p.Request.V)
+	}
+	if opt.IsDefined(p.Before) {
+		cols = append(cols, table.AdminChange.Before)
+		vals = append(vals, p.Before.V)
+	}
+	if opt.IsDefined(p.After) {
+		cols = append(cols, table.AdminChange.After)
+		vals = append(vals, p.After.V)
 	}
 
 	return cols, vals
@@ -131,7 +192,8 @@ func (p CardPatch) SetClause() (postgres.ColumnList, []any) {
 }
 
 type CardTagPatch struct {
-	Name opt.Optional[string]
+	Name  opt.Optional[string]
+	Event opt.Optional[*jetmodel.CardEvent]
 }
 
 func (p CardTagPatch) SetClause() (postgres.ColumnList, []any) {
@@ -141,6 +203,10 @@ func (p CardTagPatch) SetClause() (postgres.ColumnList, []any) {
 	if opt.IsDefined(p.Name) {
 		cols = append(cols, table.CardTag.Name)
 		vals = append(vals, p.Name.V)
+	}
+	if opt.IsDefined(p.Event) {
+		cols = append(cols, table.CardTag.Event)
+		vals = append(vals, p.Event.V)
 	}
 
 	return cols, vals
@@ -319,6 +385,32 @@ func (p McpGrantPatch) SetClause() (postgres.ColumnList, []any) {
 	if opt.IsDefined(p.LastUsedAt) {
 		cols = append(cols, table.McpGrant.LastUsedAt)
 		vals = append(vals, p.LastUsedAt.V)
+	}
+
+	return cols, vals
+}
+
+type McpPendingChangePatch struct {
+	AccountID opt.Optional[uuid.UUID]
+	Data      opt.Optional[string]
+	ExpiresAt opt.Optional[time.Time]
+}
+
+func (p McpPendingChangePatch) SetClause() (postgres.ColumnList, []any) {
+	var cols postgres.ColumnList
+	var vals []any
+
+	if opt.IsDefined(p.AccountID) {
+		cols = append(cols, table.McpPendingChange.AccountID)
+		vals = append(vals, p.AccountID.V)
+	}
+	if opt.IsDefined(p.Data) {
+		cols = append(cols, table.McpPendingChange.Data)
+		vals = append(vals, p.Data.V)
+	}
+	if opt.IsDefined(p.ExpiresAt) {
+		cols = append(cols, table.McpPendingChange.ExpiresAt)
+		vals = append(vals, p.ExpiresAt.V)
 	}
 
 	return cols, vals

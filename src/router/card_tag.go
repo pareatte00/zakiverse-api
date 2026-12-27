@@ -23,7 +23,7 @@ func CardTag(router *gin.RouterGroup, d CardTagDependency) {
 		Service:    d.Service,
 	})
 
-	auth := router.Group("card-tag", d.Middleware.AuthJWT)
+	auth := router.Group("card-tag", d.Middleware.AuthFirebase)
 	{
 		auth.GET("", clientHandler.FindAll)
 	}
@@ -34,7 +34,7 @@ func CardTag(router *gin.RouterGroup, d CardTagDependency) {
 		Service:    d.Service,
 	})
 
-	admin := router.Group("admin/card-tag", d.Middleware.AuthJWT, d.Middleware.EnforcePermission)
+	admin := router.Group("admin/card-tag", d.Middleware.AuthFirebase, d.Middleware.EnforcePermission, d.Middleware.RecordChange)
 	{
 		admin.POST("", adminHandler.CreateOne)
 		admin.GET("", adminHandler.FindAll)

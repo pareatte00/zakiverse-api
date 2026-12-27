@@ -64,8 +64,8 @@ func New(oauth *mcpoauth.Service, api http.Handler) (*Handler, error) {
 	}
 	deployMode := oauth.DeployMode()
 	server := adminmcp.NewServer(spec, func(_ context.Context, req *mcp.CallToolRequest) (*adminmcp.Client, error) {
-		return clientFor(req, api, deployMode)
-	}, adminmcp.Options{Environment: deployMode})
+		return clientFor(req, api, oauth)
+	}, adminmcp.Options{Environment: deployMode, SiteURL: oauth.BackOfficeURL()})
 	streamable := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return server }, &mcp.StreamableHTTPOptions{
 		// Stateless: any API instance can answer any request.
 		Stateless:    true,
@@ -78,7 +78,7 @@ func New(oauth *mcpoauth.Service, api http.Handler) (*Handler, error) {
 	return &Handler{oauth: oauth, streamable: streamable}, nil
 }
 
-func clientFor(req *mcp.CallToolRequest, api http.Handler, deployMode string) (*adminmcp.Client, error) {
+func clientFor(req *mcp.CallToolRequest, api http.Handler, oauth *mcpoauth.Service) (*adminmcp.Client, error) {
 	if req == nil || req.Extra == nil || req.Extra.TokenInfo == nil {
 		return nil, errors.New("not signed in")
 	}
@@ -88,7 +88,8 @@ func clientFor(req *mcp.CallToolRequest, api http.Handler, deployMode string) (*
 	}
 	transport := adminmcp.HandlerTransport{Handler: api, RemoteAddr: c.remoteAddr, Forward: c.forward}
 	client := adminmcp.NewClient("http://zakiverse-api.internal", c.session.Auth, &http.Client{Transport: transport})
-	client.Environment = environment(deployMode, c.host)
+	client.Environment = environment(oauth.DeployMode(), c.host)
+	client.Pending = oauth.PendingChanges(c.session.AccountID)
 	return client, nil
 }
 

@@ -23,7 +23,7 @@ func Pack(router *gin.RouterGroup, d PackDependency) {
 		Service:    d.Service,
 	})
 
-	auth := router.Group("pack", d.Middleware.AuthJWT)
+	auth := router.Group("pack", d.Middleware.AuthFirebase)
 	{
 		auth.GET("", clientHandler.FindAll)
 		auth.GET(":id", clientHandler.FindOneById)
@@ -38,9 +38,10 @@ func Pack(router *gin.RouterGroup, d PackDependency) {
 		Service:    d.Service,
 	})
 
-	admin := router.Group("admin/pack", d.Middleware.AuthJWT, d.Middleware.EnforcePermission)
+	admin := router.Group("admin/pack", d.Middleware.AuthFirebase, d.Middleware.EnforcePermission, d.Middleware.RecordChange)
 	{
 		admin.POST("", adminHandler.CreateOne)
+		admin.POST("from-anime", adminHandler.CreateFromAnime)
 		admin.GET("", adminHandler.FindAll)
 		admin.GET(":id", adminHandler.FindOneById)
 		admin.PUT(":id", adminHandler.UpdateOne)

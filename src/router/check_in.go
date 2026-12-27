@@ -22,7 +22,7 @@ func CheckIn(router *gin.RouterGroup, d CheckInDependency) {
 		Service:    d.Service,
 	})
 
-	auth := router.Group("check-in", d.Middleware.AuthJWT)
+	auth := router.Group("check-in", d.Middleware.AuthFirebase)
 	{
 		auth.GET("", clientHandler.FindAll)
 		auth.POST(":id", clientHandler.Claim)

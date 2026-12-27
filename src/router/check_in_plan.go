@@ -22,7 +22,7 @@ func CheckInPlan(router *gin.RouterGroup, d CheckInPlanDependency) {
 		Service:    d.Service,
 	})
 
-	admin := router.Group("admin/check-in-plan", d.Middleware.AuthJWT, d.Middleware.EnforcePermission)
+	admin := router.Group("admin/check-in-plan", d.Middleware.AuthFirebase, d.Middleware.EnforcePermission, d.Middleware.RecordChange)
 	{
 		admin.POST("", adminHandler.CreateOne)
 		admin.GET("", adminHandler.FindAll)

@@ -21,7 +21,7 @@ func TestEveryAdminRouteFitsTheMCP(t *testing.T) {
 				switch {
 				case media == "application/json":
 				default:
-					t.Errorf("%s (%s) takes %s; admin_write only sends JSON. Update core/adminmcp, then docs/admin_mcp.md", o.ID, key, media)
+					t.Errorf("%s (%s) takes %s; admin_save_changes only sends JSON. Update core/adminmcp, then docs/admin_mcp.md", o.ID, key, media)
 				}
 			}
 			if o.Method == "GET" {

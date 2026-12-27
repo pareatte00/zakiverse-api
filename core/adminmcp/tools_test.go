@@ -2,7 +2,6 @@ package adminmcp
 
 import (
 	"context"
-	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -79,7 +78,7 @@ func TestToolList(t *testing.T) {
 	for _, tool := range list.Tools {
 		names[tool.Name] = true
 	}
-	for _, want := range []string{toolSearch, toolDescribe, toolRead, toolWrite} {
+	for _, want := range []string{toolSearch, toolDescribe, toolRead, toolPrepare, toolSave} {
 		if !names[want] {
 			t.Errorf("missing tool %s in %v", want, names)
 		}
@@ -107,32 +106,8 @@ func TestAdminReadRefusesWrites(t *testing.T) {
 	session, s, seen := connect(t, 200)
 	put := firstOp(s, "PUT", true)
 	res, text := callTool(t, session, toolRead, map[string]any{"operation_id": put.ID})
-	if !res.IsError || !strings.Contains(text, toolWrite) || seen.method != "" {
+	if !res.IsError || !strings.Contains(text, toolPrepare) || seen.method != "" {
 		t.Fatalf("expected refusal without a request, got %q (request %+v)", text, seen)
-	}
-}
-
-func TestAdminWriteSendsJSONBody(t *testing.T) {
-	session, s, seen := connect(t, 200)
-	put := firstOp(s, "PUT", true)
-	params := map[string]any{}
-	for _, name := range pathParamNames(put.Path) {
-		params[name] = "x"
-	}
-	res, text := callTool(t, session, toolWrite, map[string]any{
-		"operation_id": put.ID,
-		"path_params":  params,
-		"body":         map[string]any{"name": "new"},
-	})
-	if res.IsError {
-		t.Fatalf("result: %s", text)
-	}
-	if seen.method != "PUT" || seen.header.Get("Content-Type") != "application/json" {
-		t.Fatalf("request: %+v", seen)
-	}
-	var body map[string]any
-	if err := json.Unmarshal([]byte(seen.body), &body); err != nil || body["name"] != "new" {
-		t.Fatalf("body: %s", seen.body)
 	}
 }
 

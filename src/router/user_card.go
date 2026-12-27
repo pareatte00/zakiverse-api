@@ -22,7 +22,7 @@ func UserCard(router *gin.RouterGroup, d UserCardDependency) {
 		Service:    d.Service,
 	})
 
-	admin := router.Group("admin/account", d.Middleware.AuthJWT, d.Middleware.EnforcePermission)
+	admin := router.Group("admin/account", d.Middleware.AuthFirebase, d.Middleware.EnforcePermission, d.Middleware.RecordChange)
 	{
 		admin.POST(":id/card", adminHandler.CreateOne)
 		admin.DELETE(":id/card/:card_id", adminHandler.DeleteOne)

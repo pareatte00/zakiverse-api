@@ -395,7 +395,7 @@ func toolFor(method string) string {
 	if method == "GET" {
 		return toolRead
 	}
-	return toolWrite
+	return toolPrepare
 }
 
 func firstTag(op map[string]any) string {

@@ -27,7 +27,7 @@ func Mcp(router *gin.RouterGroup, d McpDependency) {
 		Service:    d.Service,
 	})
 
-	admin := router.Group("admin/mcp", d.Middleware.AuthJWT, d.Middleware.EnforcePermission)
+	admin := router.Group("admin/mcp", d.Middleware.AuthFirebase, d.Middleware.EnforcePermission)
 	{
 		admin.GET("requests/:id", handler.FindRequest)
 		admin.POST("requests/:id/approve", handler.ApproveRequest)

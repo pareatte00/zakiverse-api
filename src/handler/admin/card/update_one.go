@@ -29,7 +29,7 @@ type updateOneUri struct {
 
 // @Request
 type updateOneRequest struct {
-	Rarity   string            `json:"rarity" validate:"omitempty,oneof=common uncommon rare epic legendary prismatic"`
+	Rarity   string            `json:"rarity" validate:"omitempty,oneof=common rare epic legendary prismatic"`
 	Name     string            `json:"name" validate:"omitempty,min=1,max=100"`
 	Image    string            `json:"image" validate:"omitempty,min=1,max=500"`
 	Config   modelx.CardConfig `json:"config"`

@@ -61,7 +61,7 @@ func main() {
 
 // isPermissionedPath is the final path allowlist for routes already known to
 // be behind EnforcePermission. Admin API and the docs UI are permissioned;
-// everything else stays AuthJWT-only or fully public.
+// everything else stays AuthFirebase-only or fully public.
 func isPermissionedPath(path string) bool {
 	return strings.HasPrefix(path, "/v1/admin/") ||
 		strings.HasPrefix(path, "/v1/admin") || // bare /v1/admin in case

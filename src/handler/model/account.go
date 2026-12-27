@@ -9,7 +9,7 @@ import (
 
 type AccountResponse struct {
 	ID        uuid.UUID `json:"id"`
-	DiscordID string    `json:"discord_id"`
+	DiscordID *string   `json:"discord_id"`
 	Username  string    `json:"username"`
 	Email     string    `json:"email"`
 	Avatar    *string   `json:"avatar"`

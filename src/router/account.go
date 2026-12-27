@@ -22,7 +22,7 @@ func Account(router *gin.RouterGroup, d AccountDependency) {
 		Service:    d.Service,
 	})
 
-	auth := router.Group("account", d.Middleware.AuthJWT)
+	auth := router.Group("account", d.Middleware.AuthFirebase)
 	{
 		auth.GET("me", clientHandler.Me)
 		auth.GET("me/balance", clientHandler.MyBalance)

@@ -7,11 +7,13 @@ import (
 	"github.com/zakiverse/zakiverse-api/config"
 	"github.com/zakiverse/zakiverse-api/core/code"
 	"github.com/zakiverse/zakiverse-api/src/repository/account"
+	adminchange "github.com/zakiverse/zakiverse-api/src/repository/admin_change"
 	"github.com/zakiverse/zakiverse-api/src/repository/anime"
 	"github.com/zakiverse/zakiverse-api/src/repository/card"
 	cardtag "github.com/zakiverse/zakiverse-api/src/repository/card_tag"
 	checkinplan "github.com/zakiverse/zakiverse-api/src/repository/check_in_plan"
 	mcpoauth "github.com/zakiverse/zakiverse-api/src/repository/mcp_oauth"
+	mcppendingchange "github.com/zakiverse/zakiverse-api/src/repository/mcp_pending_change"
 	"github.com/zakiverse/zakiverse-api/src/repository/pack"
 	packcard "github.com/zakiverse/zakiverse-api/src/repository/pack_card"
 	packpool "github.com/zakiverse/zakiverse-api/src/repository/pack_pool"
@@ -36,22 +38,24 @@ type Repository struct {
 	credential config.ConfigCredential
 	db         *sql.DB
 
-	Account         *account.Repository
-	Anime           *anime.Repository
-	Card            *card.Repository
-	CardTag         *cardtag.Repository
-	CheckInPlan     *checkinplan.Repository
-	McpOAuth        *mcpoauth.Repository
-	Pack            *pack.Repository
-	PackCard        *packcard.Repository
-	PackPool        *packpool.Repository
-	Permission      *permission.Repository
-	UserBalance     *userbalance.Repository
-	UserCard        *usercard.Repository
-	UserCheckIn     *usercheckin.Repository
-	UserPackPity    *userpackpity.Repository
-	UserProfile     *userprofile.Repository
-	UserPullHistory *userpullhistory.Repository
+	Account          *account.Repository
+	AdminChange      *adminchange.Repository
+	Anime            *anime.Repository
+	Card             *card.Repository
+	CardTag          *cardtag.Repository
+	CheckInPlan      *checkinplan.Repository
+	McpOAuth         *mcpoauth.Repository
+	McpPendingChange *mcppendingchange.Repository
+	Pack             *pack.Repository
+	PackCard         *packcard.Repository
+	PackPool         *packpool.Repository
+	Permission       *permission.Repository
+	UserBalance      *userbalance.Repository
+	UserCard         *usercard.Repository
+	UserCheckIn      *usercheckin.Repository
+	UserPackPity     *userpackpity.Repository
+	UserProfile      *userprofile.Repository
+	UserPullHistory  *userpullhistory.Repository
 }
 
 func New(d Dependency) *Repository {
@@ -60,22 +64,24 @@ func New(d Dependency) *Repository {
 		credential: d.Credential,
 		db:         d.Database,
 
-		Account:         account.New(d.Database),
-		Anime:           anime.New(d.Database),
-		Card:            card.New(d.Database),
-		CardTag:         cardtag.New(d.Database),
-		CheckInPlan:     checkinplan.New(d.Database),
-		McpOAuth:        mcpoauth.New(d.Database),
-		Pack:            pack.New(d.Database),
-		PackCard:        packcard.New(d.Database),
-		PackPool:        packpool.New(d.Database),
-		Permission:      permission.New(d.Database),
-		UserBalance:     userbalance.New(d.Database),
-		UserCard:        usercard.New(d.Database),
-		UserCheckIn:     usercheckin.New(d.Database),
-		UserPackPity:    userpackpity.New(d.Database),
-		UserProfile:     userprofile.New(d.Database),
-		UserPullHistory: userpullhistory.New(d.Database),
+		Account:          account.New(d.Database),
+		AdminChange:      adminchange.New(d.Database),
+		Anime:            anime.New(d.Database),
+		Card:             card.New(d.Database),
+		CardTag:          cardtag.New(d.Database),
+		CheckInPlan:      checkinplan.New(d.Database),
+		McpOAuth:         mcpoauth.New(d.Database),
+		McpPendingChange: mcppendingchange.New(d.Database),
+		Pack:             pack.New(d.Database),
+		PackCard:         packcard.New(d.Database),
+		PackPool:         packpool.New(d.Database),
+		Permission:       permission.New(d.Database),
+		UserBalance:      userbalance.New(d.Database),
+		UserCard:         usercard.New(d.Database),
+		UserCheckIn:      usercheckin.New(d.Database),
+		UserPackPity:     userpackpity.New(d.Database),
+		UserProfile:      userprofile.New(d.Database),
+		UserPullHistory:  userpullhistory.New(d.Database),
 	}
 }
 
@@ -89,22 +95,24 @@ func (r *Repository) Tx(tx *sql.Tx) *Repository {
 		credential: r.credential,
 		db:         r.db,
 
-		Account:         account.New(tx),
-		Anime:           anime.New(tx),
-		Card:            card.New(tx),
-		CardTag:         cardtag.New(tx),
-		CheckInPlan:     checkinplan.New(tx),
-		McpOAuth:        mcpoauth.New(tx),
-		Pack:            pack.New(tx),
-		PackCard:        packcard.New(tx),
-		PackPool:        packpool.New(tx),
-		Permission:      permission.New(tx),
-		UserBalance:     userbalance.New(tx),
-		UserCard:        usercard.New(tx),
-		UserCheckIn:     usercheckin.New(tx),
-		UserPackPity:    userpackpity.New(tx),
-		UserProfile:     userprofile.New(tx),
-		UserPullHistory: userpullhistory.New(tx),
+		Account:          account.New(tx),
+		AdminChange:      adminchange.New(tx),
+		Anime:            anime.New(tx),
+		Card:             card.New(tx),
+		CardTag:          cardtag.New(tx),
+		CheckInPlan:      checkinplan.New(tx),
+		McpOAuth:         mcpoauth.New(tx),
+		McpPendingChange: mcppendingchange.New(tx),
+		Pack:             pack.New(tx),
+		PackCard:         packcard.New(tx),
+		PackPool:         packpool.New(tx),
+		Permission:       permission.New(tx),
+		UserBalance:      userbalance.New(tx),
+		UserCard:         usercard.New(tx),
+		UserCheckIn:      usercheckin.New(tx),
+		UserPackPity:     userpackpity.New(tx),
+		UserProfile:      userprofile.New(tx),
+		UserPullHistory:  userpullhistory.New(tx),
 	}
 }
 

@@ -66,7 +66,7 @@ func (c *Client) Disconnect() {
 	c.client.CloseIdleConnections()
 }
 
-func (c *Client) newRequest(ctx context.Context, method string, p string, body any, bodyType BodyType, headers map[string]string) (*http.Request, error) {
+func (c *Client) newRequest(ctx context.Context, method string, p string, query url.Values, body any, bodyType BodyType, headers map[string]string) (*http.Request, error) {
 	if bodyType == 0 {
 		bodyType = BodyJson
 	}
@@ -76,6 +76,10 @@ func (c *Client) newRequest(ctx context.Context, method string, p string, body a
 	// path.Join cleans away a trailing slash; TikTok's token endpoint is documented with one.
 	if strings.HasSuffix(p, "/") && !strings.HasSuffix(u.Path, "/") {
 		u.Path += "/"
+	}
+
+	if len(query) > 0 {
+		u.RawQuery = query.Encode()
 	}
 
 	var bodyReader io.Reader
@@ -194,13 +198,14 @@ func (c *Client) do(req *http.Request, out any) (*Response, error) {
 
 type RequestParam struct {
 	Path     string
+	Query    url.Values
 	Header   map[string]string
 	Body     any
 	BodyType BodyType
 }
 
 func (c *Client) Get(ctx context.Context, out any, param RequestParam) (*Response, error) {
-	req, err := c.newRequest(ctx, http.MethodGet, param.Path, param.Body, param.BodyType, param.Header)
+	req, err := c.newRequest(ctx, http.MethodGet, param.Path, param.Query, param.Body, param.BodyType, param.Header)
 	if err != nil {
 		return nil, err
 	}
@@ -208,7 +213,7 @@ func (c *Client) Get(ctx context.Context, out any, param RequestParam) (*Respons
 }
 
 func (c *Client) Post(ctx context.Context, out any, param RequestParam) (*Response, error) {
-	req, err := c.newRequest(ctx, http.MethodPost, param.Path, param.Body, param.BodyType, param.Header)
+	req, err := c.newRequest(ctx, http.MethodPost, param.Path, param.Query, param.Body, param.BodyType, param.Header)
 	if err != nil {
 		return nil, err
 	}
@@ -216,7 +221,7 @@ func (c *Client) Post(ctx context.Context, out any, param RequestParam) (*Respon
 }
 
 func (c *Client) Put(ctx context.Context, out any, param RequestParam) (*Response, error) {
-	req, err := c.newRequest(ctx, http.MethodPut, param.Path, param.Body, param.BodyType, param.Header)
+	req, err := c.newRequest(ctx, http.MethodPut, param.Path, param.Query, param.Body, param.BodyType, param.Header)
 	if err != nil {
 		return nil, err
 	}
@@ -224,7 +229,7 @@ func (c *Client) Put(ctx context.Context, out any, param RequestParam) (*Respons
 }
 
 func (c *Client) Patch(ctx context.Context, out any, param RequestParam) (*Response, error) {
-	req, err := c.newRequest(ctx, http.MethodPatch, param.Path, param.Body, param.BodyType, param.Header)
+	req, err := c.newRequest(ctx, http.MethodPatch, param.Path, param.Query, param.Body, param.BodyType, param.Header)
 	if err != nil {
 		return nil, err
 	}
@@ -232,7 +237,7 @@ func (c *Client) Patch(ctx context.Context, out any, param RequestParam) (*Respo
 }
 
 func (c *Client) Delete(ctx context.Context, out any, param RequestParam) (*Response, error) {
-	req, err := c.newRequest(ctx, http.MethodDelete, param.Path, param.Body, param.BodyType, param.Header)
+	req, err := c.newRequest(ctx, http.MethodDelete, param.Path, param.Query, param.Body, param.BodyType, param.Header)
 	if err != nil {
 		return nil, err
 	}
