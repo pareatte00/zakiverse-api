@@ -36,6 +36,23 @@ func defaultRarityRates() map[string]float64 {
 	}
 }
 
+func defaultPity() map[string]int32 {
+	return map[string]int32{
+		model.CardRarity_Epic.String():      20,
+		model.CardRarity_Legendary.String(): 80,
+		model.CardRarity_Prismatic.String(): 150,
+	}
+}
+
+// withDefaultPity fills in the pity of a new pack that does not mention it. An
+// empty pity ({}) is kept: that pack has none.
+func withDefaultPity(config modelx.PackConfig) modelx.PackConfig {
+	if config.Pity == nil {
+		config.Pity = defaultPity()
+	}
+	return config
+}
+
 type AnimeCardParam struct {
 	MalID  int32
 	Rarity model.CardRarity
@@ -117,7 +134,7 @@ func (s *Service) CreateFromAnime(ctx context.Context, param CreateFromAnimePara
 			Description:  param.Description,
 			Image:        image,
 			CardsPerPull: param.CardsPerPull,
-			Config:       config.String(),
+			Config:       withDefaultPity(config).String(),
 		})
 		if pgerror.IsUniqueViolation(err) {
 			return code.DbConstraintUnique.Err().WithFields(validator.FieldError{

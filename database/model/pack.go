@@ -6,7 +6,9 @@ import (
 
 type PackConfig struct {
 	RarityRates map[string]float64 `json:"rarity_rates"`
-	Pity        map[string]int32   `json:"pity,omitempty"`
+	// Pity guarantees a rarity: a player who misses it that many cards in a row,
+	// less one, gets it on the next. 10 makes the 10th card certain.
+	Pity map[string]int32 `json:"pity,omitempty"`
 }
 
 func (c PackConfig) String() string {

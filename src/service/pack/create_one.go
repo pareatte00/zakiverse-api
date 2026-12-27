@@ -43,7 +43,7 @@ func (s *Service) CreateOne(ctx context.Context, param CreateOneParam) (modelx.P
 		NameImage:     param.NameImage,
 		CardsPerPull:  param.CardsPerPull,
 		SortOrder:     param.SortOrder,
-		Config:        param.Config.String(),
+		Config:        withDefaultPity(param.Config).String(),
 		PoolID:        param.PoolID,
 		RotationOrder: param.RotationOrder,
 	})

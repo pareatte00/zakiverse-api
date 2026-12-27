@@ -38,11 +38,12 @@ func availableRates(rates map[string]float64, cards map[string][]CardDetail) map
 }
 
 // rollRarity picks a rarity. A rarity whose pity threshold is reached is given
-// outright, the rarest one when several are; otherwise the rates decide.
+// outright, the rarest one when several are; otherwise the rates decide. Counters
+// hold the misses so far, so a threshold of 10 is reached after 9 of them.
 func rollRarity(rates map[string]float64, pity, counters map[string]int32) (rarity string, isPity bool) {
 	for _, rarity := range slices.Backward(rarities) {
 		_, available := rates[rarity]
-		if threshold := pity[rarity]; available && threshold > 0 && counters[rarity] >= threshold {
+		if threshold := pity[rarity]; available && threshold > 0 && counters[rarity]+1 >= threshold {
 			return rarity, true
 		}
 	}

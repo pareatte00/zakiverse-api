@@ -38,6 +38,31 @@ func TestPityIgnoresRaritiesWithoutCards(t *testing.T) {
 	}
 }
 
+func TestPityIsGivenOnTheThresholdCard(t *testing.T) {
+	rates := map[string]float64{"common": 100, "epic": 0}
+	counters := map[string]int32{}
+	for n := 1; n <= 20; n++ {
+		rarity, isPity := rollRarity(rates, map[string]int32{"epic": 10}, counters)
+		if want := n%10 == 0; isPity != want || (rarity == "epic") != want {
+			t.Fatalf("card %d: got %s, pity %v", n, rarity, isPity)
+		}
+		advancePity(counters, rates, rarity)
+	}
+}
+
+func TestNewPackPity(t *testing.T) {
+	got := withDefaultPity(modelx.PackConfig{}).Pity
+	if got["epic"] != 20 || got["legendary"] != 80 || got["prismatic"] != 150 || len(got) != 3 {
+		t.Fatalf("got %v", got)
+	}
+	if got := withDefaultPity(modelx.PackConfig{Pity: map[string]int32{}}).Pity; len(got) != 0 {
+		t.Fatalf("an empty pity became %v", got)
+	}
+	if got := withDefaultPity(modelx.PackConfig{Pity: map[string]int32{"epic": 5}}).Pity; got["epic"] != 5 || len(got) != 1 {
+		t.Fatalf("a given pity became %v", got)
+	}
+}
+
 func TestRollRarityFollowsRates(t *testing.T) {
 	rates := map[string]float64{"common": 75, "rare": 25}
 	const rolls = 40000
