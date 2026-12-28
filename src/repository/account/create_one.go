@@ -11,25 +11,19 @@ import (
 
 type CreateOneParam struct {
 	FirebaseUID string
-	DiscordID   *string
 	Username    string
 	Email       string
-	Avatar      *string
 }
 
 func (r *Repository) CreateOne(ctx context.Context, param CreateOneParam) (row modelx.Account, err error) {
 	stmt := Account.INSERT(
 		Account.FirebaseUID,
-		Account.DiscordID,
 		Account.Username,
 		Account.Email,
-		Account.Avatar,
 	).MODEL(model.Account{
 		FirebaseUID: param.FirebaseUID,
-		DiscordID:   param.DiscordID,
 		Username:    param.Username,
 		Email:       param.Email,
-		Avatar:      param.Avatar,
 	}).RETURNING(Account.AllColumns)
 
 	if err := stmt.QueryContext(ctx, r.db, &row); err != nil {

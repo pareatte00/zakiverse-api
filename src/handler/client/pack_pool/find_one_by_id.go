@@ -40,5 +40,5 @@ func (h Handler) FindOneById(c *gin.Context) {
 		return
 	}
 
-	response.Http(c, http.StatusOK, response.NewHttp().WithPayload(findOneByIdResponse{}.FromService(result)))
+	response.Http(c, http.StatusOK, response.NewHttp().WithPayload(findOneByIdResponse{}.FromService(result, h.config.Game)))
 }

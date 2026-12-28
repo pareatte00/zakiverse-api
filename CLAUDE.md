@@ -1,6 +1,6 @@
 # zakiverse-api
 
-Go 1.26 / Gin / go-jet / PostgreSQL 18 API for Zakiverse, an anime card-collecting game. The frontend (player app and admin dashboard) is the sibling repo `zakiverse-gg`. Structure and conventions follow gamepleng-api; login is Firebase, with Discord and Google.
+Go 1.26 / Gin / go-jet / PostgreSQL 18 API for Zakiverse, an anime card-collecting game. The frontend (player app and admin dashboard) is the sibling repo `zakiverse-gg`. Structure and conventions follow gamepleng-api; login is Firebase, with Google only.
 
 ## Never edit: auto-generated files
 
@@ -39,7 +39,7 @@ Strict top-down: `router → middleware → handler → service → repository �
 
 - One operation per file at every layer (`create_one.go`, `find_all.go`, …).
 - Business rules and validation against the database live in **service**, never in handler or repository.
-- Outbound clients (`src/outbound`, Discord, Firebase) are injected into service, not called from handlers.
+- Outbound clients (`src/outbound`, Firebase, Tenrai) are injected into service, not called from handlers.
 - Multi-table writes run inside `repo.TxFuncCode(ctx, func(tx *Repository) code.I { ... })`.
 - Response structs shared by several handlers live in `src/handler/model`.
 - Map constraint errors with `src/repository/pg_error` (`IsUniqueViolation`, `IsFKViolation`) to a typed code; a constraint the user can hit must never surface as a 500.
@@ -47,9 +47,9 @@ Strict top-down: `router → middleware → handler → service → repository �
 ## Auth
 
 - Firebase holds the session. Clients send a Firebase ID token or session cookie as the bearer token.
-- Discord: `POST /v1/auth/discord` checks the Discord code and returns a Firebase custom token (Firebase has no Discord sign-in). Google: the client signs in with Firebase, then `POST /v1/auth/native` creates the account on first login.
-- An email already used by the other sign-in is refused (`AUTH-002`), never linked: Discord emails may be unverified.
-- `firebaseUIDFromDiscordID` must keep matching the `account_firebase_uid` migration, or existing players lose their accounts.
+- The client signs in to Firebase with Google, then `POST /v1/auth/native` creates the account on first login.
+- Only emails in `LOGIN_EMAIL_WHITELIST` get in. Login and `AuthFirebase` (every request) both check it.
+- Discord was a sign-in once. Those accounts have a `firebase_uid` starting with `dc_`, and move to Google at the first Google login with the same email (`moveDiscordAccount`).
 - `JWT_SECRET` only signs the admin MCP server's own calls to the API.
 - `FIREBASE_AUTH_EMULATOR_HOST` runs against a local Auth emulator, which accepts unsigned tokens; config refuses it outside `DEPLOY_MODE=development`.
 - Every `/v1` route needs `X-System-Key` (`AuthSystemServiceKey`). Signed-in routes add `AuthFirebase`, admin routes add `EnforcePermission`.

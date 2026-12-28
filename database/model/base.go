@@ -20,6 +20,14 @@ type CardTag jetmodel.CardTag
 
 type CheckInPlan jetmodel.CheckInPlan
 
+type Echo jetmodel.Echo
+
+type EchoCard jetmodel.EchoCard
+
+type Friendship jetmodel.Friendship
+
+type InboxMessage jetmodel.InboxMessage
+
 type McpClient jetmodel.McpClient
 
 type McpGrant jetmodel.McpGrant
@@ -34,6 +42,8 @@ type PackPool jetmodel.PackPool
 
 type Permission jetmodel.Permission
 
+type PushSubscription jetmodel.PushSubscription
+
 type Role jetmodel.Role
 
 type RolePermission jetmodel.RolePermission
@@ -42,7 +52,17 @@ type UserBalance jetmodel.UserBalance
 
 type UserCard jetmodel.UserCard
 
+type UserChallenge jetmodel.UserChallenge
+
 type UserCheckIn jetmodel.UserCheckIn
+
+type UserDay jetmodel.UserDay
+
+type UserEchoPick jetmodel.UserEchoPick
+
+type UserInboxMessage jetmodel.UserInboxMessage
+
+type UserMissionClaim jetmodel.UserMissionClaim
 
 type UserPackPity jetmodel.UserPackPity
 

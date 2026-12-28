@@ -55,6 +55,11 @@ table "pack" {
     null = true
     type = timestamptz
   }
+  # When players were told it opened. NULL while it is closed.
+  column "announced_at" {
+    null = true
+    type = timestamptz
+  }
   column "created_at" {
     null    = false
     type    = timestamptz

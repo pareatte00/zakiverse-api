@@ -13,13 +13,13 @@ import (
 )
 
 type Account struct {
-	ID          uuid.UUID `sql:"primary_key"`
-	DiscordID   *string
-	Username    string
-	Email       string
-	Avatar      *string
-	Role        string
-	CreatedAt   time.Time
-	UpdatedAt   time.Time
-	FirebaseUID string
+	ID           uuid.UUID `sql:"primary_key"`
+	DiscordID    *string
+	Username     string
+	Email        string
+	Role         string
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
+	FirebaseUID  string
+	IsNameChosen bool
 }

@@ -26,7 +26,6 @@ type CreateOneParam struct {
 	RotationHour      int32
 	RotationOrderMode model.RotationOrderMode
 	NextRotationAt    *time.Time
-	PreviewDays       int32
 }
 
 func (r *Repository) CreateOne(ctx context.Context, param CreateOneParam) (row modelx.PackPool, err error) {
@@ -46,7 +45,6 @@ func (r *Repository) CreateOne(ctx context.Context, param CreateOneParam) (row m
 		PackPool.RotationHour,
 		PackPool.RotationOrderMode,
 		PackPool.NextRotationAt,
-		PackPool.PreviewDays,
 	).MODEL(model.PackPool{
 		Name:              param.Name,
 		Description:       param.Description,
@@ -63,7 +61,6 @@ func (r *Repository) CreateOne(ctx context.Context, param CreateOneParam) (row m
 		RotationHour:      param.RotationHour,
 		RotationOrderMode: param.RotationOrderMode,
 		NextRotationAt:    param.NextRotationAt,
-		PreviewDays:       param.PreviewDays,
 	}).RETURNING(PackPool.AllColumns)
 
 	if err := stmt.QueryContext(ctx, r.db, &row); err != nil {

@@ -28,7 +28,6 @@ type UpdateOneParam struct {
 	RotationInterval  opt.Optional[int32]
 	RotationHour      opt.Optional[int32]
 	RotationOrderMode opt.Optional[model.RotationOrderMode]
-	PreviewDays       opt.Optional[int32]
 	TimezoneOffset    opt.Optional[int32]
 }
 
@@ -67,7 +66,6 @@ func (s *Service) UpdateOne(ctx context.Context, id uuid.UUID, param UpdateOnePa
 		RotationInterval:  param.RotationInterval,
 		RotationHour:      param.RotationHour,
 		RotationOrderMode: param.RotationOrderMode,
-		PreviewDays:       param.PreviewDays,
 	}
 	switchedOff := opt.IsDefined(param.IsActive) && !param.IsActive.V
 	if param.changesRotation() || switchedOff || opt.IsDefinedAndNotNil(param.Image) {

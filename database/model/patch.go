@@ -13,12 +13,12 @@ import (
 )
 
 type AccountPatch struct {
-	DiscordID   opt.Optional[*string]
-	Username    opt.Optional[string]
-	Email       opt.Optional[string]
-	Avatar      opt.Optional[*string]
-	Role        opt.Optional[string]
-	FirebaseUID opt.Optional[string]
+	DiscordID    opt.Optional[*string]
+	Username     opt.Optional[string]
+	Email        opt.Optional[string]
+	Role         opt.Optional[string]
+	FirebaseUID  opt.Optional[string]
+	IsNameChosen opt.Optional[bool]
 }
 
 func (p AccountPatch) SetClause() (postgres.ColumnList, []any) {
@@ -37,10 +37,6 @@ func (p AccountPatch) SetClause() (postgres.ColumnList, []any) {
 		cols = append(cols, table.Account.Email)
 		vals = append(vals, p.Email.V)
 	}
-	if opt.IsDefined(p.Avatar) {
-		cols = append(cols, table.Account.Avatar)
-		vals = append(vals, p.Avatar.V)
-	}
 	if opt.IsDefined(p.Role) {
 		cols = append(cols, table.Account.Role)
 		vals = append(vals, p.Role.V)
@@ -48,6 +44,10 @@ func (p AccountPatch) SetClause() (postgres.ColumnList, []any) {
 	if opt.IsDefined(p.FirebaseUID) {
 		cols = append(cols, table.Account.FirebaseUID)
 		vals = append(vals, p.FirebaseUID.V)
+	}
+	if opt.IsDefined(p.IsNameChosen) {
+		cols = append(cols, table.Account.IsNameChosen)
+		vals = append(vals, p.IsNameChosen.V)
 	}
 
 	return cols, vals
@@ -283,6 +283,145 @@ func (p CheckInPlanPatch) SetClause() (postgres.ColumnList, []any) {
 	return cols, vals
 }
 
+type EchoPatch struct {
+	UserID    opt.Optional[*uuid.UUID]
+	PackID    opt.Optional[uuid.UUID]
+	ExpiresAt opt.Optional[time.Time]
+	DailyOn   opt.Optional[*time.Time]
+	IsBigPull opt.Optional[bool]
+	DailySlot opt.Optional[*int32]
+}
+
+func (p EchoPatch) SetClause() (postgres.ColumnList, []any) {
+	var cols postgres.ColumnList
+	var vals []any
+
+	if opt.IsDefined(p.UserID) {
+		cols = append(cols, table.Echo.UserID)
+		vals = append(vals, p.UserID.V)
+	}
+	if opt.IsDefined(p.PackID) {
+		cols = append(cols, table.Echo.PackID)
+		vals = append(vals, p.PackID.V)
+	}
+	if opt.IsDefined(p.ExpiresAt) {
+		cols = append(cols, table.Echo.ExpiresAt)
+		vals = append(vals, p.ExpiresAt.V)
+	}
+	if opt.IsDefined(p.DailyOn) {
+		cols = append(cols, table.Echo.DailyOn)
+		vals = append(vals, p.DailyOn.V)
+	}
+	if opt.IsDefined(p.IsBigPull) {
+		cols = append(cols, table.Echo.IsBigPull)
+		vals = append(vals, p.IsBigPull.V)
+	}
+	if opt.IsDefined(p.DailySlot) {
+		cols = append(cols, table.Echo.DailySlot)
+		vals = append(vals, p.DailySlot.V)
+	}
+
+	return cols, vals
+}
+
+type EchoCardPatch struct {
+	EchoID   opt.Optional[uuid.UUID]
+	CardID   opt.Optional[uuid.UUID]
+	Position opt.Optional[int32]
+}
+
+func (p EchoCardPatch) SetClause() (postgres.ColumnList, []any) {
+	var cols postgres.ColumnList
+	var vals []any
+
+	if opt.IsDefined(p.EchoID) {
+		cols = append(cols, table.EchoCard.EchoID)
+		vals = append(vals, p.EchoID.V)
+	}
+	if opt.IsDefined(p.CardID) {
+		cols = append(cols, table.EchoCard.CardID)
+		vals = append(vals, p.CardID.V)
+	}
+	if opt.IsDefined(p.Position) {
+		cols = append(cols, table.EchoCard.Position)
+		vals = append(vals, p.Position.V)
+	}
+
+	return cols, vals
+}
+
+type FriendshipPatch struct {
+	RequesterID opt.Optional[uuid.UUID]
+	AddresseeID opt.Optional[uuid.UUID]
+	AcceptedAt  opt.Optional[*time.Time]
+}
+
+func (p FriendshipPatch) SetClause() (postgres.ColumnList, []any) {
+	var cols postgres.ColumnList
+	var vals []any
+
+	if opt.IsDefined(p.RequesterID) {
+		cols = append(cols, table.Friendship.RequesterID)
+		vals = append(vals, p.RequesterID.V)
+	}
+	if opt.IsDefined(p.AddresseeID) {
+		cols = append(cols, table.Friendship.AddresseeID)
+		vals = append(vals, p.AddresseeID.V)
+	}
+	if opt.IsDefined(p.AcceptedAt) {
+		cols = append(cols, table.Friendship.AcceptedAt)
+		vals = append(vals, p.AcceptedAt.V)
+	}
+
+	return cols, vals
+}
+
+type InboxMessagePatch struct {
+	UserID     opt.Optional[*uuid.UUID]
+	Title      opt.Optional[string]
+	Body       opt.Optional[string]
+	Coin       opt.Optional[int32]
+	EchoTicket opt.Optional[int32]
+	PackIds    opt.Optional[string]
+	ExpiresAt  opt.Optional[*time.Time]
+}
+
+func (p InboxMessagePatch) SetClause() (postgres.ColumnList, []any) {
+	var cols postgres.ColumnList
+	var vals []any
+
+	if opt.IsDefined(p.UserID) {
+		cols = append(cols, table.InboxMessage.UserID)
+		vals = append(vals, p.UserID.V)
+	}
+	if opt.IsDefined(p.Title) {
+		cols = append(cols, table.InboxMessage.Title)
+		vals = append(vals, p.Title.V)
+	}
+	if opt.IsDefined(p.Body) {
+		cols = append(cols, table.InboxMessage.Body)
+		vals = append(vals, p.Body.V)
+	}
+	if opt.IsDefined(p.Coin) {
+		cols = append(cols, table.InboxMessage.Coin)
+		vals = append(vals, p.Coin.V)
+	}
+	if opt.IsDefined(p.EchoTicket) {
+		cols = append(cols, table.InboxMessage.EchoTicket)
+		vals = append(vals, p.EchoTicket.V)
+	}
+	if opt.IsDefined(p.PackIds) {
+		cols = append(cols, table.InboxMessage.PackIds)
+		vals = append(vals, p.PackIds.V)
+	}
+	if opt.IsDefined(p.ExpiresAt) {
+		cols = append(cols, table.InboxMessage.ExpiresAt)
+		vals = append(vals, p.ExpiresAt.V)
+	}
+
+	return cols, vals
+}
+
 type McpClientPatch struct {
 	Name         opt.Optional[string]
 	RedirectUris opt.Optional[pq.StringArray]
@@ -428,6 +567,7 @@ type PackPatch struct {
 	PoolID              opt.Optional[*uuid.UUID]
 	RotationOrder       opt.Optional[*int32]
 	LastPoolActivatedAt opt.Optional[*time.Time]
+	AnnouncedAt         opt.Optional[*time.Time]
 }
 
 func (p PackPatch) SetClause() (postgres.ColumnList, []any) {
@@ -477,6 +617,10 @@ func (p PackPatch) SetClause() (postgres.ColumnList, []any) {
 	if opt.IsDefined(p.LastPoolActivatedAt) {
 		cols = append(cols, table.Pack.LastPoolActivatedAt)
 		vals = append(vals, p.LastPoolActivatedAt.V)
+	}
+	if opt.IsDefined(p.AnnouncedAt) {
+		cols = append(cols, table.Pack.AnnouncedAt)
+		vals = append(vals, p.AnnouncedAt.V)
 	}
 
 	return cols, vals
@@ -535,7 +679,7 @@ type PackPoolPatch struct {
 	RotationOrderMode opt.Optional[jetmodel.RotationOrderMode]
 	NextRotationAt    opt.Optional[*time.Time]
 	LastRotatedAt     opt.Optional[*time.Time]
-	PreviewDays       opt.Optional[int32]
+	RoundStartedAt    opt.Optional[*time.Time]
 }
 
 func (p PackPoolPatch) SetClause() (postgres.ColumnList, []any) {
@@ -606,9 +750,9 @@ func (p PackPoolPatch) SetClause() (postgres.ColumnList, []any) {
 		cols = append(cols, table.PackPool.LastRotatedAt)
 		vals = append(vals, p.LastRotatedAt.V)
 	}
-	if opt.IsDefined(p.PreviewDays) {
-		cols = append(cols, table.PackPool.PreviewDays)
-		vals = append(vals, p.PreviewDays.V)
+	if opt.IsDefined(p.RoundStartedAt) {
+		cols = append(cols, table.PackPool.RoundStartedAt)
+		vals = append(vals, p.RoundStartedAt.V)
 	}
 
 	return cols, vals
@@ -650,6 +794,37 @@ func (p PermissionPatch) SetClause() (postgres.ColumnList, []any) {
 	if opt.IsDefined(p.LastSeenAt) {
 		cols = append(cols, table.Permission.LastSeenAt)
 		vals = append(vals, p.LastSeenAt.V)
+	}
+
+	return cols, vals
+}
+
+type PushSubscriptionPatch struct {
+	UserID   opt.Optional[uuid.UUID]
+	Endpoint opt.Optional[string]
+	P256dh   opt.Optional[string]
+	Auth     opt.Optional[string]
+}
+
+func (p PushSubscriptionPatch) SetClause() (postgres.ColumnList, []any) {
+	var cols postgres.ColumnList
+	var vals []any
+
+	if opt.IsDefined(p.UserID) {
+		cols = append(cols, table.PushSubscription.UserID)
+		vals = append(vals, p.UserID.V)
+	}
+	if opt.IsDefined(p.Endpoint) {
+		cols = append(cols, table.PushSubscription.Endpoint)
+		vals = append(vals, p.Endpoint.V)
+	}
+	if opt.IsDefined(p.P256dh) {
+		cols = append(cols, table.PushSubscription.P256dh)
+		vals = append(vals, p.P256dh.V)
+	}
+	if opt.IsDefined(p.Auth) {
+		cols = append(cols, table.PushSubscription.Auth)
+		vals = append(vals, p.Auth.V)
 	}
 
 	return cols, vals
@@ -713,7 +888,9 @@ func (p RolePermissionPatch) SetClause() (postgres.ColumnList, []any) {
 }
 
 type UserBalancePatch struct {
-	Coin opt.Optional[int32]
+	Coin          opt.Optional[int32]
+	EchoTicket    opt.Optional[int32]
+	EchoTicketDay opt.Optional[*time.Time]
 }
 
 func (p UserBalancePatch) SetClause() (postgres.ColumnList, []any) {
@@ -724,15 +901,24 @@ func (p UserBalancePatch) SetClause() (postgres.ColumnList, []any) {
 		cols = append(cols, table.UserBalance.Coin)
 		vals = append(vals, p.Coin.V)
 	}
+	if opt.IsDefined(p.EchoTicket) {
+		cols = append(cols, table.UserBalance.EchoTicket)
+		vals = append(vals, p.EchoTicket.V)
+	}
+	if opt.IsDefined(p.EchoTicketDay) {
+		cols = append(cols, table.UserBalance.EchoTicketDay)
+		vals = append(vals, p.EchoTicketDay.V)
+	}
 
 	return cols, vals
 }
 
 type UserCardPatch struct {
-	UserID     opt.Optional[uuid.UUID]
-	CardID     opt.Optional[uuid.UUID]
-	Level      opt.Optional[int32]
-	ObtainedAt opt.Optional[time.Time]
+	UserID         opt.Optional[uuid.UUID]
+	CardID         opt.Optional[uuid.UUID]
+	Level          opt.Optional[int32]
+	ObtainedAt     opt.Optional[time.Time]
+	PrizeClaimedAt opt.Optional[*time.Time]
 }
 
 func (p UserCardPatch) SetClause() (postgres.ColumnList, []any) {
@@ -754,6 +940,31 @@ func (p UserCardPatch) SetClause() (postgres.ColumnList, []any) {
 	if opt.IsDefined(p.ObtainedAt) {
 		cols = append(cols, table.UserCard.ObtainedAt)
 		vals = append(vals, p.ObtainedAt.V)
+	}
+	if opt.IsDefined(p.PrizeClaimedAt) {
+		cols = append(cols, table.UserCard.PrizeClaimedAt)
+		vals = append(vals, p.PrizeClaimedAt.V)
+	}
+
+	return cols, vals
+}
+
+type UserChallengePatch struct {
+	EarnedAt  opt.Optional[time.Time]
+	ClaimedAt opt.Optional[*time.Time]
+}
+
+func (p UserChallengePatch) SetClause() (postgres.ColumnList, []any) {
+	var cols postgres.ColumnList
+	var vals []any
+
+	if opt.IsDefined(p.EarnedAt) {
+		cols = append(cols, table.UserChallenge.EarnedAt)
+		vals = append(vals, p.EarnedAt.V)
+	}
+	if opt.IsDefined(p.ClaimedAt) {
+		cols = append(cols, table.UserChallenge.ClaimedAt)
+		vals = append(vals, p.ClaimedAt.V)
 	}
 
 	return cols, vals
@@ -800,6 +1011,110 @@ func (p UserCheckInPatch) SetClause() (postgres.ColumnList, []any) {
 	return cols, vals
 }
 
+type UserDayPatch struct {
+	CheckedInAt opt.Optional[*time.Time]
+}
+
+func (p UserDayPatch) SetClause() (postgres.ColumnList, []any) {
+	var cols postgres.ColumnList
+	var vals []any
+
+	if opt.IsDefined(p.CheckedInAt) {
+		cols = append(cols, table.UserDay.CheckedInAt)
+		vals = append(vals, p.CheckedInAt.V)
+	}
+
+	return cols, vals
+}
+
+type UserEchoPickPatch struct {
+	UserID   opt.Optional[uuid.UUID]
+	EchoID   opt.Optional[uuid.UUID]
+	CardID   opt.Optional[uuid.UUID]
+	PickedOn opt.Optional[time.Time]
+	Spot     opt.Optional[*int32]
+	IsNew    opt.Optional[bool]
+}
+
+func (p UserEchoPickPatch) SetClause() (postgres.ColumnList, []any) {
+	var cols postgres.ColumnList
+	var vals []any
+
+	if opt.IsDefined(p.UserID) {
+		cols = append(cols, table.UserEchoPick.UserID)
+		vals = append(vals, p.UserID.V)
+	}
+	if opt.IsDefined(p.EchoID) {
+		cols = append(cols, table.UserEchoPick.EchoID)
+		vals = append(vals, p.EchoID.V)
+	}
+	if opt.IsDefined(p.CardID) {
+		cols = append(cols, table.UserEchoPick.CardID)
+		vals = append(vals, p.CardID.V)
+	}
+	if opt.IsDefined(p.PickedOn) {
+		cols = append(cols, table.UserEchoPick.PickedOn)
+		vals = append(vals, p.PickedOn.V)
+	}
+	if opt.IsDefined(p.Spot) {
+		cols = append(cols, table.UserEchoPick.Spot)
+		vals = append(vals, p.Spot.V)
+	}
+	if opt.IsDefined(p.IsNew) {
+		cols = append(cols, table.UserEchoPick.IsNew)
+		vals = append(vals, p.IsNew.V)
+	}
+
+	return cols, vals
+}
+
+type UserInboxMessagePatch struct {
+	ReadAt    opt.Optional[time.Time]
+	ClaimedAt opt.Optional[*time.Time]
+}
+
+func (p UserInboxMessagePatch) SetClause() (postgres.ColumnList, []any) {
+	var cols postgres.ColumnList
+	var vals []any
+
+	if opt.IsDefined(p.ReadAt) {
+		cols = append(cols, table.UserInboxMessage.ReadAt)
+		vals = append(vals, p.ReadAt.V)
+	}
+	if opt.IsDefined(p.ClaimedAt) {
+		cols = append(cols, table.UserInboxMessage.ClaimedAt)
+		vals = append(vals, p.ClaimedAt.V)
+	}
+
+	return cols, vals
+}
+
+type UserMissionClaimPatch struct {
+	UserID    opt.Optional[uuid.UUID]
+	Mission   opt.Optional[string]
+	ClaimedOn opt.Optional[time.Time]
+}
+
+func (p UserMissionClaimPatch) SetClause() (postgres.ColumnList, []any) {
+	var cols postgres.ColumnList
+	var vals []any
+
+	if opt.IsDefined(p.UserID) {
+		cols = append(cols, table.UserMissionClaim.UserID)
+		vals = append(vals, p.UserID.V)
+	}
+	if opt.IsDefined(p.Mission) {
+		cols = append(cols, table.UserMissionClaim.Mission)
+		vals = append(vals, p.Mission.V)
+	}
+	if opt.IsDefined(p.ClaimedOn) {
+		cols = append(cols, table.UserMissionClaim.ClaimedOn)
+		vals = append(vals, p.ClaimedOn.V)
+	}
+
+	return cols, vals
+}
+
 type UserPackPityPatch struct {
 	UserID  opt.Optional[uuid.UUID]
 	PackID  opt.Optional[uuid.UUID]
@@ -832,19 +1147,18 @@ func (p UserPackPityPatch) SetClause() (postgres.ColumnList, []any) {
 }
 
 type UserProfilePatch struct {
-	DisplayName   opt.Optional[string]
 	Bio           opt.Optional[string]
 	ShowcaseCards opt.Optional[string]
+	Picture       opt.Optional[*string]
+	Cover         opt.Optional[*string]
+	Frame         opt.Optional[*string]
+	Title         opt.Optional[*string]
 }
 
 func (p UserProfilePatch) SetClause() (postgres.ColumnList, []any) {
 	var cols postgres.ColumnList
 	var vals []any
 
-	if opt.IsDefined(p.DisplayName) {
-		cols = append(cols, table.UserProfile.DisplayName)
-		vals = append(vals, p.DisplayName.V)
-	}
 	if opt.IsDefined(p.Bio) {
 		cols = append(cols, table.UserProfile.Bio)
 		vals = append(vals, p.Bio.V)
@@ -852,6 +1166,22 @@ func (p UserProfilePatch) SetClause() (postgres.ColumnList, []any) {
 	if opt.IsDefined(p.ShowcaseCards) {
 		cols = append(cols, table.UserProfile.ShowcaseCards)
 		vals = append(vals, p.ShowcaseCards.V)
+	}
+	if opt.IsDefined(p.Picture) {
+		cols = append(cols, table.UserProfile.Picture)
+		vals = append(vals, p.Picture.V)
+	}
+	if opt.IsDefined(p.Cover) {
+		cols = append(cols, table.UserProfile.Cover)
+		vals = append(vals, p.Cover.V)
+	}
+	if opt.IsDefined(p.Frame) {
+		cols = append(cols, table.UserProfile.Frame)
+		vals = append(vals, p.Frame.V)
+	}
+	if opt.IsDefined(p.Title) {
+		cols = append(cols, table.UserProfile.Title)
+		vals = append(vals, p.Title.V)
 	}
 
 	return cols, vals

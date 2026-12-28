@@ -29,13 +29,12 @@ type createOneRequest struct {
 	OpenAt            *time.Time `json:"open_at"`
 	CloseAt           *time.Time `json:"close_at"`
 	ActiveCount       int32      `json:"active_count" validate:"required,min=1"`
-	RotationType      string     `json:"rotation_type" validate:"required,oneof=none weekly monthly"`
+	RotationType      string     `json:"rotation_type" validate:"required,oneof=none daily weekly monthly"`
 	RotationDay       *int32     `json:"rotation_day" validate:"omitempty,min=0,max=31"`
 	RotationInterval  int32      `json:"rotation_interval" validate:"required,min=1"`
 	RotationHour      int32      `json:"rotation_hour" validate:"omitempty,min=0,max=23"`
 	TimezoneOffset    int32      `json:"timezone_offset" validate:"omitempty,min=-12,max=14"`
-	RotationOrderMode string     `json:"rotation_order_mode" validate:"required,oneof=auto manual"`
-	PreviewDays       int32      `json:"preview_days" validate:"omitempty,min=0"`
+	RotationOrderMode string     `json:"rotation_order_mode" validate:"required,oneof=auto manual random"`
 }
 
 // @Response 201
@@ -44,7 +43,7 @@ type createOneResponse struct {
 }
 
 // @Summary Create a pack pool
-// @Description rotation_hour is in the timezone timezone_offset hours ahead of UTC. rotation_day is a weekday from 0 (Sunday) for weekly pools and a day of the month for monthly ones.
+// @Description rotation_hour is in the timezone timezone_offset hours ahead of UTC. rotation_day is a weekday from 0 (Sunday) for weekly pools and a day of the month for monthly ones; daily pools ignore it. Players' days start at 20:00 in Bangkok: rotation_hour 20, timezone_offset 7. rotation_order_mode random picks active_count packs by chance, and every pack gets its turn before one returns. open_at and close_at limit when the pool is open, whether its packs rotate or not.
 // @Tag Admin / Pack pool
 func (h Handler) CreateOne(c *gin.Context) {
 	var request createOneRequest
@@ -68,7 +67,6 @@ func (h Handler) CreateOne(c *gin.Context) {
 		RotationHour:      request.RotationHour,
 		TimezoneOffset:    request.TimezoneOffset,
 		RotationOrderMode: jetmodel.RotationOrderMode(request.RotationOrderMode),
-		PreviewDays:       request.PreviewDays,
 	})
 	if !codeErr.OK() {
 		response.FromCode(c, codeErr)

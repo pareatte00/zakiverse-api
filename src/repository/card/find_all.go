@@ -20,6 +20,11 @@ type FindAllParam struct {
 	Rarity     *string
 	TagID      *uuid.UUID
 	AnimeID    *uuid.UUID
+	Event      *string
+
+	// UserID is whose cards Owned and the obtained_at and level sorts look at.
+	UserID uuid.UUID
+	Owned  *bool
 }
 
 type FindAllResult struct {
@@ -30,8 +35,13 @@ type FindAllResult struct {
 func (r *Repository) FindAll(ctx context.Context, param FindAllParam) (result FindAllResult, err error) {
 	where := param.Where()
 
+	// At most one row per card, so the join never repeats a card.
+	tables := detailTables().LEFT_JOIN(UserCard,
+		UserCard.CardID.EQ(Card.ID).AND(UserCard.UserID.EQ(postgres.UUID(param.UserID))),
+	)
+
 	var countDest model.Count
-	countStmt := countDest.SelectStmt().FROM(detailTables()).WHERE(where)
+	countStmt := countDest.SelectStmt().FROM(tables).WHERE(where)
 	if err = countStmt.QueryContext(ctx, r.db, &countDest); err != nil {
 		return result, trace.Wrap(err)
 	}
@@ -42,7 +52,7 @@ func (r *Repository) FindAll(ctx context.Context, param FindAllParam) (result Fi
 	}
 
 	stmt := postgres.SELECT(detailColumns()).
-		FROM(detailTables()).
+		FROM(tables).
 		WHERE(where).
 		ORDER_BY(sortSpec.Apply(param.Sort), Card.Name.ASC(), Card.ID.ASC()).
 		LIMIT(param.Pagination.PageSize()).
@@ -60,6 +70,8 @@ func (p FindAllParam) Where() postgres.BoolExpression {
 		eqRarity(p.Rarity),
 		filter.EqUUID(Card.TagID, p.TagID),
 		filter.EqUUID(Card.AnimeID, p.AnimeID),
+		eqEvent(p.Event),
+		isOwned(p.Owned),
 	)
 }
 
@@ -70,7 +82,26 @@ func eqRarity(v *string) postgres.BoolExpression {
 	return Card.Rarity.EQ(postgres.NewEnumValue(*v))
 }
 
+func eqEvent(v *string) postgres.BoolExpression {
+	if v == nil {
+		return nil
+	}
+	return CardTag.Event.EQ(postgres.NewEnumValue(*v))
+}
+
+func isOwned(owned *bool) postgres.BoolExpression {
+	if owned == nil {
+		return nil
+	}
+	if *owned {
+		return UserCard.ID.IS_NOT_NULL()
+	}
+	return UserCard.ID.IS_NULL()
+}
+
 var sortSpec = sort.NewSpec(Card.Name.ASC()).
 	Allow("name", Card.Name).
 	Allow("rarity", Card.Rarity).
-	Allow("favorite", Card.Favorite)
+	Allow("favorite", Card.Favorite).
+	Allow("obtained_at", UserCard.ObtainedAt).
+	Allow("level", UserCard.Level)

@@ -27,4 +27,5 @@ type Pack struct {
 	LastPoolActivatedAt *time.Time
 	CreatedAt           time.Time
 	UpdatedAt           time.Time
+	AnnouncedAt         *time.Time
 }

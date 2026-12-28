@@ -1,6 +1,7 @@
 package packpool
 
 import (
+	"slices"
 	"testing"
 	"time"
 
@@ -8,6 +9,7 @@ import (
 	"github.com/zakiverse/zakiverse-api/core/code"
 	modelx "github.com/zakiverse/zakiverse-api/database/model"
 	"github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/model"
+	packrepo "github.com/zakiverse/zakiverse-api/src/repository/pack"
 )
 
 func day(d int32) *int32 { return &d }
@@ -31,6 +33,8 @@ func TestNextRotationAt(t *testing.T) {
 		offset   int32
 		want     string
 	}{
+		{"tonight", model.RotationType_Daily, nil, 20, 7, "2026-01-14T13:00:00Z"},
+		{"daily but past", model.RotationType_Daily, nil, 19, 7, "2026-01-15T12:00:00Z"},
 		{"later this week", model.RotationType_Weekly, day(5), 9, 0, "2026-01-16T09:00:00Z"},
 		{"today but past", model.RotationType_Weekly, day(3), 9, 0, "2026-01-21T09:00:00Z"},
 		{"bangkok hour", model.RotationType_Weekly, day(5), 9, 7, "2026-01-16T02:00:00Z"},
@@ -67,11 +71,11 @@ func TestMonthDayClampsToTheLastDay(t *testing.T) {
 func TestRotationAfterStepsFromTheSchedule(t *testing.T) {
 	prev := at("2026-01-31T02:00:00Z")
 	pool := modelx.PackPool{NextRotationAt: &prev, RotationType: model.RotationType_Monthly, RotationDay: day(31), RotationInterval: 2}
-	if got := rotationAfter(pool); !got.Equal(at("2026-02-28T02:00:00Z")) {
+	if got := stepRotation(pool); !got.Equal(at("2026-02-28T02:00:00Z")) {
 		t.Fatalf("monthly: got %v", got)
 	}
 	pool.RotationType = model.RotationType_Weekly
-	if got := rotationAfter(pool); !got.Equal(at("2026-02-14T02:00:00Z")) {
+	if got := stepRotation(pool); !got.Equal(at("2026-02-14T02:00:00Z")) {
 		t.Fatalf("every two weeks: got %v", got)
 	}
 }
@@ -100,7 +104,7 @@ func TestMonthlyRotationKeepsItsLocalDay(t *testing.T) {
 				if !local.Equal(want) {
 					t.Fatalf("rotates at %v local, want %v", local, want)
 				}
-				after := rotationAfter(modelx.PackPool{NextRotationAt: next, RotationType: model.RotationType_Monthly, RotationDay: c.day, RotationHour: c.hour, RotationInterval: 1})
+				after := stepRotation(modelx.PackPool{NextRotationAt: next, RotationType: model.RotationType_Monthly, RotationDay: c.day, RotationHour: c.hour, RotationInterval: 1})
 				if months := int(after.Add(time.Duration(c.offset)*time.Hour).Month()-local.Month()+12) % 12; months != 1 {
 					t.Fatalf("%v is followed by %v", next, after)
 				}
@@ -113,7 +117,7 @@ func TestMonthlyRotationKeepsItsLocalDay(t *testing.T) {
 // 2026-01-16T20:00Z is where the old code left a pool set for the 15th, 03:00 in Bangkok.
 func TestSlippedMonthlyRotationReturnsToItsDay(t *testing.T) {
 	slipped := at("2026-01-16T20:00:00Z")
-	got := rotationAfter(modelx.PackPool{NextRotationAt: &slipped, RotationType: model.RotationType_Monthly, RotationDay: day(15), RotationHour: 3, RotationInterval: 1})
+	got := stepRotation(modelx.PackPool{NextRotationAt: &slipped, RotationType: model.RotationType_Monthly, RotationDay: day(15), RotationHour: 3, RotationInterval: 1})
 	if !got.Equal(at("2026-02-14T20:00:00Z")) {
 		t.Fatalf("got %v", got)
 	}
@@ -144,5 +148,89 @@ func TestRequireSameIDs(t *testing.T) {
 	}
 	if !requireSameIDs([]uuid.UUID{b, a}, existing).OK() {
 		t.Error("a full reorder was rejected")
+	}
+}
+
+func TestRotationAfterSkipsMissedDays(t *testing.T) {
+	prev := at("2026-01-10T13:00:00Z")
+	pool := modelx.PackPool{NextRotationAt: &prev, RotationType: model.RotationType_Daily, RotationInterval: 1}
+	if got := rotationAfter(pool, at("2026-01-14T13:00:30Z")); !got.Equal(at("2026-01-15T13:00:00Z")) {
+		t.Fatalf("after days off: got %v", got)
+	}
+	// The first pick comes before the first change.
+	if got := rotationAfter(pool, at("2026-01-10T09:00:00Z")); !got.Equal(prev) {
+		t.Fatalf("before the change: got %v", got)
+	}
+}
+
+// Plays many days of a pool the way the schedule does.
+func TestPickRandomGivesEveryPackItsTurn(t *testing.T) {
+	for _, c := range []struct{ packs, count int }{{1, 1}, {2, 1}, {3, 2}, {5, 2}, {6, 3}, {7, 3}, {3, 5}} {
+		packs := make([]packrepo.WithCardCount, c.packs+1)
+		for i := range packs {
+			packs[i].ID = uuid.New()
+			packs[i].TotalCards = 10
+		}
+		empty := packs[c.packs].ID
+		packs[c.packs].TotalCards = 0
+
+		var round *time.Time
+		last := map[uuid.UUID]int{}
+		shown := map[uuid.UUID]int{}
+		var before []uuid.UUID
+		now := at("2026-01-14T13:00:00Z")
+		const days = 400
+		for d := range days {
+			slices.SortStableFunc(packs, func(a, b packrepo.WithCardCount) int {
+				at := func(p packrepo.WithCardCount) time.Time {
+					if p.LastPoolActivatedAt == nil {
+						return time.Time{}
+					}
+					return *p.LastPoolActivatedAt
+				}
+				return at(b).Compare(at(a))
+			})
+			pick := pickRandom(packs, c.count, round)
+			today := append(slices.Clone(pick.ids), pick.lastOfRound...)
+			if len(today) != min(c.count, c.packs) {
+				t.Fatalf("%v: %d packs on day %d", c, len(today), d)
+			}
+			stamp, early := now, now.Add(-time.Microsecond)
+			for i := range packs {
+				if slices.Contains(pick.ids, packs[i].ID) {
+					packs[i].LastPoolActivatedAt = &stamp
+				}
+				if slices.Contains(pick.lastOfRound, packs[i].ID) {
+					packs[i].LastPoolActivatedAt = &early
+				}
+			}
+			if pick.startsRound {
+				round = &stamp
+			}
+			for _, id := range today {
+				if id == empty {
+					t.Fatalf("%v: offered a pack without cards", c)
+				}
+				if c.packs >= 2*c.count && slices.Contains(before, id) {
+					t.Fatalf("%v: a pack came back the next day", c)
+				}
+				if wait := d - last[id]; wait > 2*((c.packs+c.count-1)/c.count) {
+					t.Fatalf("%v: a pack waited %d days", c, wait)
+				}
+				last[id] = d
+				shown[id]++
+			}
+			before = today
+			now = now.AddDate(0, 0, 1)
+		}
+		fair := float64(days*min(c.count, c.packs)) / float64(c.packs)
+		for _, n := range shown {
+			if float64(n) < fair*.9 || float64(n) > fair*1.1 {
+				t.Errorf("%v: shown %d times, fair is %.0f", c, n, fair)
+			}
+		}
+		if len(shown) != c.packs {
+			t.Errorf("%v: only %d packs were ever shown", c, len(shown))
+		}
 	}
 }

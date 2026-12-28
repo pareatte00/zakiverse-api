@@ -30,7 +30,7 @@ type PackPool struct {
 	RotationOrderMode RotationOrderMode
 	NextRotationAt    *time.Time
 	LastRotatedAt     *time.Time
-	PreviewDays       int32
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
+	RoundStartedAt    *time.Time
 }

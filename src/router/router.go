@@ -69,6 +69,12 @@ func Bind(d Dependency) {
 		Middleware: d.Middleware,
 		Service:    d.Service,
 	})
+	Challenge(v1, ChallengeDependency{
+		Config:     d.Config,
+		Credential: d.Credential,
+		Middleware: d.Middleware,
+		Service:    d.Service,
+	})
 	Change(v1, ChangeDependency{
 		Config:     d.Config,
 		Credential: d.Credential,
@@ -87,7 +93,31 @@ func Bind(d Dependency) {
 		Middleware: d.Middleware,
 		Service:    d.Service,
 	})
+	Echo(v1, EchoDependency{
+		Config:     d.Config,
+		Credential: d.Credential,
+		Middleware: d.Middleware,
+		Service:    d.Service,
+	})
+	Friend(v1, FriendDependency{
+		Config:     d.Config,
+		Credential: d.Credential,
+		Middleware: d.Middleware,
+		Service:    d.Service,
+	})
+	Inbox(v1, InboxDependency{
+		Config:     d.Config,
+		Credential: d.Credential,
+		Middleware: d.Middleware,
+		Service:    d.Service,
+	})
 	Mcp(v1, McpDependency{
+		Config:     d.Config,
+		Credential: d.Credential,
+		Middleware: d.Middleware,
+		Service:    d.Service,
+	})
+	Mission(v1, MissionDependency{
 		Config:     d.Config,
 		Credential: d.Credential,
 		Middleware: d.Middleware,
@@ -106,6 +136,12 @@ func Bind(d Dependency) {
 		Service:    d.Service,
 	})
 	Profile(v1, ProfileDependency{
+		Config:     d.Config,
+		Credential: d.Credential,
+		Middleware: d.Middleware,
+		Service:    d.Service,
+	})
+	Push(v1, PushDependency{
 		Config:     d.Config,
 		Credential: d.Credential,
 		Middleware: d.Middleware,

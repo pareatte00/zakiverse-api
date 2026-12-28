@@ -9,6 +9,8 @@ type CheckInReward struct {
 	Day    int32  `json:"day,omitempty"`
 	Type   string `json:"type"`
 	Amount int32  `json:"amount"`
+	// EchoTicket is paid on top of the amount.
+	EchoTicket int32 `json:"echo_ticket,omitempty"`
 }
 
 // RewardList decodes the rewards column; rewards that are not a list of

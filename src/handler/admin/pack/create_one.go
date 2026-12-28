@@ -21,7 +21,7 @@ var _ = []code.Code{
 
 // @Request
 type createOneRequest struct {
-	Code          string            `json:"code" validate:"required,max=20"`
+	Code          string            `json:"code" validate:"required,pack_code"`
 	Name          string            `json:"name" validate:"required,max=100"`
 	Description   string            `json:"description"`
 	Image         string            `json:"image" validate:"required,max=500"`

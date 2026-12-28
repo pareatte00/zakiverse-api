@@ -52,7 +52,7 @@ func TestPityIsGivenOnTheThresholdCard(t *testing.T) {
 
 func TestNewPackPity(t *testing.T) {
 	got := withDefaultPity(modelx.PackConfig{}).Pity
-	if got["epic"] != 20 || got["legendary"] != 80 || got["prismatic"] != 150 || len(got) != 3 {
+	if got["epic"] != 10 || got["legendary"] != 50 || got["prismatic"] != 100 || len(got) != 3 {
 		t.Fatalf("got %v", got)
 	}
 	if got := withDefaultPity(modelx.PackConfig{Pity: map[string]int32{}}).Pity; len(got) != 0 {

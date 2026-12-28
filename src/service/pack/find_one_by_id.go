@@ -2,6 +2,7 @@ package pack
 
 import (
 	"context"
+	"slices"
 
 	"github.com/google/uuid"
 	"github.com/zakiverse/zakiverse-api/core/code"
@@ -15,6 +16,28 @@ type CardDetail = packcardrepo.Detail
 type FindOneByIdPayload struct {
 	Pack  modelx.Pack
 	Cards []CardDetail
+}
+
+// Event is the one most of the pack's event cards share, nil without any.
+func (p FindOneByIdPayload) Event() *string {
+	counts := map[string]int{}
+	for _, card := range p.Cards {
+		if card.CardTag.Event != nil {
+			counts[card.CardTag.Event.String()]++
+		}
+	}
+
+	var main *string
+	for event, count := range counts {
+		if main == nil || count > counts[*main] || count == counts[*main] && event < *main {
+			main = &event
+		}
+	}
+	return main
+}
+
+func hasEventCard(cards []CardDetail) bool {
+	return slices.ContainsFunc(cards, func(card CardDetail) bool { return card.CardTag.Event != nil })
 }
 
 func (s *Service) FindOneById(ctx context.Context, id uuid.UUID) (FindOneByIdPayload, code.I) {

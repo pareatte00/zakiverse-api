@@ -14,11 +14,13 @@ type RotationOrderMode string
 const (
 	RotationOrderMode_Auto   RotationOrderMode = "auto"
 	RotationOrderMode_Manual RotationOrderMode = "manual"
+	RotationOrderMode_Random RotationOrderMode = "random"
 )
 
 var RotationOrderModeAllValues = []RotationOrderMode{
 	RotationOrderMode_Auto,
 	RotationOrderMode_Manual,
+	RotationOrderMode_Random,
 }
 
 func (e *RotationOrderMode) Scan(value interface{}) error {
@@ -37,6 +39,8 @@ func (e *RotationOrderMode) Scan(value interface{}) error {
 		*e = RotationOrderMode_Auto
 	case "manual":
 		*e = RotationOrderMode_Manual
+	case "random":
+		*e = RotationOrderMode_Random
 	default:
 		return errors.New("jet: Invalid scan value '" + enumValue + "' for RotationOrderMode enum")
 	}

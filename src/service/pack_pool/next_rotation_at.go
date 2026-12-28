@@ -15,6 +15,12 @@ func nextRotationAt(now time.Time, rotationType model.RotationType, rotationDay 
 
 	var next time.Time
 	switch rotationType {
+	case model.RotationType_Daily:
+		next = time.Date(local.Year(), local.Month(), local.Day(), int(rotationHour), 0, 0, 0, time.UTC)
+		if !next.After(local) {
+			next = next.AddDate(0, 0, 1)
+		}
+
 	case model.RotationType_Weekly:
 		day := 0
 		if rotationDay != nil {

@@ -50,6 +50,13 @@ func (m *Middleware) AuthFirebase(c *gin.Context) {
 		return
 	}
 
+	// Also here, so taking somebody off the whitelist ends their open session.
+	if !m.config.Auth.IsEmailAllowed(account.Email) {
+		response.Error(c, code.AuthInvalidToken, nil)
+		c.Abort()
+		return
+	}
+
 	m.setAccountKeys(c, account)
 	c.Next()
 }

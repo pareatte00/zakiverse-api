@@ -37,11 +37,12 @@ func (r *Repository) FindAll(ctx context.Context, param FindAllParam) (result Fi
 		return result, nil
 	}
 
-	stmt := postgres.SELECT(UserPullHistory.AllColumns, Card.AllColumns, CardTag.AllColumns).
+	stmt := postgres.SELECT(UserPullHistory.AllColumns, Card.AllColumns, CardTag.AllColumns, Anime.AllColumns).
 		FROM(
 			UserPullHistory.
 				INNER_JOIN(Card, Card.ID.EQ(UserPullHistory.CardID)).
-				INNER_JOIN(CardTag, CardTag.ID.EQ(Card.TagID)),
+				INNER_JOIN(CardTag, CardTag.ID.EQ(Card.TagID)).
+				INNER_JOIN(Anime, Anime.ID.EQ(Card.AnimeID)),
 		).
 		WHERE(where).
 		ORDER_BY(UserPullHistory.PulledAt.DESC(), UserPullHistory.ID.DESC()).

@@ -46,6 +46,8 @@ func (h Handler) FindOneById(c *gin.Context) {
 		PackSummaryResponse: model.PackSummaryResponse{
 			PackResponse: model.PackResponse{}.FromModel(result.Pack),
 			TotalCards:   int64(len(result.Cards)),
+			Cost:         h.config.Game.CostOf(result.Event() != nil),
+			Event:        result.Event(),
 		},
 		Cards: model.PackCardDetailResponse{}.ListModel(result.Cards),
 	}))

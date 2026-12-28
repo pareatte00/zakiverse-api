@@ -12,15 +12,24 @@ import (
 	"github.com/zakiverse/zakiverse-api/src/repository/card"
 	cardtag "github.com/zakiverse/zakiverse-api/src/repository/card_tag"
 	checkinplan "github.com/zakiverse/zakiverse-api/src/repository/check_in_plan"
+	"github.com/zakiverse/zakiverse-api/src/repository/echo"
+	"github.com/zakiverse/zakiverse-api/src/repository/friendship"
+	inboxmessage "github.com/zakiverse/zakiverse-api/src/repository/inbox_message"
 	mcpoauth "github.com/zakiverse/zakiverse-api/src/repository/mcp_oauth"
 	mcppendingchange "github.com/zakiverse/zakiverse-api/src/repository/mcp_pending_change"
 	"github.com/zakiverse/zakiverse-api/src/repository/pack"
 	packcard "github.com/zakiverse/zakiverse-api/src/repository/pack_card"
 	packpool "github.com/zakiverse/zakiverse-api/src/repository/pack_pool"
 	"github.com/zakiverse/zakiverse-api/src/repository/permission"
+	pushsubscription "github.com/zakiverse/zakiverse-api/src/repository/push_subscription"
 	userbalance "github.com/zakiverse/zakiverse-api/src/repository/user_balance"
 	usercard "github.com/zakiverse/zakiverse-api/src/repository/user_card"
+	userchallenge "github.com/zakiverse/zakiverse-api/src/repository/user_challenge"
 	usercheckin "github.com/zakiverse/zakiverse-api/src/repository/user_check_in"
+	userday "github.com/zakiverse/zakiverse-api/src/repository/user_day"
+	userechopick "github.com/zakiverse/zakiverse-api/src/repository/user_echo_pick"
+	userinboxmessage "github.com/zakiverse/zakiverse-api/src/repository/user_inbox_message"
+	usermissionclaim "github.com/zakiverse/zakiverse-api/src/repository/user_mission_claim"
 	userpackpity "github.com/zakiverse/zakiverse-api/src/repository/user_pack_pity"
 	userprofile "github.com/zakiverse/zakiverse-api/src/repository/user_profile"
 	userpullhistory "github.com/zakiverse/zakiverse-api/src/repository/user_pull_history"
@@ -44,15 +53,24 @@ type Repository struct {
 	Card             *card.Repository
 	CardTag          *cardtag.Repository
 	CheckInPlan      *checkinplan.Repository
+	Echo             *echo.Repository
+	Friendship       *friendship.Repository
+	InboxMessage     *inboxmessage.Repository
 	McpOAuth         *mcpoauth.Repository
 	McpPendingChange *mcppendingchange.Repository
 	Pack             *pack.Repository
 	PackCard         *packcard.Repository
 	PackPool         *packpool.Repository
 	Permission       *permission.Repository
+	PushSubscription *pushsubscription.Repository
 	UserBalance      *userbalance.Repository
 	UserCard         *usercard.Repository
+	UserChallenge    *userchallenge.Repository
 	UserCheckIn      *usercheckin.Repository
+	UserDay          *userday.Repository
+	UserEchoPick     *userechopick.Repository
+	UserInboxMessage *userinboxmessage.Repository
+	UserMissionClaim *usermissionclaim.Repository
 	UserPackPity     *userpackpity.Repository
 	UserProfile      *userprofile.Repository
 	UserPullHistory  *userpullhistory.Repository
@@ -70,15 +88,24 @@ func New(d Dependency) *Repository {
 		Card:             card.New(d.Database),
 		CardTag:          cardtag.New(d.Database),
 		CheckInPlan:      checkinplan.New(d.Database),
+		Echo:             echo.New(d.Database),
+		Friendship:       friendship.New(d.Database),
+		InboxMessage:     inboxmessage.New(d.Database),
 		McpOAuth:         mcpoauth.New(d.Database),
 		McpPendingChange: mcppendingchange.New(d.Database),
 		Pack:             pack.New(d.Database),
 		PackCard:         packcard.New(d.Database),
 		PackPool:         packpool.New(d.Database),
 		Permission:       permission.New(d.Database),
+		PushSubscription: pushsubscription.New(d.Database),
 		UserBalance:      userbalance.New(d.Database),
 		UserCard:         usercard.New(d.Database),
+		UserChallenge:    userchallenge.New(d.Database),
 		UserCheckIn:      usercheckin.New(d.Database),
+		UserDay:          userday.New(d.Database),
+		UserEchoPick:     userechopick.New(d.Database),
+		UserInboxMessage: userinboxmessage.New(d.Database),
+		UserMissionClaim: usermissionclaim.New(d.Database),
 		UserPackPity:     userpackpity.New(d.Database),
 		UserProfile:      userprofile.New(d.Database),
 		UserPullHistory:  userpullhistory.New(d.Database),
@@ -101,15 +128,24 @@ func (r *Repository) Tx(tx *sql.Tx) *Repository {
 		Card:             card.New(tx),
 		CardTag:          cardtag.New(tx),
 		CheckInPlan:      checkinplan.New(tx),
+		Echo:             echo.New(tx),
+		Friendship:       friendship.New(tx),
+		InboxMessage:     inboxmessage.New(tx),
 		McpOAuth:         mcpoauth.New(tx),
 		McpPendingChange: mcppendingchange.New(tx),
 		Pack:             pack.New(tx),
 		PackCard:         packcard.New(tx),
 		PackPool:         packpool.New(tx),
 		Permission:       permission.New(tx),
+		PushSubscription: pushsubscription.New(tx),
 		UserBalance:      userbalance.New(tx),
 		UserCard:         usercard.New(tx),
+		UserChallenge:    userchallenge.New(tx),
 		UserCheckIn:      usercheckin.New(tx),
+		UserDay:          userday.New(tx),
+		UserEchoPick:     userechopick.New(tx),
+		UserInboxMessage: userinboxmessage.New(tx),
+		UserMissionClaim: usermissionclaim.New(tx),
 		UserPackPity:     userpackpity.New(tx),
 		UserProfile:      userprofile.New(tx),
 		UserPullHistory:  userpullhistory.New(tx),

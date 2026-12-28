@@ -49,6 +49,21 @@ func TestNextStreak(t *testing.T) {
 	}
 }
 
+func TestStreakStartsOverAfterItsLastDay(t *testing.T) {
+	plan := modelx.CheckInPlan{Type: model.CheckInType_Streak, Interval: 3600, MaxClaims: 7}
+
+	record := claimed(time.Hour, 7, 7)
+	if status := computeStatus(plan, record, now); !status.CanClaim || status.Streak != 7 {
+		t.Errorf("after the last day: %+v", status)
+	}
+	if got := nextStreak(plan, record, now); got != 1 {
+		t.Errorf("the next round starts at %d", got)
+	}
+	if status := computeStatus(plan, claimed(3*time.Hour, 4, 4), now); !status.CanClaim || status.Streak != 0 {
+		t.Errorf("a broken streak: %+v", status)
+	}
+}
+
 func TestDetermineReward(t *testing.T) {
 	plan := modelx.CheckInPlan{Rewards: `[{"day":1,"type":"coin","amount":5},{"day":2,"type":"coin","amount":7}]`}
 
@@ -68,6 +83,42 @@ func TestDetermineReward(t *testing.T) {
 		plan.Type = c.planType
 		if got := determineReward(plan, c.streak, c.claim); got.Amount != c.want {
 			t.Errorf("%s streak %d claim %d: got %d, want %d", c.planType, c.streak, c.claim, got.Amount, c.want)
+		}
+	}
+}
+
+func TestDailyResetOpensAtEightInTheEvening(t *testing.T) {
+	plan := modelx.CheckInPlan{
+		Type: model.CheckInType_Streak, Interval: 86400, MaxClaims: 7,
+		ResetPolicy: model.CheckInResetPolicy_DailyReset,
+	}
+	// 8 PM in Thailand is 13:00 UTC.
+	at := func(day, hour, minute int) time.Time { return time.Date(2026, 1, day, hour, minute, 0, 0, time.UTC) }
+
+	cases := []struct {
+		name     string
+		last     time.Time
+		now      time.Time
+		canClaim bool
+		streak   int32
+	}{
+		{"a minute before the reset", at(14, 13, 30), at(15, 12, 59), false, 3},
+		{"at the reset", at(14, 13, 30), at(15, 13, 0), true, 3},
+		{"just before and just after", at(14, 12, 59), at(14, 13, 0), true, 3},
+		{"at the end of the next day", at(14, 13, 0), at(16, 12, 59), true, 3},
+		{"a whole day missed", at(14, 13, 30), at(16, 13, 0), true, 0},
+	}
+	for _, c := range cases {
+		record := modelx.UserCheckIn{LastClaimed: &c.last, Streak: 3, ClaimCount: 3}
+		status := computeStatus(plan, record, c.now)
+		if status.CanClaim != c.canClaim || status.Streak != c.streak {
+			t.Errorf("%s: %+v", c.name, status)
+		}
+		if !c.canClaim && (status.NextClaimAt == nil || !status.NextClaimAt.Equal(at(15, 13, 0))) {
+			t.Errorf("%s: next at %v", c.name, status.NextClaimAt)
+		}
+		if got := nextStreak(plan, record, c.now); c.canClaim && got != c.streak+1 {
+			t.Errorf("%s: streak %d", c.name, got)
 		}
 	}
 }

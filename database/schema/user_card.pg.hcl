@@ -24,6 +24,11 @@ table "user_card" {
     type    = timestamptz
     default = sql("NOW()")
   }
+  // The coins for reaching the top level were taken.
+  column "prize_claimed_at" {
+    null = true
+    type = timestamptz
+  }
 
   primary_key {
     columns = [column.id]

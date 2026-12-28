@@ -36,13 +36,12 @@ type updateOneRequest struct {
 	OpenAt            *time.Time `json:"open_at"`
 	CloseAt           *time.Time `json:"close_at"`
 	ActiveCount       int32      `json:"active_count" validate:"omitempty,min=1"`
-	RotationType      string     `json:"rotation_type" validate:"omitempty,oneof=none weekly monthly"`
+	RotationType      string     `json:"rotation_type" validate:"omitempty,oneof=none daily weekly monthly"`
 	RotationDay       *int32     `json:"rotation_day" validate:"omitempty,min=0,max=31"`
 	RotationInterval  int32      `json:"rotation_interval" validate:"omitempty,min=1"`
 	RotationHour      int32      `json:"rotation_hour" validate:"omitempty,min=0,max=23"`
 	TimezoneOffset    int32      `json:"timezone_offset" validate:"omitempty,min=-12,max=14"`
-	RotationOrderMode string     `json:"rotation_order_mode" validate:"omitempty,oneof=auto manual"`
-	PreviewDays       int32      `json:"preview_days" validate:"omitempty,min=0"`
+	RotationOrderMode string     `json:"rotation_order_mode" validate:"omitempty,oneof=auto manual random"`
 }
 
 // @Response 200
@@ -80,7 +79,6 @@ func (h Handler) UpdateOne(c *gin.Context) {
 		RotationHour:      binder.JsonOpt(c, "rotation_hour", request.RotationHour),
 		TimezoneOffset:    binder.JsonOpt(c, "timezone_offset", request.TimezoneOffset),
 		RotationOrderMode: binder.JsonOpt(c, "rotation_order_mode", jetmodel.RotationOrderMode(request.RotationOrderMode)),
-		PreviewDays:       binder.JsonOpt(c, "preview_days", request.PreviewDays),
 	})
 	if !codeErr.OK() {
 		response.FromCode(c, codeErr)

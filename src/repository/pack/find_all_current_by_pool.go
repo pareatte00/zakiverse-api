@@ -17,6 +17,7 @@ func (r *Repository) FindAllCurrentByPool(ctx context.Context, poolID uuid.UUID,
 	stmt := postgres.SELECT(
 		Pack.AllColumns,
 		postgres.COUNT(PackCard.ID).AS("with_card_count.total_cards"),
+		mainEvent().AS("with_card_count.event"),
 	).
 		FROM(Pack.LEFT_JOIN(PackCard, PackCard.PackID.EQ(Pack.ID))).
 		WHERE(Pack.PoolID.EQ(postgres.UUID(poolID))).

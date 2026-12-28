@@ -27,7 +27,6 @@ type CreateOneParam struct {
 	RotationInterval  int32
 	RotationHour      int32
 	RotationOrderMode model.RotationOrderMode
-	PreviewDays       int32
 	TimezoneOffset    int32
 }
 
@@ -54,7 +53,6 @@ func (s *Service) CreateOne(ctx context.Context, param CreateOneParam) (modelx.P
 		RotationInterval:  param.RotationInterval,
 		RotationHour:      param.RotationHour,
 		RotationOrderMode: param.RotationOrderMode,
-		PreviewDays:       param.PreviewDays,
 		NextRotationAt:    nextRotationAt(time.Now(), param.RotationType, param.RotationDay, param.RotationHour, param.TimezoneOffset),
 	})
 	if err != nil {

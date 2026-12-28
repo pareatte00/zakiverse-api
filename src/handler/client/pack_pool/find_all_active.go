@@ -20,5 +20,5 @@ func (h Handler) FindAllActive(c *gin.Context) {
 		return
 	}
 
-	response.Http(c, http.StatusOK, response.NewHttp().WithPayload(findAllActiveResponse(model.PackPoolDetailResponse{}.ListService(pools))))
+	response.Http(c, http.StatusOK, response.NewHttp().WithPayload(findAllActiveResponse(model.PackPoolDetailResponse{}.ListService(pools, h.config.Game))))
 }

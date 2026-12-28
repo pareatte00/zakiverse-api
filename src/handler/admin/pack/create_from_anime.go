@@ -36,7 +36,7 @@ type createFromAnimeRequestCard struct {
 // @Request
 type createFromAnimeRequest struct {
 	AnimeMalID  int32  `json:"anime_mal_id" validate:"required,min=1"`
-	Code        string `json:"code" validate:"required,max=20"`
+	Code        string `json:"code" validate:"required,pack_code"`
 	Name        string `json:"name" validate:"required,max=100"`
 	Description string `json:"description"`
 	// Without it the pack uses the anime's cover.

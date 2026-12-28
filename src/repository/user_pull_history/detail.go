@@ -10,4 +10,5 @@ type Detail struct {
 
 	Card    modelx.Card
 	CardTag modelx.CardTag
+	Anime   modelx.Anime
 }

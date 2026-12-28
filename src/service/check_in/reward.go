@@ -14,13 +14,12 @@ const (
 )
 
 // nextStreak is the streak this claim brings the player to. A streak plan keeps
-// counting while each claim comes within twice the interval, and starts over
-// after max_claims; every other plan just counts claims.
+// counting until streakBroken, and starts over after max_claims; every other plan just counts claims.
 func nextStreak(plan modelx.CheckInPlan, record modelx.UserCheckIn, now time.Time) int32 {
 	if plan.Type != model.CheckInType_Streak {
 		return record.ClaimCount + 1
 	}
-	if record.LastClaimed == nil || now.Sub(*record.LastClaimed) > 2*interval(plan) {
+	if streakBroken(plan, record, now) {
 		return 1
 	}
 	streak := record.Streak + 1

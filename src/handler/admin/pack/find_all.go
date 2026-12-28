@@ -44,6 +44,6 @@ func (h Handler) FindAll(c *gin.Context) {
 	}
 
 	response.Http(c, http.StatusOK, response.NewHttp().
-		WithPayload(findAllResponse(model.PackSummaryResponse{}.ListModel(payload.Data))).
+		WithPayload(findAllResponse(model.PackSummaryResponse{}.ListModel(payload.Data, h.config.Game))).
 		WithMeta(payload.Pagination.Response()))
 }

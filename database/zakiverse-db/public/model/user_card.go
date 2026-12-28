@@ -13,9 +13,10 @@ import (
 )
 
 type UserCard struct {
-	ID         uuid.UUID `sql:"primary_key"`
-	UserID     uuid.UUID
-	CardID     uuid.UUID
-	Level      int32
-	ObtainedAt time.Time
+	ID             uuid.UUID `sql:"primary_key"`
+	UserID         uuid.UUID
+	CardID         uuid.UUID
+	Level          int32
+	ObtainedAt     time.Time
+	PrizeClaimedAt *time.Time
 }

@@ -8,6 +8,7 @@ import (
 	"github.com/zakiverse/zakiverse-api/core/code"
 	modelx "github.com/zakiverse/zakiverse-api/database/model"
 	"github.com/zakiverse/zakiverse-api/src/repository"
+	"github.com/zakiverse/zakiverse-api/util/gameday"
 	opt "github.com/zakiverse/zakiverse-api/util/optional"
 	"github.com/zakiverse/zakiverse-api/util/trace"
 )
@@ -70,6 +71,12 @@ func (s *Service) Claim(ctx context.Context, userID, planID uuid.UUID) (ClaimPay
 			return code.ModelNotFound.Err()
 		}
 		payload.Balance = balance
+		if bonus := payload.Reward.EchoTicket; bonus > 0 {
+			today := gameday.Date(now)
+			if err := txRepo.UserBalance.SetEchoTicket(ctx, userID, balance.EchoTicketsOn(today)+bonus, today); err != nil {
+				return code.HttpInternalServerError.Err().WithError(trace.Wrap(err))
+			}
+		}
 
 		updated, _, err := txRepo.UserCheckIn.UpdateOne(ctx, record.ID, modelx.UserCheckInPatch{
 			ClaimCount:  opt.Defined(record.ClaimCount + 1),
@@ -77,6 +84,9 @@ func (s *Service) Claim(ctx context.Context, userID, planID uuid.UUID) (ClaimPay
 			LastClaimed: opt.Defined(&now),
 		})
 		if err != nil {
+			return code.HttpInternalServerError.Err().WithError(trace.Wrap(err))
+		}
+		if err := txRepo.UserDay.CheckInOne(ctx, userID, gameday.Date(now), now); err != nil {
 			return code.HttpInternalServerError.Err().WithError(trace.Wrap(err))
 		}
 		payload.Status = computeStatus(plan, updated, now)

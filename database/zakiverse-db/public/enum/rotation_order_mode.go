@@ -12,7 +12,9 @@ import "github.com/go-jet/jet/v2/postgres"
 var RotationOrderMode = &struct {
 	Auto   postgres.StringExpression
 	Manual postgres.StringExpression
+	Random postgres.StringExpression
 }{
 	Auto:   postgres.NewEnumValue("auto"),
 	Manual: postgres.NewEnumValue("manual"),
+	Random: postgres.NewEnumValue("random"),
 }

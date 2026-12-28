@@ -13,7 +13,9 @@ import (
 )
 
 type UserBalance struct {
-	UserID    uuid.UUID `sql:"primary_key"`
-	Coin      int32
-	UpdatedAt time.Time
+	UserID        uuid.UUID `sql:"primary_key"`
+	Coin          int32
+	UpdatedAt     time.Time
+	EchoTicket    int32
+	EchoTicketDay *time.Time
 }

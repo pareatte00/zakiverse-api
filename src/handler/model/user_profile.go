@@ -1,121 +1,158 @@
 package model
 
 import (
-	"time"
-
 	"github.com/google/uuid"
+	"github.com/zakiverse/zakiverse-api/config"
+	modelx "github.com/zakiverse/zakiverse-api/database/model"
+	packrepo "github.com/zakiverse/zakiverse-api/src/repository/pack"
+	challengeservice "github.com/zakiverse/zakiverse-api/src/service/challenge"
 	userprofileservice "github.com/zakiverse/zakiverse-api/src/service/user_profile"
 )
 
-type ProfileCardResponse struct {
-	CardID uuid.UUID `json:"card_id"`
-	Name   string    `json:"name"`
-	Image  string    `json:"image"`
-	Rarity string    `json:"rarity"`
-	Level  int32     `json:"level"`
+// CollectionCardResponse is a card as a profile shows it.
+type CollectionCardResponse struct {
+	ID       uuid.UUID         `json:"id"`
+	Name     string            `json:"name"`
+	Image    string            `json:"image"`
+	Config   modelx.CardConfig `json:"config"`
+	Rarity   string            `json:"rarity"`
+	TagName  string            `json:"tag_name"`
+	Event    *string           `json:"event"`
+	Favorite int32             `json:"favorite"`
+	Anime    CardAnimeResponse `json:"anime"`
+	// null when the player does not have it.
+	Level *int32 `json:"level"`
 }
 
-func (r ProfileCardResponse) FromService(card userprofileservice.ShowcaseCard) ProfileCardResponse {
-	return ProfileCardResponse{
-		CardID: card.Card.ID,
-		Name:   card.Card.Name,
-		Image:  card.Card.Image,
-		Rarity: card.Card.Rarity.String(),
-		Level:  card.Level,
+func (r CollectionCardResponse) FromModel(card modelx.Card, anime modelx.Anime, tag modelx.CardTag, level *int32) CollectionCardResponse {
+	return CollectionCardResponse{
+		ID:       card.ID,
+		Name:     card.Name,
+		Image:    card.Image,
+		Config:   card.CardConfig(),
+		Rarity:   card.Rarity.String(),
+		TagName:  tag.Name,
+		Event:    (*string)(tag.Event),
+		Favorite: card.Favorite,
+		Anime:    CardAnimeResponse{Title: anime.Title, CoverImage: anime.CoverImage},
+		Level:    level,
 	}
 }
 
-type ProfileCompletionResponse struct {
-	Owned   int64   `json:"owned"`
-	Total   int64   `json:"total"`
-	Percent float64 `json:"percent"`
-}
-
-type ProfileStatsResponse struct {
-	TotalCards int64 `json:"total_cards"`
-	TotalPulls int64 `json:"total_pulls"`
-	// Keyed by rarity.
-	Completion       map[string]ProfileCompletionResponse `json:"completion"`
-	HighestLevelCard *ProfileCardResponse                 `json:"highest_level_card"`
-	LoginStreak      int32                                `json:"login_streak"`
-}
-
-type ProfileRecentPullResponse struct {
-	CardID   uuid.UUID `json:"card_id"`
-	Name     string    `json:"name"`
-	Image    string    `json:"image"`
-	Rarity   string    `json:"rarity"`
-	PulledAt time.Time `json:"pulled_at"`
-	WasNew   bool      `json:"was_new"`
-}
-
-type UserProfileResponse struct {
-	AccountID     uuid.UUID                   `json:"account_id"`
-	DisplayName   string                      `json:"display_name"`
-	Bio           string                      `json:"bio"`
-	ShowcaseCards []ProfileCardResponse       `json:"showcase_cards"`
-	Stats         ProfileStatsResponse        `json:"stats"`
-	RecentPulls   []ProfileRecentPullResponse `json:"recent_pulls"`
-}
-
-func (r UserProfileResponse) FromService(profile userprofileservice.Detail) UserProfileResponse {
-	stats := ProfileStatsResponse{
-		TotalCards:  profile.Stats.TotalCards,
-		TotalPulls:  profile.Stats.TotalPulls,
-		LoginStreak: profile.Stats.LoginStreak,
-		Completion:  make(map[string]ProfileCompletionResponse, len(profile.Stats.Completion)),
-	}
-	for rarity, c := range profile.Stats.Completion {
-		stats.Completion[rarity] = ProfileCompletionResponse{Owned: c.Owned, Total: c.Total, Percent: c.Percent}
-	}
-	if highest := profile.Stats.HighestLevelCard; highest != nil {
-		card := ProfileCardResponse{}.FromService(*highest)
-		stats.HighestLevelCard = &card
-	}
-
-	showcase := make([]ProfileCardResponse, len(profile.ShowcaseCards))
-	for i, card := range profile.ShowcaseCards {
-		showcase[i] = ProfileCardResponse{}.FromService(card)
-	}
-
-	pulls := make([]ProfileRecentPullResponse, len(profile.RecentPulls))
-	for i, pull := range profile.RecentPulls {
-		pulls[i] = ProfileRecentPullResponse{
-			CardID:   pull.CardID,
-			Name:     pull.Card.Name,
-			Image:    pull.Card.Image,
-			Rarity:   pull.Rarity.String(),
-			PulledAt: pull.PulledAt,
-			WasNew:   pull.IsNew,
-		}
-	}
-
-	return UserProfileResponse{
-		AccountID:     profile.Profile.UserID,
-		DisplayName:   profile.Profile.DisplayName,
-		Bio:           profile.Profile.Bio,
-		ShowcaseCards: showcase,
-		Stats:         stats,
-		RecentPulls:   pulls,
-	}
-}
-
-type UserProfileSummaryResponse struct {
-	AccountID   uuid.UUID `json:"account_id"`
-	DisplayName string    `json:"display_name"`
-	TotalCards  int64     `json:"total_cards"`
-	LoginStreak int32     `json:"login_streak"`
-}
-
-func (r UserProfileSummaryResponse) ListService(ds []userprofileservice.Summary) []UserProfileSummaryResponse {
-	out := make([]UserProfileSummaryResponse, len(ds))
+func (r CollectionCardResponse) ListOwned(ds []userprofileservice.OwnedCard) []CollectionCardResponse {
+	out := make([]CollectionCardResponse, len(ds))
 	for i, d := range ds {
-		out[i] = UserProfileSummaryResponse{
-			AccountID:   d.Profile.UserID,
-			DisplayName: d.Profile.DisplayName,
-			TotalCards:  d.TotalCards,
-			LoginStreak: d.LoginStreak,
+		out[i] = CollectionCardResponse{}.FromModel(d.Card, d.Anime, d.CardTag, &d.Level)
+	}
+	return out
+}
+
+type CollectionPackResponse struct {
+	PackSummaryResponse
+
+	OwnedCards int64       `json:"owned_cards"`
+	CardIDs    []uuid.UUID `json:"card_ids"`
+}
+
+type CollectionResponse struct {
+	// Every card players can get, once.
+	Cards []CollectionCardResponse `json:"cards"`
+	Packs []CollectionPackResponse `json:"packs"`
+}
+
+func (r CollectionResponse) FromService(collection userprofileservice.Collection, game config.ConfigConstantGame) CollectionResponse {
+	out := CollectionResponse{
+		Cards: make([]CollectionCardResponse, len(collection.Cards)),
+		Packs: make([]CollectionPackResponse, len(collection.Packs)),
+	}
+	for i, card := range collection.Cards {
+		var level *int32
+		if owned, ok := collection.Levels[card.Card.ID]; ok {
+			level = &owned
+		}
+		out.Cards[i] = CollectionCardResponse{}.FromModel(card.Card, card.Anime, card.CardTag, level)
+	}
+	for i, pack := range collection.Packs {
+		var owned int64
+		for _, id := range pack.CardIDs {
+			if _, ok := collection.Levels[id]; ok {
+				owned++
+			}
+		}
+		out.Packs[i] = CollectionPackResponse{
+			PackSummaryResponse: PackSummaryResponse{}.ListModel([]packrepo.WithCardCount{pack.WithCardCount}, game)[0],
+			OwnedCards:          owned,
+			CardIDs:             pack.CardIDs,
 		}
 	}
 	return out
+}
+
+type CountResponse struct {
+	Have  int `json:"have"`
+	Total int `json:"total"`
+}
+
+type ProfileCountsResponse struct {
+	Cards      CountResponse `json:"cards"`
+	Challenges CountResponse `json:"challenges"`
+	Pictures   CountResponse `json:"pictures"`
+	Covers     CountResponse `json:"covers"`
+	Frames     CountResponse `json:"frames"`
+	Titles     CountResponse `json:"titles"`
+}
+
+type UserProfileResponse struct {
+	PlayerResponse
+
+	Bio string `json:"bio"`
+	// null for who has not picked one.
+	Cover *ArtResponse `json:"cover"`
+	// Up to 3, in order. The same card may be in it more than once.
+	ShowcaseCards []CollectionCardResponse `json:"showcase_cards"`
+	// Their 3 rarest cards.
+	BestCards []CollectionCardResponse `json:"best_cards"`
+	Counts    ProfileCountsResponse    `json:"counts"`
+	// The cards split by rarity.
+	Rarities map[string]CountResponse `json:"rarities"`
+	// The frames they have.
+	Frames []string `json:"frames"`
+	// How many rewards of challenges wait.
+	Claimable int `json:"claimable"`
+	// What they are to you: none, friend, sent or asked.
+	Status string `json:"status"`
+}
+
+func (r UserProfileResponse) FromService(profile userprofileservice.Detail, status string) UserProfileResponse {
+	count := func(c challengeservice.Count) CountResponse { return CountResponse{Have: c.Have, Total: c.Total} }
+	overview := profile.Overview
+	rarities := map[string]CountResponse{}
+	for rarity, c := range overview.Rarities {
+		rarities[rarity] = count(c)
+	}
+	frames := []string{}
+	for _, challenge := range overview.Statuses {
+		if challenge.IsEarned && challenge.Group == challengeservice.GroupFrames {
+			frames = append(frames, challenge.Code)
+		}
+	}
+	return UserProfileResponse{
+		PlayerResponse: PlayerResponse{}.FromService(profile.Look),
+		Bio:            profile.Profile.Bio,
+		Cover:          ArtResponse{}.FromService(profile.Cover),
+		ShowcaseCards:  CollectionCardResponse{}.ListOwned(profile.Showcase),
+		BestCards:      CollectionCardResponse{}.ListOwned(profile.Best),
+		Counts: ProfileCountsResponse{
+			Cards:      count(overview.Cards),
+			Challenges: count(overview.Challenges),
+			Pictures:   count(overview.Pictures),
+			Covers:     count(overview.Covers),
+			Frames:     count(overview.Frames),
+			Titles:     count(overview.Titles),
+		},
+		Rarities:  rarities,
+		Frames:    frames,
+		Claimable: overview.Claimable,
+		Status:    status,
+	}
 }

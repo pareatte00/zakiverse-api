@@ -28,7 +28,7 @@ type updateOneUri struct {
 
 // @Request
 type updateOneRequest struct {
-	Code          string            `json:"code" validate:"omitempty,min=1,max=20"`
+	Code          string            `json:"code" validate:"omitempty,pack_code"`
 	Name          string            `json:"name" validate:"omitempty,min=1,max=100"`
 	Description   string            `json:"description"`
 	Image         string            `json:"image" validate:"omitempty,min=1,max=500"`

@@ -24,9 +24,10 @@ func Profile(router *gin.RouterGroup, d ProfileDependency) {
 
 	auth := router.Group("profile", d.Middleware.AuthFirebase)
 	{
-		auth.GET("", clientHandler.FindAll)
 		auth.GET("me", clientHandler.Me)
 		auth.PUT("me", clientHandler.UpdateMe)
 		auth.GET(":identifier", clientHandler.FindOne)
+		auth.GET(":identifier/challenge", clientHandler.FindChallenges)
+		auth.GET(":identifier/collection", clientHandler.FindCollection)
 	}
 }

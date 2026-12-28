@@ -6,13 +6,6 @@ import (
 )
 
 func init() {
-	reg(AccountDiscordAuthFailed, Definition{
-		StatusCode: 401,
-		Message: map[locale.Locale]string{
-			locale.EN: "Discord authentication failed",
-			locale.TH: "การยืนยันตัวตนผ่าน Discord ไม่สำเร็จ",
-		},
-	})
 	reg(AnimeAlreadyExists, Definition{
 		StatusCode: 409,
 		Message: map[locale.Locale]string{
@@ -37,8 +30,15 @@ func init() {
 	reg(AuthEmailTaken, Definition{
 		StatusCode: 409,
 		Message: map[locale.Locale]string{
-			locale.EN: "This email already has an account. Sign in the way you did the first time.",
-			locale.TH: "อีเมลนี้มีบัญชีอยู่แล้ว กรุณาเข้าสู่ระบบด้วยวิธีเดิมที่เคยใช้",
+			locale.EN: "This email already has an account",
+			locale.TH: "อีเมลนี้มีบัญชีอยู่แล้ว",
+		},
+	})
+	reg(AuthEmailNotAllowed, Definition{
+		StatusCode: 403,
+		Message: map[locale.Locale]string{
+			locale.EN: "This Google account is not on the guest list",
+			locale.TH: "บัญชี Google นี้ไม่อยู่ในรายชื่อที่ได้รับอนุญาต",
 		},
 	})
 	reg(DefaultInvalidTimezone, Definition{
@@ -125,11 +125,25 @@ func init() {
 			locale.TH: "ตัวละครนี้มีการ์ดที่ความหายากอื่นอยู่แล้ว",
 		},
 	})
+	reg(CardPrizeNothingToClaim, Definition{
+		StatusCode: 400,
+		Message: map[locale.Locale]string{
+			locale.EN: "There is nothing to claim",
+			locale.TH: "ไม่มีรางวัลให้รับ",
+		},
+	})
 	reg(CatalogUnavailable, Definition{
 		StatusCode: 502,
 		Message: map[locale.Locale]string{
 			locale.EN: "The anime data service is not answering, try again shortly",
 			locale.TH: "บริการข้อมูลอนิเมะไม่ตอบสนอง กรุณาลองใหม่อีกครั้ง",
+		},
+	})
+	reg(ChallengeNothingToClaim, Definition{
+		StatusCode: 400,
+		Message: map[locale.Locale]string{
+			locale.EN: "There is nothing to claim",
+			locale.TH: "ไม่มีรางวัลให้รับ",
 		},
 	})
 	reg(CheckInTooEarly, Definition{
@@ -174,11 +188,60 @@ func init() {
 			locale.TH: "ข้อมูลอ้างอิงไม่ถูกต้อง",
 		},
 	})
+	reg(EchoExpired, Definition{
+		StatusCode: 400,
+		Message: map[locale.Locale]string{
+			locale.EN: "This Echo Pick has ended",
+			locale.TH: "Echo Pick นี้หมดเวลาแล้ว",
+		},
+	})
+	reg(EchoNoTicket, Definition{
+		StatusCode: 400,
+		Message: map[locale.Locale]string{
+			locale.EN: "You have no Echo ticket left",
+			locale.TH: "ไม่มีตั๋ว Echo เหลือแล้ว",
+		},
+	})
+	reg(EchoOwnPack, Definition{
+		StatusCode: 400,
+		Message: map[locale.Locale]string{
+			locale.EN: "You cannot pick from your own pack",
+			locale.TH: "เลือกการ์ดจากซองของตัวเองไม่ได้",
+		},
+	})
+	reg(EchoAlreadyPicked, Definition{
+		StatusCode: 400,
+		Message: map[locale.Locale]string{
+			locale.EN: "You already picked from this pack",
+			locale.TH: "เลือกการ์ดจากซองนี้ไปแล้ว",
+		},
+	})
+	reg(FriendSelf, Definition{
+		StatusCode: 400,
+		Message: map[locale.Locale]string{
+			locale.EN: "You cannot add yourself",
+			locale.TH: "เพิ่มตัวเองเป็นเพื่อนไม่ได้",
+		},
+	})
 	reg(ImageLinkInvalid, Definition{
 		StatusCode: 400,
 		Message: map[locale.Locale]string{
 			locale.EN: "The image must be an https link that opens as an image",
 			locale.TH: "รูปภาพต้องเป็นลิงก์ https ที่เปิดเป็นรูปภาพได้",
+		},
+	})
+	reg(InboxNothingToClaim, Definition{
+		StatusCode: 400,
+		Message: map[locale.Locale]string{
+			locale.EN: "There is nothing to claim",
+			locale.TH: "ไม่มีของขวัญให้รับ",
+		},
+	})
+	reg(InboxUnknownPlayer, Definition{
+		StatusCode: 400,
+		Message: map[locale.Locale]string{
+			locale.EN: "There is no player with this name",
+			locale.TH: "ไม่พบผู้เล่นชื่อนี้",
 		},
 	})
 	reg(McpRequestNotFound, Definition{
@@ -193,6 +256,20 @@ func init() {
 		Message: map[locale.Locale]string{
 			locale.EN: "AI connection not found",
 			locale.TH: "ไม่พบการเชื่อมต่อ AI",
+		},
+	})
+	reg(MissionNotDone, Definition{
+		StatusCode: 400,
+		Message: map[locale.Locale]string{
+			locale.EN: "This mission is not finished yet",
+			locale.TH: "ภารกิจนี้ยังไม่สำเร็จ",
+		},
+	})
+	reg(MissionAlreadyClaimed, Definition{
+		StatusCode: 400,
+		Message: map[locale.Locale]string{
+			locale.EN: "This reward is already claimed",
+			locale.TH: "รับรางวัลนี้ไปแล้ว",
 		},
 	})
 	reg(PackNotActive, Definition{
@@ -216,11 +293,11 @@ func init() {
 			locale.TH: "แพ็กนี้ไม่ได้อยู่ในรอบหมุนเวียนปัจจุบัน",
 		},
 	})
-	reg(DisplayNameTaken, Definition{
+	reg(ProfileNameTaken, Definition{
 		StatusCode: 409,
 		Message: map[locale.Locale]string{
-			locale.EN: "Display name is already taken",
-			locale.TH: "ชื่อที่แสดงนี้ถูกใช้แล้ว",
+			locale.EN: "This name is already taken",
+			locale.TH: "ชื่อนี้ถูกใช้แล้ว",
 		},
 	})
 	reg(ShowcaseCardNotOwned, Definition{
@@ -233,8 +310,36 @@ func init() {
 	reg(ShowcaseTooMany, Definition{
 		StatusCode: 400,
 		Message: map[locale.Locale]string{
-			locale.EN: "Maximum 6 showcase cards",
-			locale.TH: "จัดแสดงการ์ดได้สูงสุด 6 ใบ",
+			locale.EN: "Maximum 3 showcase cards",
+			locale.TH: "จัดแสดงการ์ดได้สูงสุด 3 ใบ",
+		},
+	})
+	reg(ProfileNameInvalid, Definition{
+		StatusCode: 400,
+		Message: map[locale.Locale]string{
+			locale.EN: "A name has 3 to 20 letters or numbers",
+			locale.TH: "ชื่อต้องมีตัวอักษรหรือตัวเลข 3 ถึง 20 ตัว",
+		},
+	})
+	reg(ProfileBioTooLong, Definition{
+		StatusCode: 400,
+		Message: map[locale.Locale]string{
+			locale.EN: "A bio has up to 60 letters",
+			locale.TH: "ข้อความแนะนำตัวยาวได้ไม่เกิน 60 ตัวอักษร",
+		},
+	})
+	reg(ProfileLookNotOwned, Definition{
+		StatusCode: 400,
+		Message: map[locale.Locale]string{
+			locale.EN: "You do not have this yet",
+			locale.TH: "คุณยังไม่มีสิ่งนี้",
+		},
+	})
+	reg(PushUnknownService, Definition{
+		StatusCode: 400,
+		Message: map[locale.Locale]string{
+			locale.EN: "This browser cannot get notifications",
+			locale.TH: "เบราว์เซอร์นี้รับการแจ้งเตือนไม่ได้",
 		},
 	})
 	reg(AccountCardAlreadyOwned, Definition{

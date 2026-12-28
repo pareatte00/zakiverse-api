@@ -31,6 +31,7 @@ type packTable struct {
 	LastPoolActivatedAt postgres.ColumnTimestampz
 	CreatedAt           postgres.ColumnTimestampz
 	UpdatedAt           postgres.ColumnTimestampz
+	AnnouncedAt         postgres.ColumnTimestampz
 
 	AllColumns     postgres.ColumnList
 	MutableColumns postgres.ColumnList
@@ -86,8 +87,9 @@ func newPackTableImpl(schemaName, tableName, alias string) packTable {
 		LastPoolActivatedAtColumn = postgres.TimestampzColumn("last_pool_activated_at")
 		CreatedAtColumn           = postgres.TimestampzColumn("created_at")
 		UpdatedAtColumn           = postgres.TimestampzColumn("updated_at")
-		allColumns                = postgres.ColumnList{IDColumn, CodeColumn, NameColumn, DescriptionColumn, ImageColumn, NameImageColumn, CardsPerPullColumn, SortOrderColumn, ConfigColumn, PoolIDColumn, RotationOrderColumn, LastPoolActivatedAtColumn, CreatedAtColumn, UpdatedAtColumn}
-		mutableColumns            = postgres.ColumnList{CodeColumn, NameColumn, DescriptionColumn, ImageColumn, NameImageColumn, CardsPerPullColumn, SortOrderColumn, ConfigColumn, PoolIDColumn, RotationOrderColumn, LastPoolActivatedAtColumn, CreatedAtColumn, UpdatedAtColumn}
+		AnnouncedAtColumn         = postgres.TimestampzColumn("announced_at")
+		allColumns                = postgres.ColumnList{IDColumn, CodeColumn, NameColumn, DescriptionColumn, ImageColumn, NameImageColumn, CardsPerPullColumn, SortOrderColumn, ConfigColumn, PoolIDColumn, RotationOrderColumn, LastPoolActivatedAtColumn, CreatedAtColumn, UpdatedAtColumn, AnnouncedAtColumn}
+		mutableColumns            = postgres.ColumnList{CodeColumn, NameColumn, DescriptionColumn, ImageColumn, NameImageColumn, CardsPerPullColumn, SortOrderColumn, ConfigColumn, PoolIDColumn, RotationOrderColumn, LastPoolActivatedAtColumn, CreatedAtColumn, UpdatedAtColumn, AnnouncedAtColumn}
 		defaultColumns            = postgres.ColumnList{IDColumn, CodeColumn, DescriptionColumn, CardsPerPullColumn, SortOrderColumn, ConfigColumn, CreatedAtColumn, UpdatedAtColumn}
 	)
 
@@ -109,6 +111,7 @@ func newPackTableImpl(schemaName, tableName, alias string) packTable {
 		LastPoolActivatedAt: LastPoolActivatedAtColumn,
 		CreatedAt:           CreatedAtColumn,
 		UpdatedAt:           UpdatedAtColumn,
+		AnnouncedAt:         AnnouncedAtColumn,
 
 		AllColumns:     allColumns,
 		MutableColumns: mutableColumns,

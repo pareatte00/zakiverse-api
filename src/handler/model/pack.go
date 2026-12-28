@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/zakiverse/zakiverse-api/config"
 	modelx "github.com/zakiverse/zakiverse-api/database/model"
 	packrepo "github.com/zakiverse/zakiverse-api/src/repository/pack"
 )
@@ -54,14 +55,19 @@ type PackSummaryResponse struct {
 	PackResponse
 
 	TotalCards int64 `json:"total_cards"`
+	Cost       int32 `json:"cost"` // coins for opening one
+	// The event most of its event cards share, null for a normal pack.
+	Event *string `json:"event"`
 }
 
-func (r PackSummaryResponse) ListModel(ds []packrepo.WithCardCount) []PackSummaryResponse {
+func (r PackSummaryResponse) ListModel(ds []packrepo.WithCardCount, game config.ConfigConstantGame) []PackSummaryResponse {
 	out := make([]PackSummaryResponse, len(ds))
 	for i, d := range ds {
 		out[i] = PackSummaryResponse{
 			PackResponse: PackResponse{}.FromModel(d.Pack),
 			TotalCards:   d.TotalCards,
+			Cost:         game.CostOf(d.IsEvent()),
+			Event:        d.Event,
 		}
 	}
 	return out

@@ -17,11 +17,12 @@ type userCardTable struct {
 	postgres.Table
 
 	// Columns
-	ID         postgres.ColumnString
-	UserID     postgres.ColumnString
-	CardID     postgres.ColumnString
-	Level      postgres.ColumnInteger
-	ObtainedAt postgres.ColumnTimestampz
+	ID             postgres.ColumnString
+	UserID         postgres.ColumnString
+	CardID         postgres.ColumnString
+	Level          postgres.ColumnInteger
+	ObtainedAt     postgres.ColumnTimestampz
+	PrizeClaimedAt postgres.ColumnTimestampz
 
 	AllColumns     postgres.ColumnList
 	MutableColumns postgres.ColumnList
@@ -63,25 +64,27 @@ func newUserCardTable(schemaName, tableName, alias string) *UserCardTable {
 
 func newUserCardTableImpl(schemaName, tableName, alias string) userCardTable {
 	var (
-		IDColumn         = postgres.StringColumn("id")
-		UserIDColumn     = postgres.StringColumn("user_id")
-		CardIDColumn     = postgres.StringColumn("card_id")
-		LevelColumn      = postgres.IntegerColumn("level")
-		ObtainedAtColumn = postgres.TimestampzColumn("obtained_at")
-		allColumns       = postgres.ColumnList{IDColumn, UserIDColumn, CardIDColumn, LevelColumn, ObtainedAtColumn}
-		mutableColumns   = postgres.ColumnList{UserIDColumn, CardIDColumn, LevelColumn, ObtainedAtColumn}
-		defaultColumns   = postgres.ColumnList{IDColumn, LevelColumn, ObtainedAtColumn}
+		IDColumn             = postgres.StringColumn("id")
+		UserIDColumn         = postgres.StringColumn("user_id")
+		CardIDColumn         = postgres.StringColumn("card_id")
+		LevelColumn          = postgres.IntegerColumn("level")
+		ObtainedAtColumn     = postgres.TimestampzColumn("obtained_at")
+		PrizeClaimedAtColumn = postgres.TimestampzColumn("prize_claimed_at")
+		allColumns           = postgres.ColumnList{IDColumn, UserIDColumn, CardIDColumn, LevelColumn, ObtainedAtColumn, PrizeClaimedAtColumn}
+		mutableColumns       = postgres.ColumnList{UserIDColumn, CardIDColumn, LevelColumn, ObtainedAtColumn, PrizeClaimedAtColumn}
+		defaultColumns       = postgres.ColumnList{IDColumn, LevelColumn, ObtainedAtColumn}
 	)
 
 	return userCardTable{
 		Table: postgres.NewTable(schemaName, tableName, alias, allColumns...),
 
 		//Columns
-		ID:         IDColumn,
-		UserID:     UserIDColumn,
-		CardID:     CardIDColumn,
-		Level:      LevelColumn,
-		ObtainedAt: ObtainedAtColumn,
+		ID:             IDColumn,
+		UserID:         UserIDColumn,
+		CardID:         CardIDColumn,
+		Level:          LevelColumn,
+		ObtainedAt:     ObtainedAtColumn,
+		PrizeClaimedAt: PrizeClaimedAtColumn,
 
 		AllColumns:     allColumns,
 		MutableColumns: mutableColumns,

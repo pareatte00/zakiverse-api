@@ -38,9 +38,9 @@ func defaultRarityRates() map[string]float64 {
 
 func defaultPity() map[string]int32 {
 	return map[string]int32{
-		model.CardRarity_Epic.String():      20,
-		model.CardRarity_Legendary.String(): 80,
-		model.CardRarity_Prismatic.String(): 150,
+		model.CardRarity_Epic.String():      10,
+		model.CardRarity_Legendary.String(): 50,
+		model.CardRarity_Prismatic.String(): 100,
 	}
 }
 

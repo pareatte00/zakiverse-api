@@ -14,6 +14,7 @@ import (
 var _ = []code.Code{
 	code.AuthInvalidToken,
 	code.AuthEmailTaken,
+	code.AuthEmailNotAllowed,
 	code.DbConstraintUnique,
 }
 
@@ -28,7 +29,7 @@ type loginResponse struct {
 }
 
 // @Summary Log in with a Firebase ID token
-// @Description For sign-ins Firebase handles itself (Google). The first login creates the account.
+// @Description Google only, and only emails on the whitelist. The first login creates the account.
 func (h Handler) Login(c *gin.Context) {
 	var request loginRequest
 	if !binder.ShouldBindJson(c, &request) {

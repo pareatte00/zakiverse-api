@@ -19,12 +19,14 @@ table "account" {
     null = false
     type = character_varying(50)
   }
+  # False while the name is one we made up.
+  column "is_name_chosen" {
+    null    = false
+    type    = boolean
+    default = false
+  }
   column "email" {
     null = false
-    type = character_varying(255)
-  }
-  column "avatar" {
-    null = true
     type = character_varying(255)
   }
   column "role" {

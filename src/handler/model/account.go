@@ -8,26 +8,25 @@ import (
 )
 
 type AccountResponse struct {
-	ID        uuid.UUID `json:"id"`
-	DiscordID *string   `json:"discord_id"`
-	Username  string    `json:"username"`
-	Email     string    `json:"email"`
-	Avatar    *string   `json:"avatar"`
-	Role      string    `json:"role"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
+	ID       uuid.UUID `json:"id"`
+	Username string    `json:"username"`
+	// False while the name is one we made up, for the website to ask for one.
+	IsNameChosen bool      `json:"is_name_chosen"`
+	Email        string    `json:"email"`
+	Role         string    `json:"role"`
+	CreatedAt    time.Time `json:"created_at"`
+	UpdatedAt    time.Time `json:"updated_at"`
 }
 
 func (r AccountResponse) FromModel(account modelx.Account) AccountResponse {
 	return AccountResponse{
-		ID:        account.ID,
-		DiscordID: account.DiscordID,
-		Username:  account.Username,
-		Email:     account.Email,
-		Avatar:    account.Avatar,
-		Role:      account.Role,
-		CreatedAt: account.CreatedAt,
-		UpdatedAt: account.UpdatedAt,
+		ID:           account.ID,
+		Username:     account.Username,
+		IsNameChosen: account.IsNameChosen,
+		Email:        account.Email,
+		Role:         account.Role,
+		CreatedAt:    account.CreatedAt,
+		UpdatedAt:    account.UpdatedAt,
 	}
 }
 

@@ -14,8 +14,11 @@ import (
 
 type UserProfile struct {
 	UserID        uuid.UUID `sql:"primary_key"`
-	DisplayName   string
 	Bio           string
 	ShowcaseCards string
 	UpdatedAt     time.Time
+	Picture       *string
+	Cover         *string
+	Frame         *string
+	Title         *string
 }

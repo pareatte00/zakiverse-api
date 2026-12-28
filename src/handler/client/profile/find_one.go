@@ -5,6 +5,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/zakiverse/zakiverse-api/core/code"
+	corecontext "github.com/zakiverse/zakiverse-api/core/context"
 	"github.com/zakiverse/zakiverse-api/src/handler/model"
 	"github.com/zakiverse/zakiverse-api/util/binder"
 	"github.com/zakiverse/zakiverse-api/util/response"
@@ -17,7 +18,7 @@ var _ = []code.Code{
 
 // @Uri
 type findOneUri struct {
-	// An account id or a display name.
+	// An account id or a name.
 	Identifier string `uri:"identifier" validate:"required"`
 }
 
@@ -33,11 +34,16 @@ func (h Handler) FindOne(c *gin.Context) {
 		return
 	}
 
-	profile, codeErr := h.service.UserProfile.FindOneByIdentifier(c.Request.Context(), uri.Identifier)
+	profile, codeErr := h.service.UserProfile.FindOne(c.Request.Context(), uri.Identifier)
+	if !codeErr.OK() {
+		response.FromCode(c, codeErr)
+		return
+	}
+	status, codeErr := h.service.Friend.FindStatus(c.Request.Context(), corecontext.MustGetAuthenticated(c).ID, profile.Account.ID)
 	if !codeErr.OK() {
 		response.FromCode(c, codeErr)
 		return
 	}
 
-	response.Http(c, http.StatusOK, response.NewHttp().WithPayload(findOneResponse{}.FromService(profile)))
+	response.Http(c, http.StatusOK, response.NewHttp().WithPayload(findOneResponse{model.UserProfileResponse{}.FromService(profile, string(status))}))
 }

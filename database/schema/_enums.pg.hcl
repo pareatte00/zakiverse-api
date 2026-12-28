@@ -5,12 +5,12 @@ enum "banner_type" {
 
 enum "rotation_type" {
   schema = schema.public
-  values = ["none", "weekly", "monthly"]
+  values = ["none", "daily", "weekly", "monthly"]
 }
 
 enum "rotation_order_mode" {
   schema = schema.public
-  values = ["auto", "manual"]
+  values = ["auto", "manual", "random"]
 }
 
 enum "card_rarity" {

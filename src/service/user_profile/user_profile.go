@@ -1,31 +1,20 @@
 package userprofile
 
 import (
-	"database/sql"
-
-	"github.com/zakiverse/zakiverse-api/config"
 	"github.com/zakiverse/zakiverse-api/src/repository"
+	"github.com/zakiverse/zakiverse-api/src/service/challenge"
 )
 
 type Dependency struct {
-	Config     config.ConfigConstant
-	Credential config.ConfigCredential
-	Database   *sql.DB
 	Repository *repository.Repository
+	Challenge  *challenge.Service
 }
 
 type Service struct {
-	config     config.ConfigConstant
-	credential config.ConfigCredential
-	database   *sql.DB
 	repository *repository.Repository
+	challenge  *challenge.Service
 }
 
 func New(d Dependency) *Service {
-	return &Service{
-		config:     d.Config,
-		credential: d.Credential,
-		database:   d.Database,
-		repository: d.Repository,
-	}
+	return &Service{repository: d.Repository, challenge: d.Challenge}
 }

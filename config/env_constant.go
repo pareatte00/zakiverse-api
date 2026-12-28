@@ -3,6 +3,7 @@ package config
 import (
 	"log"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -49,13 +50,9 @@ type ConfigConstantDatabase struct {
 }
 
 type ConfigConstantOutbound struct {
-	Discord  ConfigConstantOutboundDiscord  `mapstructure:"discord" validate:"required"`
 	Firebase ConfigConstantOutboundFirebase `mapstructure:"firebase" validate:"required"`
 	Tenrai   ConfigConstantOutboundTenrai   `mapstructure:"tenrai" validate:"required"`
-}
-
-type ConfigConstantOutboundDiscord struct {
-	BaseUrl string `mapstructure:"base_url" validate:"required"`
+	WebPush  ConfigConstantOutboundWebPush  `mapstructure:"web_push"`
 }
 
 type ConfigConstantOutboundFirebase struct {
@@ -74,17 +71,46 @@ type ConfigConstantOutboundTenrai struct {
 	BaseUrl string `mapstructure:"base_url" validate:"required"`
 }
 
+// ConfigConstantOutboundWebPush signs the notifications to phones. Without a key
+// there are none.
+type ConfigConstantOutboundWebPush struct {
+	PublicKey string `mapstructure:"public_key"`
+	// Subject is a site or mailto: link the push services can turn to.
+	Subject string `mapstructure:"subject"`
+}
+
 type ConfigConstantAuth struct {
-	DiscordRedirectUri string `mapstructure:"discord_redirect_uri" validate:"required"`
+	// EmailWhitelist is who may sign in. The API does not start without it, so
+	// forgetting it never opens the game to everybody; "*" does that on purpose.
+	EmailWhitelist []string `mapstructure:"email_whitelist" validate:"required,min=1"`
+}
+
+// IsEmailAllowed tells if somebody with this email may use the game.
+func (c ConfigConstantAuth) IsEmailAllowed(email string) bool {
+	return slices.ContainsFunc(c.EmailWhitelist, func(allowed string) bool {
+		return allowed == "*" || (email != "" && strings.EqualFold(allowed, email))
+	})
 }
 
 // ConfigConstantGame holds the gacha economy knobs.
 type ConfigConstantGame struct {
-	PullCostSingle int `mapstructure:"pull_cost_single" validate:"gte=1"`
-	PullCostMulti  int `mapstructure:"pull_cost_multi" validate:"gte=1"`
+	// Coins for opening one pack. An event pack is one with any event card.
+	PackCost      int `mapstructure:"pack_cost" validate:"gte=1"`
+	EventPackCost int `mapstructure:"event_pack_cost" validate:"gte=1"`
 	// OverflowCoins is what a duplicate of an already max-level card pays out,
 	// keyed by rarity. A rarity that is missing pays nothing.
 	OverflowCoins map[string]int `mapstructure:"overflow_coins" validate:"required"`
+	// MaxLevelCoins is what a player can claim once for a card at the top level,
+	// by card rarity.
+	MaxLevelCoins map[string]int `mapstructure:"max_level_coins" validate:"required"`
+}
+
+// CostOf is what one opening of a pack costs.
+func (c ConfigConstantGame) CostOf(isEventPack bool) int32 {
+	if isEventPack {
+		return int32(c.EventPackCost)
+	}
+	return int32(c.PackCost)
 }
 
 func initConstant() ConfigConstant {
@@ -112,9 +138,6 @@ func initConstant() ConfigConstant {
 			ApplyScript:           envBool("DB_APPLY_SCRIPT", true),
 		},
 		Outbound: ConfigConstantOutbound{
-			Discord: ConfigConstantOutboundDiscord{
-				BaseUrl: envString("DISCORD_BASE_URL", "https://discord.com/api/v10"),
-			},
 			Firebase: ConfigConstantOutboundFirebase{
 				CredentialPath:   envString("FIREBASE_CREDENTIAL_PATH", ""),
 				AuthEmulatorHost: envString("FIREBASE_AUTH_EMULATOR_HOST", ""),
@@ -123,15 +146,22 @@ func initConstant() ConfigConstant {
 			Tenrai: ConfigConstantOutboundTenrai{
 				BaseUrl: envString("TENRAI_BASE_URL", "https://api.tenrai.org/v1"),
 			},
+			WebPush: ConfigConstantOutboundWebPush{
+				PublicKey: envString("WEB_PUSH_PUBLIC_KEY", ""),
+				Subject:   envString("WEB_PUSH_SUBJECT", envString("BACKOFFICE_URL", "")),
+			},
 		},
 		Auth: ConfigConstantAuth{
-			DiscordRedirectUri: envString("DISCORD_REDIRECT_URI", ""),
+			EmailWhitelist: envStringSlice("LOGIN_EMAIL_WHITELIST", nil),
 		},
 		Game: ConfigConstantGame{
-			PullCostSingle: envInt("GAME_PULL_COST_SINGLE", 10),
-			PullCostMulti:  envInt("GAME_PULL_COST_MULTI", 50),
+			PackCost:      envInt("GAME_PACK_COST", 100),
+			EventPackCost: envInt("GAME_EVENT_PACK_COST", 150),
 			OverflowCoins: envIntMap("GAME_OVERFLOW_COINS", map[string]int{
 				"common": 1, "rare": 2, "epic": 5, "legendary": 10, "prismatic": 25,
+			}),
+			MaxLevelCoins: envIntMap("GAME_MAX_LEVEL_COINS", map[string]int{
+				"common": 100, "rare": 200, "epic": 500, "legendary": 1000, "prismatic": 2500,
 			}),
 		},
 	}

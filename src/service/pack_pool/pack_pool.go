@@ -6,6 +6,7 @@ import (
 	"github.com/zakiverse/zakiverse-api/config"
 	"github.com/zakiverse/zakiverse-api/src/outbound"
 	"github.com/zakiverse/zakiverse-api/src/repository"
+	"github.com/zakiverse/zakiverse-api/src/service/push"
 )
 
 type Dependency struct {
@@ -14,6 +15,7 @@ type Dependency struct {
 	Database   *sql.DB
 	Repository *repository.Repository
 	Outbound   *outbound.Outbound
+	Push       *push.Service
 }
 
 type Service struct {
@@ -22,6 +24,7 @@ type Service struct {
 	database   *sql.DB
 	repository *repository.Repository
 	outbound   *outbound.Outbound
+	push       *push.Service
 }
 
 func New(d Dependency) *Service {
@@ -31,5 +34,6 @@ func New(d Dependency) *Service {
 		database:   d.Database,
 		repository: d.Repository,
 		outbound:   d.Outbound,
+		push:       d.Push,
 	}
 }

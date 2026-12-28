@@ -11,10 +11,12 @@ import "github.com/go-jet/jet/v2/postgres"
 
 var RotationType = &struct {
 	None    postgres.StringExpression
+	Daily   postgres.StringExpression
 	Weekly  postgres.StringExpression
 	Monthly postgres.StringExpression
 }{
 	None:    postgres.NewEnumValue("none"),
+	Daily:   postgres.NewEnumValue("daily"),
 	Weekly:  postgres.NewEnumValue("weekly"),
 	Monthly: postgres.NewEnumValue("monthly"),
 }

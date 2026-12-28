@@ -13,11 +13,6 @@ import (
 	"github.com/zakiverse/zakiverse-api/util/trace"
 )
 
-const (
-	PullModeSingle = "single"
-	PullModeMulti  = "multi"
-)
-
 type LevelUp struct {
 	OldLevel int32
 	NewLevel int32
@@ -39,10 +34,10 @@ type PullPayload struct {
 	CoinGained int32
 }
 
-// Pull spends coins on one pull (or cards_per_pull of them) and grants the
-// cards. Payment, pity, cards and history commit together: a pull that fails
+// Pull spends coins on opening the pack the given number of times in a row and
+// grants the cards. Payment, pity, cards and history commit together: a pull that fails
 // anywhere costs nothing.
-func (s *Service) Pull(ctx context.Context, userID, packID uuid.UUID, mode string) (PullPayload, code.I) {
+func (s *Service) Pull(ctx context.Context, userID, packID uuid.UUID, packs int32) (PullPayload, code.I) {
 	pack, codeErr := s.findPullable(ctx, packID)
 	if !codeErr.OK() {
 		return PullPayload{}, codeErr
@@ -60,10 +55,8 @@ func (s *Service) Pull(ctx context.Context, userID, packID uuid.UUID, mode strin
 		return PullPayload{}, code.PackNotActive.Err()
 	}
 
-	count, cost := int32(1), int32(s.config.Game.PullCostSingle)
-	if mode == PullModeMulti {
-		count, cost = pack.CardsPerPull, int32(s.config.Game.PullCostMulti)
-	}
+	count := packs * pack.CardsPerPull
+	cost := packs * s.config.Game.CostOf(hasEventCard(cards))
 
 	payload := PullPayload{CoinSpent: cost}
 	codeErr = s.repository.TxFuncCode(ctx, func(txRepo *repository.Repository) code.I {
@@ -116,6 +109,10 @@ func (s *Service) Pull(ctx context.Context, userID, packID uuid.UUID, mode strin
 			return code.HttpInternalServerError.Err().WithError(trace.Wrap(err))
 		}
 
+		if err := s.createEchoes(ctx, txRepo, userID, packID, payload.Cards, pack.CardsPerPull); err != nil {
+			return code.HttpInternalServerError.Err().WithError(trace.Wrap(err))
+		}
+
 		if payload.CoinGained > 0 {
 			balance, _, err = txRepo.UserBalance.AddCoin(ctx, userID, payload.CoinGained)
 			if err != nil {
@@ -128,6 +125,7 @@ func (s *Service) Pull(ctx context.Context, userID, packID uuid.UUID, mode strin
 	if !codeErr.OK() {
 		return PullPayload{}, codeErr
 	}
+	s.notifyBigPull(ctx, userID, payload.Cards)
 	return payload, code.OK()
 }
 
@@ -168,8 +166,8 @@ func (s *Service) findPullable(ctx context.Context, packID uuid.UUID) (modelx.Pa
 	return modelx.Pack{}, code.PackNotInRotation.Err()
 }
 
-// grant gives the user a pulled card: a new one is added, a duplicate levels up,
-// and a duplicate already at the top level pays its rarity's overflow coins.
+// grant gives the user a pulled card: a new one is added, and a duplicate levels up.
+// Each after the top level pays its rarity's overflow coins.
 // The coins are only recorded on pulled; Pull credits them once.
 func (s *Service) grant(ctx context.Context, txRepo *repository.Repository, userID uuid.UUID, pulled *PulledCard) code.I {
 	cardID := pulled.Card.CardID

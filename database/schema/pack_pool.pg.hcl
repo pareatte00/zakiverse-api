@@ -79,10 +79,9 @@ table "pack_pool" {
     null = true
     type = timestamptz
   }
-  column "preview_days" {
-    null    = false
-    type    = integer
-    default = 0
+  column "round_started_at" {
+    null = true
+    type = timestamptz
   }
   column "created_at" {
     null    = false

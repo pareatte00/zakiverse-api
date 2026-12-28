@@ -13,12 +13,14 @@ type RotationType string
 
 const (
 	RotationType_None    RotationType = "none"
+	RotationType_Daily   RotationType = "daily"
 	RotationType_Weekly  RotationType = "weekly"
 	RotationType_Monthly RotationType = "monthly"
 )
 
 var RotationTypeAllValues = []RotationType{
 	RotationType_None,
+	RotationType_Daily,
 	RotationType_Weekly,
 	RotationType_Monthly,
 }
@@ -37,6 +39,8 @@ func (e *RotationType) Scan(value interface{}) error {
 	switch enumValue {
 	case "none":
 		*e = RotationType_None
+	case "daily":
+		*e = RotationType_Daily
 	case "weekly":
 		*e = RotationType_Weekly
 	case "monthly":

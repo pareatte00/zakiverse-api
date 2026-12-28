@@ -27,7 +27,6 @@ func PackPool(router *gin.RouterGroup, d PackPoolDependency) {
 	{
 		auth.GET("active", clientHandler.FindAllActive)
 		auth.GET(":id", clientHandler.FindOneById)
-		auth.GET(":id/next-packs", clientHandler.FindNextPacks)
 	}
 
 	adminHandler := adminpackpool.New(adminpackpool.Dependency{

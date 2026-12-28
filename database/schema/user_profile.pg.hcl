@@ -5,10 +5,6 @@ table "user_profile" {
     null = false
     type = uuid
   }
-  column "display_name" {
-    null = false
-    type = character_varying(50)
-  }
   column "bio" {
     null    = false
     type    = text
@@ -18,6 +14,26 @@ table "user_profile" {
     null    = false
     type    = jsonb
     default = "[]"
+  }
+  # card:<id>, or the code of one that a challenge gives. NULL is their sign-in picture.
+  column "picture" {
+    null = true
+    type = character_varying(100)
+  }
+  # card:<id>, pack:<id>, or the code of one that a challenge gives.
+  column "cover" {
+    null = true
+    type = character_varying(100)
+  }
+  # A rarity, an event, or the code of one that a challenge gives.
+  column "frame" {
+    null = true
+    type = character_varying(100)
+  }
+  # The code of a challenge the player has done.
+  column "title" {
+    null = true
+    type = character_varying(64)
   }
   column "updated_at" {
     null    = false
@@ -34,10 +50,5 @@ table "user_profile" {
     ref_columns = [table.account.column.id]
     on_update   = NO_ACTION
     on_delete   = CASCADE
-  }
-
-  index "user_profile_display_name_uniq" {
-    unique  = true
-    columns = [column.display_name]
   }
 }

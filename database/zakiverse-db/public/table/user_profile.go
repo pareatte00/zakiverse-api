@@ -18,10 +18,13 @@ type userProfileTable struct {
 
 	// Columns
 	UserID        postgres.ColumnString
-	DisplayName   postgres.ColumnString
 	Bio           postgres.ColumnString
 	ShowcaseCards postgres.ColumnString
 	UpdatedAt     postgres.ColumnTimestampz
+	Picture       postgres.ColumnString
+	Cover         postgres.ColumnString
+	Frame         postgres.ColumnString
+	Title         postgres.ColumnString
 
 	AllColumns     postgres.ColumnList
 	MutableColumns postgres.ColumnList
@@ -64,12 +67,15 @@ func newUserProfileTable(schemaName, tableName, alias string) *UserProfileTable 
 func newUserProfileTableImpl(schemaName, tableName, alias string) userProfileTable {
 	var (
 		UserIDColumn        = postgres.StringColumn("user_id")
-		DisplayNameColumn   = postgres.StringColumn("display_name")
 		BioColumn           = postgres.StringColumn("bio")
 		ShowcaseCardsColumn = postgres.StringColumn("showcase_cards")
 		UpdatedAtColumn     = postgres.TimestampzColumn("updated_at")
-		allColumns          = postgres.ColumnList{UserIDColumn, DisplayNameColumn, BioColumn, ShowcaseCardsColumn, UpdatedAtColumn}
-		mutableColumns      = postgres.ColumnList{DisplayNameColumn, BioColumn, ShowcaseCardsColumn, UpdatedAtColumn}
+		PictureColumn       = postgres.StringColumn("picture")
+		CoverColumn         = postgres.StringColumn("cover")
+		FrameColumn         = postgres.StringColumn("frame")
+		TitleColumn         = postgres.StringColumn("title")
+		allColumns          = postgres.ColumnList{UserIDColumn, BioColumn, ShowcaseCardsColumn, UpdatedAtColumn, PictureColumn, CoverColumn, FrameColumn, TitleColumn}
+		mutableColumns      = postgres.ColumnList{BioColumn, ShowcaseCardsColumn, UpdatedAtColumn, PictureColumn, CoverColumn, FrameColumn, TitleColumn}
 		defaultColumns      = postgres.ColumnList{BioColumn, ShowcaseCardsColumn, UpdatedAtColumn}
 	)
 
@@ -78,10 +84,13 @@ func newUserProfileTableImpl(schemaName, tableName, alias string) userProfileTab
 
 		//Columns
 		UserID:        UserIDColumn,
-		DisplayName:   DisplayNameColumn,
 		Bio:           BioColumn,
 		ShowcaseCards: ShowcaseCardsColumn,
 		UpdatedAt:     UpdatedAtColumn,
+		Picture:       PictureColumn,
+		Cover:         CoverColumn,
+		Frame:         FrameColumn,
+		Title:         TitleColumn,
 
 		AllColumns:     allColumns,
 		MutableColumns: mutableColumns,

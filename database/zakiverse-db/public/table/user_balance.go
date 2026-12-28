@@ -17,9 +17,11 @@ type userBalanceTable struct {
 	postgres.Table
 
 	// Columns
-	UserID    postgres.ColumnString
-	Coin      postgres.ColumnInteger
-	UpdatedAt postgres.ColumnTimestampz
+	UserID        postgres.ColumnString
+	Coin          postgres.ColumnInteger
+	UpdatedAt     postgres.ColumnTimestampz
+	EchoTicket    postgres.ColumnInteger
+	EchoTicketDay postgres.ColumnDate
 
 	AllColumns     postgres.ColumnList
 	MutableColumns postgres.ColumnList
@@ -61,21 +63,25 @@ func newUserBalanceTable(schemaName, tableName, alias string) *UserBalanceTable 
 
 func newUserBalanceTableImpl(schemaName, tableName, alias string) userBalanceTable {
 	var (
-		UserIDColumn    = postgres.StringColumn("user_id")
-		CoinColumn      = postgres.IntegerColumn("coin")
-		UpdatedAtColumn = postgres.TimestampzColumn("updated_at")
-		allColumns      = postgres.ColumnList{UserIDColumn, CoinColumn, UpdatedAtColumn}
-		mutableColumns  = postgres.ColumnList{CoinColumn, UpdatedAtColumn}
-		defaultColumns  = postgres.ColumnList{CoinColumn, UpdatedAtColumn}
+		UserIDColumn        = postgres.StringColumn("user_id")
+		CoinColumn          = postgres.IntegerColumn("coin")
+		UpdatedAtColumn     = postgres.TimestampzColumn("updated_at")
+		EchoTicketColumn    = postgres.IntegerColumn("echo_ticket")
+		EchoTicketDayColumn = postgres.DateColumn("echo_ticket_day")
+		allColumns          = postgres.ColumnList{UserIDColumn, CoinColumn, UpdatedAtColumn, EchoTicketColumn, EchoTicketDayColumn}
+		mutableColumns      = postgres.ColumnList{CoinColumn, UpdatedAtColumn, EchoTicketColumn, EchoTicketDayColumn}
+		defaultColumns      = postgres.ColumnList{CoinColumn, UpdatedAtColumn, EchoTicketColumn}
 	)
 
 	return userBalanceTable{
 		Table: postgres.NewTable(schemaName, tableName, alias, allColumns...),
 
 		//Columns
-		UserID:    UserIDColumn,
-		Coin:      CoinColumn,
-		UpdatedAt: UpdatedAtColumn,
+		UserID:        UserIDColumn,
+		Coin:          CoinColumn,
+		UpdatedAt:     UpdatedAtColumn,
+		EchoTicket:    EchoTicketColumn,
+		EchoTicketDay: EchoTicketDayColumn,
 
 		AllColumns:     allColumns,
 		MutableColumns: mutableColumns,

@@ -18,9 +18,9 @@ type ConfigCredential struct {
 	DatabaseSslMode  string `required:"true" split_words:"true" default:"disable"`
 	// Extra space-separated lib/pq DSN keywords appended verbatim, e.g.
 	// "binary_parameters=yes" (required behind a transaction-mode pooler).
-	DatabaseOptions     string `split_words:"true"`
-	DiscordClientId     string `required:"true" split_words:"true"`
-	DiscordClientSecret string `required:"true" split_words:"true"`
+	DatabaseOptions string `split_words:"true"`
+	// The other half of WEB_PUSH_PUBLIC_KEY, from `go run ./cmd/vapidkey`.
+	WebPushPrivateKey string `split_words:"true"`
 }
 
 func initCredential(prefix string) ConfigCredential {

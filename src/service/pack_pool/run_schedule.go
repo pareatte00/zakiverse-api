@@ -10,13 +10,12 @@ import (
 	"github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/model"
 	"github.com/zakiverse/zakiverse-api/logger"
 	"github.com/zakiverse/zakiverse-api/src/repository"
-	packrepo "github.com/zakiverse/zakiverse-api/src/repository/pack"
 	opt "github.com/zakiverse/zakiverse-api/util/optional"
 	"github.com/zakiverse/zakiverse-api/util/trace"
 )
 
 // RunSchedule applies everything the pools' schedules owe at now: it opens and
-// closes pools, then rotates the ones that are due.
+// closes pools, rotates the ones that are due, then tells players what opened.
 func (s *Service) RunSchedule(ctx context.Context, now time.Time) error {
 	opened, err := s.repository.PackPool.ActivateDue(ctx, now)
 	if err != nil {
@@ -42,7 +41,7 @@ func (s *Service) RunSchedule(ctx context.Context, now time.Time) error {
 			errs = append(errs, err)
 		}
 	}
-	return errors.Join(errs...)
+	return errors.Join(append(errs, s.announce(ctx, now))...)
 }
 
 func logPools(message string, pools []modelx.PackPool) {
@@ -52,75 +51,106 @@ func logPools(message string, pools []modelx.PackPool) {
 }
 
 // rotate brings in the pool's next packs and schedules the rotation after this one.
-// An empty pool is left due, so it rotates as soon as it has packs.
+// An empty pool is left due, so it rotates as soon as it has packs. A closed pool
+// keeps its packs, or they would lose their turn unseen.
 func (s *Service) rotate(ctx context.Context, pool modelx.PackPool, now time.Time) error {
 	return s.repository.TxFunc(ctx, func(txRepo *repository.Repository) error {
-		current, packs, err := currentAndNextPacks(ctx, txRepo, pool)
-		if err != nil {
-			return trace.Wrap(err)
-		}
-		if len(packs) == 0 {
-			return nil
-		}
+		patch := modelx.PackPoolPatch{NextRotationAt: opt.Defined(rotationAfter(pool, now))}
 
-		// Packs offered before the pool ever rotated have no activation time yet.
-		// Without one they would count as never shown and come straight back.
-		var unstamped []uuid.UUID
-		for _, pack := range current {
-			if pack.LastPoolActivatedAt == nil {
-				unstamped = append(unstamped, pack.ID)
+		if pool.IsActive {
+			bringIn := bringInNext
+			if pool.RotationOrderMode == model.RotationOrderMode_Random {
+				bringIn = bringInRandom
 			}
-		}
-		if err := txRepo.Pack.SetPoolActivatedAt(ctx, unstamped, now.Add(-time.Microsecond)); err != nil {
-			return trace.Wrap(err)
-		}
-
-		ids := make([]uuid.UUID, len(packs))
-		for i, pack := range packs {
-			ids[i] = pack.ID
-		}
-		if err := txRepo.Pack.SetPoolActivatedAt(ctx, ids, now); err != nil {
-			return trace.Wrap(err)
+			packs, err := bringIn(ctx, txRepo, pool, now, &patch)
+			if err != nil {
+				return trace.Wrap(err)
+			}
+			if packs == 0 {
+				return nil
+			}
+			patch.LastRotatedAt = opt.Defined(&now)
+			logger.Info("Pack pool rotated", logger.Field("pool_id", pool.ID), logger.Field("pool", pool.Name), logger.Field("packs", packs))
 		}
 
-		_, _, err = txRepo.PackPool.UpdateOne(ctx, pool.ID, modelx.PackPoolPatch{
-			LastRotatedAt:  opt.Defined(&now),
-			NextRotationAt: opt.Defined(rotationAfter(pool)),
-		})
-		if err != nil {
-			return trace.Wrap(err)
-		}
-		logger.Info("Pack pool rotated", logger.Field("pool_id", pool.ID), logger.Field("pool", pool.Name), logger.Field("packs", len(packs)))
-		return nil
+		_, _, err := txRepo.PackPool.UpdateOne(ctx, pool.ID, patch)
+		return trace.Wrap(err)
 	})
 }
 
-// currentAndNextPacks returns the packs the pool offers now and the ones its next
-// rotation brings in.
-func currentAndNextPacks(ctx context.Context, repo *repository.Repository, pool modelx.PackPool) (current []packrepo.WithCardCount, next []modelx.Pack, err error) {
-	current, err = repo.Pack.FindAllCurrentByPool(ctx, pool.ID, pool.ActiveCount)
+// bringInNext activates the packs whose turn it is and returns how many.
+func bringInNext(ctx context.Context, txRepo *repository.Repository, pool modelx.PackPool, now time.Time, _ *modelx.PackPoolPatch) (int, error) {
+	current, err := txRepo.Pack.FindAllCurrentByPool(ctx, pool.ID, pool.ActiveCount)
 	if err != nil {
-		return nil, nil, err
+		return 0, trace.Wrap(err)
 	}
-	ids := make([]uuid.UUID, len(current))
+	// Packs offered before the pool ever rotated have no activation time yet.
+	// Without one they would count as never shown and come straight back.
+	currentIDs := make([]uuid.UUID, len(current))
+	var unstamped []uuid.UUID
 	for i, pack := range current {
+		currentIDs[i] = pack.ID
+		if pack.LastPoolActivatedAt == nil {
+			unstamped = append(unstamped, pack.ID)
+		}
+	}
+
+	packs, err := txRepo.Pack.FindAllNextByPool(ctx, pool.ID, currentIDs, pool.ActiveCount)
+	if err != nil || len(packs) == 0 {
+		return 0, trace.Wrap(err)
+	}
+	ids := make([]uuid.UUID, len(packs))
+	for i, pack := range packs {
 		ids[i] = pack.ID
 	}
-	next, err = repo.Pack.FindAllNextByPool(ctx, pool.ID, ids, pool.ActiveCount)
-	return current, next, err
+
+	if err := txRepo.Pack.SetPoolActivatedAt(ctx, unstamped, now.Add(-time.Microsecond)); err != nil {
+		return 0, trace.Wrap(err)
+	}
+	return len(ids), trace.Wrap(txRepo.Pack.SetPoolActivatedAt(ctx, ids, now))
 }
 
-// rotationAfter steps from the scheduled time rather than from now, so a late run
-// does not drift the schedule.
-func rotationAfter(pool modelx.PackPool) *time.Time {
-	if pool.NextRotationAt == nil {
-		return nil
+// bringInRandom activates packs picked by chance and returns how many.
+func bringInRandom(ctx context.Context, txRepo *repository.Repository, pool modelx.PackPool, now time.Time, patch *modelx.PackPoolPatch) (int, error) {
+	packs, err := txRepo.Pack.FindAllCurrentByPool(ctx, pool.ID, 0)
+	if err != nil {
+		return 0, trace.Wrap(err)
 	}
+	picked := pickRandom(packs, int(pool.ActiveCount), pool.RoundStartedAt)
+	if picked.startsRound {
+		patch.RoundStartedAt = opt.Defined(&now)
+	}
+
+	// Just before the new round, so these still have their turn in it.
+	if err := txRepo.Pack.SetPoolActivatedAt(ctx, picked.lastOfRound, now.Add(-time.Microsecond)); err != nil {
+		return 0, trace.Wrap(err)
+	}
+	if err := txRepo.Pack.SetPoolActivatedAt(ctx, picked.ids, now); err != nil {
+		return 0, trace.Wrap(err)
+	}
+	return len(picked.lastOfRound) + len(picked.ids), nil
+}
+
+// rotationAfter is the first scheduled rotation after now. It steps from the
+// scheduled time rather than from now, so a late run does not drift the schedule.
+func rotationAfter(pool modelx.PackPool, now time.Time) *time.Time {
+	next := pool.NextRotationAt
+	for next != nil && !next.After(now) {
+		pool.NextRotationAt = next
+		next = stepRotation(pool)
+	}
+	return next
+}
+
+func stepRotation(pool modelx.PackPool) *time.Time {
 	prev := pool.NextRotationAt.UTC()
 
 	switch pool.RotationType {
+	case model.RotationType_Daily:
+		next := prev.AddDate(0, 0, max(int(pool.RotationInterval), 1))
+		return &next
 	case model.RotationType_Weekly:
-		next := prev.AddDate(0, 0, int(pool.RotationInterval)*7)
+		next := prev.AddDate(0, 0, max(int(pool.RotationInterval), 1)*7)
 		return &next
 	case model.RotationType_Monthly:
 		offset := scheduledOffset(prev, pool.RotationDay, pool.RotationHour)

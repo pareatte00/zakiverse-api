@@ -26,6 +26,8 @@ func Card(router *gin.RouterGroup, d CardDependency) {
 	auth := router.Group("card", d.Middleware.AuthFirebase)
 	{
 		auth.GET("", clientHandler.FindAll)
+		auth.GET("prize", clientHandler.FindPrizes)
+		auth.POST("prize/claim", clientHandler.ClaimPrizes)
 		auth.GET(":id", clientHandler.FindOneById)
 	}
 

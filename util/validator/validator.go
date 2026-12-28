@@ -45,6 +45,7 @@ const (
 	tagAlphaSpaceTH      = "alpha_space_th"
 	tagAlphaTH           = "alpha_th"
 	tagAlphaNumTH        = "alphanum_th"
+	tagPackCode          = "pack_code"
 	tagUniqueField       = "uniquefield"
 	tagSplitOneOf        = "splitoneof"
 	tagSplitUUID         = "splituuid"
@@ -83,6 +84,7 @@ func init() {
 	validate.RegisterValidation(tagAlphaSpaceTH, vxalphaspaceth)
 	validate.RegisterValidation(tagAlphaTH, vxalphath)
 	validate.RegisterValidation(tagAlphaNumTH, vxalphanumth)
+	validate.RegisterValidation(tagPackCode, vxpackcode)
 	validate.RegisterValidation(tagUniqueField, vxuniquefield)
 	validate.RegisterValidation(tagSplitOneOf, vxsplitoneof)
 	validate.RegisterValidation(tagSplitUUID, vxsplituuid)
@@ -432,6 +434,13 @@ var vxalphanumthregex = regexp.MustCompile(vxalphanumthregexstr)
 
 func vxalphanumth(fl validator.FieldLevel) bool {
 	return vxalphanumthregex.MatchString(fl.Field().String())
+}
+
+var packCodeRegex = regexp.MustCompile(`^[A-Z]{2}-[0-9]{2}$`)
+
+// vxpackcode takes the ID printed on a pack: two letters, a dash and two numbers, like HH-01.
+func vxpackcode(fl validator.FieldLevel) bool {
+	return packCodeRegex.MatchString(fl.Field().String())
 }
 
 func vxuniquefield(fl validator.FieldLevel) bool {

@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/zakiverse/zakiverse-api/config"
 	modelx "github.com/zakiverse/zakiverse-api/database/model"
 	packpoolservice "github.com/zakiverse/zakiverse-api/src/service/pack_pool"
 )
@@ -26,7 +27,6 @@ type PackPoolResponse struct {
 	RotationOrderMode string     `json:"rotation_order_mode"`
 	NextRotationAt    *time.Time `json:"next_rotation_at"`
 	LastRotatedAt     *time.Time `json:"last_rotated_at"`
-	PreviewDays       int32      `json:"preview_days"`
 	CreatedAt         time.Time  `json:"created_at"`
 	UpdatedAt         time.Time  `json:"updated_at"`
 }
@@ -50,7 +50,6 @@ func (r PackPoolResponse) FromModel(pool modelx.PackPool) PackPoolResponse {
 		RotationOrderMode: pool.RotationOrderMode.String(),
 		NextRotationAt:    pool.NextRotationAt,
 		LastRotatedAt:     pool.LastRotatedAt,
-		PreviewDays:       pool.PreviewDays,
 		CreatedAt:         pool.CreatedAt,
 		UpdatedAt:         pool.UpdatedAt,
 	}
@@ -67,23 +66,20 @@ func (r PackPoolResponse) ListModel(ds []modelx.PackPool) []PackPoolResponse {
 type PackPoolDetailResponse struct {
 	PackPoolResponse
 
-	// True once the next rotation is close enough to preview (see next-packs).
-	HasPreview bool                  `json:"has_preview"`
-	Packs      []PackSummaryResponse `json:"packs"`
+	Packs []PackSummaryResponse `json:"packs"`
 }
 
-func (r PackPoolDetailResponse) FromService(pool packpoolservice.WithPacks) PackPoolDetailResponse {
+func (r PackPoolDetailResponse) FromService(pool packpoolservice.WithPacks, game config.ConfigConstantGame) PackPoolDetailResponse {
 	return PackPoolDetailResponse{
 		PackPoolResponse: PackPoolResponse{}.FromModel(pool.Pool),
-		HasPreview:       pool.HasPreview,
-		Packs:            PackSummaryResponse{}.ListModel(pool.Packs),
+		Packs:            PackSummaryResponse{}.ListModel(pool.Packs, game),
 	}
 }
 
-func (r PackPoolDetailResponse) ListService(ds []packpoolservice.WithPacks) []PackPoolDetailResponse {
+func (r PackPoolDetailResponse) ListService(ds []packpoolservice.WithPacks, game config.ConfigConstantGame) []PackPoolDetailResponse {
 	out := make([]PackPoolDetailResponse, len(ds))
 	for i, d := range ds {
-		out[i] = PackPoolDetailResponse{}.FromService(d)
+		out[i] = PackPoolDetailResponse{}.FromService(d, game)
 	}
 	return out
 }
