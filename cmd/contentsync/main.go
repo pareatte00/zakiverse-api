@@ -23,6 +23,8 @@ import (
 	_ "github.com/lib/pq"
 )
 
+const maxRowsAtOnce = 200
+
 func main() {
 	log.SetFlags(0)
 	from := flag.String("from", "postgres://postgres@localhost:55433/zakiverse-db?sslmode=disable", "database to read")
@@ -100,10 +102,17 @@ func run(ctx context.Context, from, to, send string) error {
 
 	// Removals first: a card can come back to a pack as a new row.
 	slices.SortStableFunc(changes, func(a, b change) int { return order(a) - order(b) })
-	for _, c := range changes {
-		if err := apply(ctx, target, c); err != nil {
+	for len(changes) > 0 {
+		c := changes[0]
+		// New rows go together: one by one takes minutes to a faraway database.
+		size := 1
+		for c.kind == added && size < min(len(changes), maxRowsAtOnce) && changes[size].kind == added && changes[size].table.name == c.table.name {
+			size++
+		}
+		if err := apply(ctx, target, changes[:size]); err != nil {
 			return fmt.Errorf("%s %s: %w; nothing was sent", c.table.name, c.label, err)
 		}
+		changes = changes[size:]
 	}
 	if err := target.Commit(); err != nil {
 		return err
@@ -170,7 +179,9 @@ func order(c change) int {
 	return 1
 }
 
-func apply(ctx context.Context, tx *sql.Tx, c change) error {
+// apply makes one change, or adds several new rows of one table.
+func apply(ctx context.Context, tx *sql.Tx, changes []change) error {
+	c := changes[0]
 	switch c.kind {
 	case kept:
 		return nil
@@ -180,13 +191,21 @@ func apply(ctx context.Context, tx *sql.Tx, c change) error {
 	}
 
 	columns := slices.Sorted(maps.Keys(c.values))
-	data, err := json.Marshal(c.values)
-	if err != nil {
-		return err
-	}
 	list := `"` + strings.Join(columns, `", "`) + `"`
 	if c.kind == added {
-		_, err = tx.ExecContext(ctx, fmt.Sprintf("INSERT INTO %[1]s (%[2]s) SELECT %[2]s FROM jsonb_populate_record(NULL::%[1]s, $1)", c.table.name, list), data)
+		rows := make([]row, len(changes))
+		for i, c := range changes {
+			rows[i] = c.values
+		}
+		data, err := json.Marshal(rows)
+		if err != nil {
+			return err
+		}
+		_, err = tx.ExecContext(ctx, fmt.Sprintf("INSERT INTO %[1]s (%[2]s) SELECT %[2]s FROM jsonb_populate_recordset(NULL::%[1]s, $1)", c.table.name, list), data)
+		return err
+	}
+	data, err := json.Marshal(c.values)
+	if err != nil {
 		return err
 	}
 	now := ""
