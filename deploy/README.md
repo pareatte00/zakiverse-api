@@ -60,6 +60,18 @@ HTTP monitor for `https://YOUR-NAME.onrender.com/health`, every 5 minutes. It al
 sends an email when the API is down. Never use `/health/ready`: that one wakes the
 database, which has about 400 free hours a month.
 
+## New cards and packs
+
+Make them in the local game first. This shows what the live game does not have yet:
+
+```powershell
+go run ./cmd/contentsync
+```
+
+It prints a code. `go run ./cmd/contentsync -send CODE` sends exactly what was
+shown, or nothing when something changed since. Run **Backup** first. Players are
+never touched, and what only exists in the live game stays there.
+
 ## Later
 
 | To | Do |

@@ -16,6 +16,8 @@ const (
 	groupTitles   = "Titles"
 	// GroupFrames holds the frames that come with a card. They are no titles.
 	GroupFrames = "Frames"
+	// GroupCombine holds the sets of cards that belong together.
+	GroupCombine = "Combine"
 )
 
 // The anime and event challenges, and the event frames, stay out until we know which of them the real
@@ -115,6 +117,9 @@ func definitions(world World) []Definition {
 	}
 	for _, pack := range world.Packs {
 		out = append(out, Definition{Code: pack.ID.String(), Group: groupFinished, Label: pack.Name + " Master", How: "Own every card in " + pack.Name, Icon: "/nav/pack-event.svg", Count: "pack:" + pack.ID.String(), Goal: int64(len(pack.CardIDs)), Coin: 1000, EchoTicket: 3})
+	}
+	for _, set := range world.Sets {
+		out = append(out, Definition{Code: set.Code, Group: GroupCombine, Label: set.Title, How: fmt.Sprintf("Combine %d cards that belong together", len(set.Cards)), Icon: "/nav/combine.svg", Count: set.count(), Goal: 1, Gives: set.Gives})
 	}
 	if !hasAnimeAndEvents {
 		out = slices.DeleteFunc(out, func(d Definition) bool {

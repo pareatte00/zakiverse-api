@@ -15,8 +15,8 @@ type PackRef struct {
 	Name string
 }
 
-// FindPacksByCards maps each of cardIDs to the packs that hold it; a card in no
-// pack is missing from the map.
+// FindPacksByCards maps each of cardIDs to the packs in an opened pool that hold it; a card
+// in none is missing from the map.
 func (r *Repository) FindPacksByCards(ctx context.Context, cardIDs []uuid.UUID) (map[uuid.UUID][]PackRef, error) {
 	packs := make(map[uuid.UUID][]PackRef, len(cardIDs))
 	if len(cardIDs) == 0 {
@@ -34,7 +34,7 @@ func (r *Repository) FindPacksByCards(ctx context.Context, cardIDs []uuid.UUID) 
 		Pack.Name.AS("pack_name"),
 	).
 		FROM(PackCard.INNER_JOIN(Pack, Pack.ID.EQ(PackCard.PackID))).
-		WHERE(filter.InUUIDs(PackCard.CardID, cardIDs)).
+		WHERE(filter.InUUIDs(PackCard.CardID, cardIDs).AND(filter.InOpenedPool())).
 		ORDER_BY(Pack.SortOrder.ASC(), Pack.CreatedAt.DESC())
 
 	if err := stmt.QueryContext(ctx, r.db, &rows); err != nil {

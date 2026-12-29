@@ -48,6 +48,7 @@ func (h Handler) FindAll(c *gin.Context) {
 		Search:     query.Search,
 		Event:      query.Event,
 		IsEvent:    query.IsEvent,
+		InPool:     true,
 	})
 	if !codeErr.OK() {
 		response.FromCode(c, codeErr)

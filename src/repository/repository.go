@@ -12,6 +12,7 @@ import (
 	"github.com/zakiverse/zakiverse-api/src/repository/card"
 	cardtag "github.com/zakiverse/zakiverse-api/src/repository/card_tag"
 	checkinplan "github.com/zakiverse/zakiverse-api/src/repository/check_in_plan"
+	combineset "github.com/zakiverse/zakiverse-api/src/repository/combine_set"
 	"github.com/zakiverse/zakiverse-api/src/repository/echo"
 	"github.com/zakiverse/zakiverse-api/src/repository/friendship"
 	inboxmessage "github.com/zakiverse/zakiverse-api/src/repository/inbox_message"
@@ -26,6 +27,7 @@ import (
 	usercard "github.com/zakiverse/zakiverse-api/src/repository/user_card"
 	userchallenge "github.com/zakiverse/zakiverse-api/src/repository/user_challenge"
 	usercheckin "github.com/zakiverse/zakiverse-api/src/repository/user_check_in"
+	usercombinehint "github.com/zakiverse/zakiverse-api/src/repository/user_combine_hint"
 	userday "github.com/zakiverse/zakiverse-api/src/repository/user_day"
 	userechopick "github.com/zakiverse/zakiverse-api/src/repository/user_echo_pick"
 	userinboxmessage "github.com/zakiverse/zakiverse-api/src/repository/user_inbox_message"
@@ -66,6 +68,8 @@ type Repository struct {
 	UserBalance      *userbalance.Repository
 	UserCard         *usercard.Repository
 	UserChallenge    *userchallenge.Repository
+	CombineSet       *combineset.Repository
+	UserCombineHint  *usercombinehint.Repository
 	UserCheckIn      *usercheckin.Repository
 	UserDay          *userday.Repository
 	UserEchoPick     *userechopick.Repository
@@ -101,6 +105,8 @@ func New(d Dependency) *Repository {
 		UserBalance:      userbalance.New(d.Database),
 		UserCard:         usercard.New(d.Database),
 		UserChallenge:    userchallenge.New(d.Database),
+		CombineSet:       combineset.New(d.Database),
+		UserCombineHint:  usercombinehint.New(d.Database),
 		UserCheckIn:      usercheckin.New(d.Database),
 		UserDay:          userday.New(d.Database),
 		UserEchoPick:     userechopick.New(d.Database),
@@ -141,6 +147,8 @@ func (r *Repository) Tx(tx *sql.Tx) *Repository {
 		UserBalance:      userbalance.New(tx),
 		UserCard:         usercard.New(tx),
 		UserChallenge:    userchallenge.New(tx),
+		CombineSet:       combineset.New(tx),
+		UserCombineHint:  usercombinehint.New(tx),
 		UserCheckIn:      usercheckin.New(tx),
 		UserDay:          userday.New(tx),
 		UserEchoPick:     userechopick.New(tx),

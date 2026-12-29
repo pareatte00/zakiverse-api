@@ -16,6 +16,7 @@ type FindAllParam struct {
 	Pagination pagination.Param
 	Search     *string
 	Unassigned *bool
+	InPool     bool // only those in an opened pool
 	PoolID     *uuid.UUID
 	Event      *string
 	IsEvent    *bool
@@ -63,11 +64,19 @@ func (p FindAllParam) Where() postgres.BoolExpression {
 	return filter.And(
 		filter.ILike(p.Search, Pack.Code, Pack.Name),
 		filter.IsNull(Pack.PoolID, p.Unassigned),
+		isInPool(p.InPool),
 		filter.EqUUID(Pack.PoolID, p.PoolID),
 		hasEventCard(p.Event),
 		isEventPack(p.IsEvent),
 		inIDs(p.IDs),
 	)
+}
+
+func isInPool(inPool bool) postgres.BoolExpression {
+	if !inPool {
+		return nil
+	}
+	return filter.InOpenedPool()
 }
 
 func inIDs(ids []uuid.UUID) postgres.BoolExpression {

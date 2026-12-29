@@ -283,6 +283,68 @@ func (p CheckInPlanPatch) SetClause() (postgres.ColumnList, []any) {
 	return cols, vals
 }
 
+type CombineSetPatch struct {
+	Code     opt.Optional[string]
+	Title    opt.Optional[string]
+	Gives    opt.Optional[string]
+	Sort     opt.Optional[int32]
+	IsActive opt.Optional[bool]
+}
+
+func (p CombineSetPatch) SetClause() (postgres.ColumnList, []any) {
+	var cols postgres.ColumnList
+	var vals []any
+
+	if opt.IsDefined(p.Code) {
+		cols = append(cols, table.CombineSet.Code)
+		vals = append(vals, p.Code.V)
+	}
+	if opt.IsDefined(p.Title) {
+		cols = append(cols, table.CombineSet.Title)
+		vals = append(vals, p.Title.V)
+	}
+	if opt.IsDefined(p.Gives) {
+		cols = append(cols, table.CombineSet.Gives)
+		vals = append(vals, p.Gives.V)
+	}
+	if opt.IsDefined(p.Sort) {
+		cols = append(cols, table.CombineSet.Sort)
+		vals = append(vals, p.Sort.V)
+	}
+	if opt.IsDefined(p.IsActive) {
+		cols = append(cols, table.CombineSet.IsActive)
+		vals = append(vals, p.IsActive.V)
+	}
+
+	return cols, vals
+}
+
+type CombineSetCardPatch struct {
+	SetID  opt.Optional[uuid.UUID]
+	CardID opt.Optional[uuid.UUID]
+	Sort   opt.Optional[int32]
+}
+
+func (p CombineSetCardPatch) SetClause() (postgres.ColumnList, []any) {
+	var cols postgres.ColumnList
+	var vals []any
+
+	if opt.IsDefined(p.SetID) {
+		cols = append(cols, table.CombineSetCard.SetID)
+		vals = append(vals, p.SetID.V)
+	}
+	if opt.IsDefined(p.CardID) {
+		cols = append(cols, table.CombineSetCard.CardID)
+		vals = append(vals, p.CardID.V)
+	}
+	if opt.IsDefined(p.Sort) {
+		cols = append(cols, table.CombineSetCard.Sort)
+		vals = append(vals, p.Sort.V)
+	}
+
+	return cols, vals
+}
+
 type EchoPatch struct {
 	UserID    opt.Optional[*uuid.UUID]
 	PackID    opt.Optional[uuid.UUID]

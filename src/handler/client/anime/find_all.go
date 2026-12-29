@@ -31,6 +31,7 @@ func (h Handler) FindAll(c *gin.Context) {
 	payload, codeErr := h.service.Anime.FindAll(c.Request.Context(), animeservice.FindAllParam{
 		Pagination: query.Pagination(),
 		Search:     query.Search,
+		InPool:     true,
 	})
 	if !codeErr.OK() {
 		response.FromCode(c, codeErr)

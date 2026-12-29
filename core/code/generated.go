@@ -146,6 +146,34 @@ func init() {
 			locale.TH: "ไม่มีรางวัลให้รับ",
 		},
 	})
+	reg(CombineWrongSize, Definition{
+		StatusCode: 400,
+		Message: map[locale.Locale]string{
+			locale.EN: "This set takes another number of cards",
+			locale.TH: "ชุดนี้ใช้จำนวนการ์ดไม่เท่านี้",
+		},
+	})
+	reg(CombineCardNotOwned, Definition{
+		StatusCode: 400,
+		Message: map[locale.Locale]string{
+			locale.EN: "You can only combine cards that you own",
+			locale.TH: "รวมได้เฉพาะการ์ดที่มีอยู่",
+		},
+	})
+	reg(CombineEventCard, Definition{
+		StatusCode: 400,
+		Message: map[locale.Locale]string{
+			locale.EN: "Event cards cannot be combined",
+			locale.TH: "การ์ดอีเวนต์ใช้รวมไม่ได้",
+		},
+	})
+	reg(CombineNoHint, Definition{
+		StatusCode: 400,
+		Message: map[locale.Locale]string{
+			locale.EN: "There is no hint left for this set",
+			locale.TH: "ไม่มีคำใบ้เหลือสำหรับชุดนี้แล้ว",
+		},
+	})
 	reg(CheckInTooEarly, Definition{
 		StatusCode: 400,
 		Message: map[locale.Locale]string{

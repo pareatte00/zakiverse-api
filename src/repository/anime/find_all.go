@@ -15,6 +15,7 @@ import (
 type FindAllParam struct {
 	Pagination pagination.Param
 	Search     *string
+	InPool     bool // only those with a card in a pack that is in an opened pool
 }
 
 type FindAllResult struct {
@@ -52,5 +53,21 @@ func (r *Repository) FindAll(ctx context.Context, param FindAllParam) (result Fi
 func (p FindAllParam) Where() postgres.BoolExpression {
 	return filter.And(
 		filter.ILike(p.Search, Anime.Title),
+		isInPool(p.InPool),
+	)
+}
+
+func isInPool(inPool bool) postgres.BoolExpression {
+	if !inPool {
+		return nil
+	}
+	return postgres.EXISTS(
+		postgres.SELECT(Card.ID).
+			FROM(
+				Card.
+					INNER_JOIN(PackCard, PackCard.CardID.EQ(Card.ID)).
+					INNER_JOIN(Pack, Pack.ID.EQ(PackCard.PackID)),
+			).
+			WHERE(Card.AnimeID.EQ(Anime.ID).AND(filter.InOpenedPool())),
 	)
 }

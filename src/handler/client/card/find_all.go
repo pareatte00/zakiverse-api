@@ -22,7 +22,8 @@ type findAllQuery struct {
 	TagID   *string `form:"tag_id" validate:"omitempty,uuid"`
 	AnimeID *string `form:"anime_id" validate:"omitempty,uuid"`
 	Event   *string `form:"event" validate:"omitempty,oneof=new_year chinese_new_year valentine songkran halloween loy_krathong christmas"`
-	Owned   *bool   `form:"owned"` // true for the cards the player has, false for the missing ones
+	IsEvent *bool   `form:"is_event"` // true for the cards of any event, false for the rest
+	Owned   *bool   `form:"owned"`    // true for the cards the player has, false for the missing ones
 }
 
 type findAllResponsePack struct {
@@ -60,8 +61,10 @@ func (h Handler) FindAll(c *gin.Context) {
 		TagID:      binder.UUIDPtr(query.TagID),
 		AnimeID:    binder.UUIDPtr(query.AnimeID),
 		Event:      query.Event,
+		IsEvent:    query.IsEvent,
 		UserID:     userID,
 		Owned:      query.Owned,
+		InPool:     true,
 	})
 	if !codeErr.OK() {
 		response.FromCode(c, codeErr)

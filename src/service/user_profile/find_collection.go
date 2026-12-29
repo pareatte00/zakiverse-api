@@ -18,6 +18,7 @@ type CollectionPack struct {
 }
 
 // Collection is every card and pack players can get, and what one player has.
+// A card they own stays in it when its pack leaves the pool.
 type Collection struct {
 	Cards []cardrepo.InPack
 	Packs []CollectionPack
@@ -39,8 +40,15 @@ func (s *Service) FindCollection(ctx context.Context, identifier string) (Collec
 
 func (s *Service) collection(ctx context.Context, userID uuid.UUID) (Collection, error) {
 	released, err := s.repository.Pack.FindAllReleased(ctx, nil)
-	if err != nil || len(released) == 0 {
+	if err != nil {
 		return Collection{}, trace.Wrap(err)
+	}
+	owned, err := s.repository.UserCard.FindAllCards(ctx, userID)
+	if err != nil {
+		return Collection{}, trace.Wrap(err)
+	}
+	if len(released) == 0 && len(owned) == 0 {
+		return Collection{}, nil
 	}
 	ids := make([]uuid.UUID, len(released))
 	for i, pack := range released {
@@ -55,16 +63,20 @@ func (s *Service) collection(ctx context.Context, userID uuid.UUID) (Collection,
 		return Collection{}, trace.Wrap(err)
 	}
 
-	var out Collection
+	out := Collection{Levels: make(map[uuid.UUID]int32, len(owned))}
 	cardIDs := map[uuid.UUID][]uuid.UUID{}
 	seen := map[uuid.UUID]bool{}
-	var unique []uuid.UUID
 	for _, row := range rows {
 		cardIDs[row.PackID] = append(cardIDs[row.PackID], row.Card.ID)
 		if !seen[row.Card.ID] {
 			seen[row.Card.ID] = true
-			unique = append(unique, row.Card.ID)
 			out.Cards = append(out.Cards, row)
+		}
+	}
+	for _, row := range owned {
+		out.Levels[row.Card.ID] = row.Level
+		if !seen[row.Card.ID] {
+			out.Cards = append(out.Cards, cardrepo.InPack{Card: row.Card, Anime: row.Anime, CardTag: row.CardTag})
 		}
 	}
 	for _, pack := range packs.Data {
@@ -72,6 +84,5 @@ func (s *Service) collection(ctx context.Context, userID uuid.UUID) (Collection,
 			out.Packs = append(out.Packs, CollectionPack{WithCardCount: pack, CardIDs: cardIDs[pack.ID]})
 		}
 	}
-	out.Levels, err = s.repository.UserCard.FindLevels(ctx, userID, unique)
-	return out, trace.Wrap(err)
+	return out, nil
 }

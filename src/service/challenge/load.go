@@ -49,7 +49,26 @@ func (s *Service) loadWorld(ctx context.Context) (World, error) {
 			world.Packs = append(world.Packs, Pack{ID: pack.ID, Name: pack.Name, CardIDs: cardIDs[pack.ID]})
 		}
 	}
+	world.Sets, err = s.loadSets(ctx)
+	if err != nil {
+		return World{}, trace.Wrap(err)
+	}
 	return world, nil
+}
+
+func (s *Service) loadSets(ctx context.Context) (sets []Set, err error) {
+	rows, err := s.repository.CombineSet.FindAllActive(ctx)
+	if err != nil {
+		return nil, trace.Wrap(err)
+	}
+	for _, row := range rows {
+		if len(sets) == 0 || sets[len(sets)-1].ID != row.CombineSet.ID {
+			sets = append(sets, Set{ID: row.CombineSet.ID, Code: row.CombineSet.Code, Title: row.CombineSet.Title, Gives: row.CombineSet.Gives})
+		}
+		set := &sets[len(sets)-1]
+		set.Cards = append(set.Cards, SetCard{ID: row.CombineSetCard.ID, Name: row.Card.Name, Anime: Anime{ID: row.Anime.ID, Title: row.Anime.Title}})
+	}
+	return sets, nil
 }
 
 func cardOf(card modelx.Card, tag modelx.CardTag, level int32) Card {

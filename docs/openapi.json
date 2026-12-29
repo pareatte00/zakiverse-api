@@ -12636,6 +12636,15 @@
             }
           },
           {
+            "name": "is_event",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "description": "true for the cards of any event, false for the rest",
+              "nullable": true
+            }
+          },
+          {
             "name": "owned",
             "in": "query",
             "schema": {
@@ -13725,6 +13734,550 @@
                               "enum": [
                                 "HTP-401",
                                 "AUTH-001"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-500"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/challenge/set": {
+      "get": {
+        "tags": [
+          "Challenge"
+        ],
+        "summary": "List the sets of cards that can be combined",
+        "description": "Says nothing about which cards belong to them.",
+        "operationId": "ChallengeFindSets",
+        "parameters": [
+          {
+            "name": "X-Locale",
+            "in": "header",
+            "description": "Response language (defaults to en)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "debug": {
+                      "type": "string"
+                    },
+                    "meta": {
+                      "description": "Optional metadata"
+                    },
+                    "payload": {
+                      "$ref": "#/components/schemas/ChallengeFindSetsResponse"
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "timestamp",
+                    "version"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-401",
+                                "AUTH-001"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-500"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/challenge/set/{code}/hint": {
+      "post": {
+        "tags": [
+          "Challenge"
+        ],
+        "summary": "Buy a hint for a set",
+        "description": "Names one card of the set for coins. The last card is never named.",
+        "operationId": "ChallengeBuyHint",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Validation: required,max=64"
+            }
+          },
+          {
+            "name": "X-Locale",
+            "in": "header",
+            "description": "Response language (defaults to en)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "card_ids": {
+                    "type": "array",
+                    "description": "The cards chosen so far, which the hint will not name.\n\nValidation: omitempty,max=20,dive,gouuid",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "debug": {
+                      "type": "string"
+                    },
+                    "meta": {
+                      "description": "Optional metadata"
+                    },
+                    "payload": {
+                      "$ref": "#/components/schemas/ChallengeBuyHintResponse"
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "timestamp",
+                    "version"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "CON-001",
+                                "CHL-005"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-401",
+                                "AUTH-001"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "MDL-001"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-500"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/challenge/set/{code}/try": {
+      "post": {
+        "tags": [
+          "Challenge"
+        ],
+        "summary": "Combine cards to solve a set",
+        "description": "A wrong try costs nothing and says how many cards belong. No card is used up.",
+        "operationId": "ChallengeTrySet",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Validation: required,max=64"
+            }
+          },
+          {
+            "name": "X-Locale",
+            "in": "header",
+            "description": "Response language (defaults to en)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "card_ids": {
+                    "type": "array",
+                    "description": "Exactly as many owned cards as the set takes.\n\nValidation: required,max=20,dive,gouuid",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                "required": [
+                  "card_ids"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "debug": {
+                      "type": "string"
+                    },
+                    "meta": {
+                      "description": "Optional metadata"
+                    },
+                    "payload": {
+                      "$ref": "#/components/schemas/ChallengeTrySetResponse"
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "timestamp",
+                    "version"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "CHL-002",
+                                "CHL-003",
+                                "CHL-004"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "HTP-401",
+                                "AUTH-001"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string",
+                              "enum": [
+                                "MDL-001"
                               ]
                             }
                           }
@@ -20497,6 +21050,30 @@
           "is_main"
         ]
       },
+      "ChallengeBuyHintResponse": {
+        "type": "object",
+        "properties": {
+          "can_hint": {
+            "type": "boolean"
+          },
+          "coin": {
+            "type": "integer",
+            "description": "What the player has left."
+          },
+          "hints": {
+            "type": "array",
+            "description": "All names the player knows now.",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "hints",
+          "can_hint",
+          "coin"
+        ]
+      },
       "ChallengeCheckResponse": {
         "type": "object",
         "properties": {
@@ -20538,6 +21115,25 @@
           "codes",
           "coin",
           "tickets"
+        ]
+      },
+      "ChallengeFindSetsResponse": {
+        "type": "object",
+        "properties": {
+          "hint_price": {
+            "type": "integer",
+            "description": "In coins."
+          },
+          "sets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChallengeSetResponse"
+            }
+          }
+        },
+        "required": [
+          "hint_price",
+          "sets"
         ]
       },
       "ChallengeResponse": {
@@ -20595,6 +21191,94 @@
           "echo_ticket",
           "is_earned",
           "is_claimed"
+        ]
+      },
+      "ChallengeSetAnimeResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ]
+      },
+      "ChallengeSetResponse": {
+        "type": "object",
+        "properties": {
+          "anime": {
+            "description": "null when its cards come from more than one anime.",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChallengeSetAnimeResponse"
+              }
+            ]
+          },
+          "can_hint": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string",
+            "description": "The code of its challenge."
+          },
+          "gives": {
+            "type": "string",
+            "description": "frame, cover or picture, for one that gives more than its title.",
+            "nullable": true
+          },
+          "hints": {
+            "type": "array",
+            "description": "Names of cards that the player paid to know.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "is_solved": {
+            "type": "boolean"
+          },
+          "owned": {
+            "type": "integer",
+            "description": "How many of its cards the player has."
+          },
+          "size": {
+            "type": "integer",
+            "description": "How many cards it takes."
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title",
+          "size",
+          "owned",
+          "is_solved",
+          "hints",
+          "can_hint"
+        ]
+      },
+      "ChallengeTrySetResponse": {
+        "type": "object",
+        "properties": {
+          "belong": {
+            "type": "integer",
+            "description": "How many of the chosen cards belong to the set."
+          },
+          "is_solved": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "is_solved",
+          "belong"
         ]
       },
       "ChangeResponse": {

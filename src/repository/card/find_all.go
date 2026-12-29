@@ -21,10 +21,14 @@ type FindAllParam struct {
 	TagID      *uuid.UUID
 	AnimeID    *uuid.UUID
 	Event      *string
+	IsEvent    *bool // true for the cards of any event, false for the rest
 
 	// UserID is whose cards Owned and the obtained_at and level sorts look at.
 	UserID uuid.UUID
 	Owned  *bool
+
+	// InPool keeps what UserID may see: the cards of packs in an opened pool and the ones they own.
+	InPool bool
 }
 
 type FindAllResult struct {
@@ -71,7 +75,9 @@ func (p FindAllParam) Where() postgres.BoolExpression {
 		filter.EqUUID(Card.TagID, p.TagID),
 		filter.EqUUID(Card.AnimeID, p.AnimeID),
 		eqEvent(p.Event),
+		isEventCard(p.IsEvent),
 		isOwned(p.Owned),
+		isInPool(p.InPool),
 	)
 }
 
@@ -89,6 +95,16 @@ func eqEvent(v *string) postgres.BoolExpression {
 	return CardTag.Event.EQ(postgres.NewEnumValue(*v))
 }
 
+func isEventCard(v *bool) postgres.BoolExpression {
+	if v == nil {
+		return nil
+	}
+	if *v {
+		return CardTag.Event.IS_NOT_NULL()
+	}
+	return CardTag.Event.IS_NULL()
+}
+
 func isOwned(owned *bool) postgres.BoolExpression {
 	if owned == nil {
 		return nil
@@ -97,6 +113,17 @@ func isOwned(owned *bool) postgres.BoolExpression {
 		return UserCard.ID.IS_NOT_NULL()
 	}
 	return UserCard.ID.IS_NULL()
+}
+
+func isInPool(inPool bool) postgres.BoolExpression {
+	if !inPool {
+		return nil
+	}
+	return UserCard.ID.IS_NOT_NULL().OR(postgres.EXISTS(
+		postgres.SELECT(PackCard.ID).
+			FROM(PackCard.INNER_JOIN(Pack, Pack.ID.EQ(PackCard.PackID))).
+			WHERE(PackCard.CardID.EQ(Card.ID).AND(filter.InOpenedPool())),
+	))
 }
 
 var sortSpec = sort.NewSpec(Card.Name.ASC()).

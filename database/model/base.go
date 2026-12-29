@@ -20,6 +20,10 @@ type CardTag jetmodel.CardTag
 
 type CheckInPlan jetmodel.CheckInPlan
 
+type CombineSet jetmodel.CombineSet
+
+type CombineSetCard jetmodel.CombineSetCard
+
 type Echo jetmodel.Echo
 
 type EchoCard jetmodel.EchoCard
@@ -55,6 +59,8 @@ type UserCard jetmodel.UserCard
 type UserChallenge jetmodel.UserChallenge
 
 type UserCheckIn jetmodel.UserCheckIn
+
+type UserCombineHint jetmodel.UserCombineHint
 
 type UserDay jetmodel.UserDay
 

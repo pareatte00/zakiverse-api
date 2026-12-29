@@ -27,5 +27,8 @@ func Challenge(router *gin.RouterGroup, d ChallengeDependency) {
 		auth.GET("", clientHandler.FindAll)
 		auth.POST("check", clientHandler.Check)
 		auth.POST("claim", clientHandler.Claim)
+		auth.GET("set", clientHandler.FindSets)
+		auth.POST("set/:code/try", clientHandler.TrySet)
+		auth.POST("set/:code/hint", clientHandler.BuyHint)
 	}
 }

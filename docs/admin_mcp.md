@@ -53,14 +53,40 @@ Every saved POST, PUT and DELETE under `/v1/admin` (except connecting an AI clie
 
 ## Make a pack from an anime
 
-Ask for it in chat, e.g. "make a pack from Hunter x Hunter". The AI then:
+You pick the anime. Ask for it in chat, e.g. "make a pack from Hunter x Hunter". Nothing is saved before step 5. The AI then:
 
 1. Finds the anime on MyAnimeList (`GET /v1/admin/catalog/anime`).
-2. Asks for a plan (`GET /v1/admin/catalog/anime/{mal_id}/pack-plan`) and names the lead itself, because the data does not. Nothing is saved.
-3. Shows the plan and applies your changes.
-4. Prepares the pack, and saves it with its missing cards once you agree (`POST /v1/admin/pack/from-anime`). The pack is in no pool, so players cannot open it yet.
+2. Researches the story: its arcs, who drives them, and who comes back. `GET /v1/admin/catalog/anime/{mal_id}/pack-plan` gives a first list by popularity, but votes miss people. The number of chapters and episodes somebody appears in, from a wiki of the anime, says more.
+3. Chooses the characters, and checks that each one is the right person (below).
+4. **Always asks first.** Shows you the full list to check, by rarity: who goes in, a short "maybe" list, and who was left out and why. A maybe is not added unless you say so. It applies your changes and shows the list again.
+5. Prepares the pack, and saves it with its missing cards once you agree (`POST /v1/admin/pack/from-anime`). The pack is in no pool, so players cannot open it yet, and it, its cards and what they give (titles, pictures, covers) show nowhere in the game. Adding it to a pool shows them.
 
-Suggested rarities, by MyAnimeList favorites (`src/service/catalog/suggest.go`):
+### Who goes in
+
+- **In:** everyone important to the story, however many that is. There is no fixed size.
+- **Out:** characters of one episode, unnamed ones ("Employee"), and guests from other anime.
+
+One request takes up to 100 cards. Create the others as cards and add them to the pack after (`POST /v1/admin/pack/{id}/cards`).
+
+### The right person
+
+MyAnimeList can list a one-episode character with the same name. "Shinichi Kudou" there is a man of 43, and the real one has no page of his own. Compare each name in Japanese writing with a wiki, and look at every picture. Pictures only come from the MyAnimeList data the game already uses. Somebody who has no page or picture there is left out, and named in the list.
+
+### No guests from other anime
+
+A pack only has characters who belong to its anime. MyAnimeList also lists guests: crossovers, collaborations and cameos. Mikuru Kobayashi, for example, is listed under Detective Conan but comes from Star Detective Precure!.
+
+Look up each character (`GET /v1/admin/catalog/character/{mal_id}`) and read the anime they appear in:
+
+- **Leave out** a character whose own anime is another one: they have a main role there, or appear mostly there, and are only supporting here.
+- **Keep** a character from the same story or world: sequels, films, prequels and spin-offs.
+- **Ask** when it is not clear.
+
+This also goes for characters added by hand, and for each anime of a pack that mixes several.
+
+### Rarities
+
+The plan suggests them by MyAnimeList favorites (`src/service/catalog/suggest.go`). Raise a main character whose votes are too low. Prismatic and Legendary are for the main cast, people players love and want to pull. Somebody who matters to the story but is rarely seen, or has no face yet, like Rum in Detective Conan, is Rare at most.
 
 | Rarity | In a 50-card pack |
 |---|---|
@@ -72,6 +98,30 @@ Suggested rarities, by MyAnimeList favorites (`src/service/catalog/suggest.go`):
 A new pack also guarantees an Epic by the 10th card, a Legendary by the 50th and a Prismatic by the 100th, counted per player. Send `config.pity` to change that, or `{}` for none.
 
 A character that already has a card with the same tag reuses it and keeps its rarity. The data comes from `TENRAI_BASE_URL`.
+
+## Pack artwork
+
+1. The pack's name in the game is the anime's English name.
+2. Find the anime's own Japanese logo yourself: its official site, a logo wiki or its fan wiki. Take a clean, large, horizontal one without a season number, and prefer the version that also has the English name in it. Use the best official one when there is no Japanese logo, and ask the admin only when none can be found.
+3. Put that logo on the pack as it is: never stretch or redraw it. Only a pack that mixes several anime, such as an event pack, gets an invented name and a drawn logo: suggest **10 names**, each with a short reason, and draw nothing before the admin picks one.
+4. Use the pack's current picture, the anime's poster, as the background. The file is 1000 x 1690. The poster runs down behind the logo, with no solid block under it: only its last part fades into a blurred copy of itself, and the logo gets a soft glow so thin letters stay readable. Keep the faces of the main cast above the logo, and hide any title that is printed in the poster.
+5. The logo has the same place and size on every pack: centered at the bottom, every logo ends at 1405 from the top, is at most 480 high and at most about 930 wide.
+6. Keep the logo and every face clear of what the game prints on the pack:
+   - top left, 380 wide and 180 high: the pack ID
+   - from 1430 down: the two tabs, our logo, the barcode and the small print
+   - the top and bottom fifth also get darker
+7. Put it on the pack in the local game, look at it on a phone size, and show the admin.
+8. The file goes in `public/packs/` of the website. After the website is live with it, save its full https link on the pack: the API refuses anything else.
+
+## After the packs: challenges and cosmetics
+
+This starts when the admin says the packs of a round are final, not after each pack.
+
+1. List every character in the game now, over all packs.
+2. Research what fits them: famous pairs, teams, rivals, quotes and objects.
+3. Suggest **challenges**, such as owning a pair or a whole group, and **cosmetics** to win with them: titles, profile pictures, frames and covers.
+4. Always ask first. Show the full list: what to do, what it gives, and which characters it needs, with a short "maybe" list. Only use characters players can still get, or say which ones leave with an event.
+5. Build what was agreed locally. A new look goes on a lab page first.
 
 ## How it works
 

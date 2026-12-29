@@ -13,7 +13,7 @@ import (
 
 // FindAllReleased returns the packs players have been able to open: the ones
 // offered now, currentIDs and those announced, those a rotation activated before, and those somebody
-// opened. Packs that are still to come are not in it.
+// opened. Packs that are still to come or in no opened pool are not in it.
 func (r *Repository) FindAllReleased(ctx context.Context, currentIDs []uuid.UUID) (rows []modelx.Pack, err error) {
 	released := Pack.LastPoolActivatedAt.IS_NOT_NULL().
 		OR(Pack.AnnouncedAt.IS_NOT_NULL()).
@@ -28,7 +28,7 @@ func (r *Repository) FindAllReleased(ctx context.Context, currentIDs []uuid.UUID
 
 	stmt := postgres.SELECT(Pack.AllColumns).
 		FROM(Pack).
-		WHERE(released)
+		WHERE(filter.InOpenedPool().AND(released))
 
 	if err = stmt.QueryContext(ctx, r.db, &rows); err != nil {
 		return nil, trace.Wrap(err)

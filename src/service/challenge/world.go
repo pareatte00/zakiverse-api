@@ -33,6 +33,7 @@ type World struct {
 	Cards  []Card
 	Animes []Anime
 	Packs  []Pack
+	Sets   []Set
 }
 
 // most is how far each count about cards can go. A challenge that asks for more
@@ -41,6 +42,10 @@ func (w World) most() map[string]int64 {
 	counts := countCards(w.Cards)
 	counts["pack_kinds"] = int64(len(w.Packs))
 	counts["finished"] = int64(len(w.Packs))
+	normal := normalCards(w.Cards)
+	for _, set := range w.Sets {
+		counts[set.count()] = one(set.countIn(normal) == len(set.Cards))
+	}
 	// These need one Eternal in the game.
 	for _, count := range []string{"max_eternals", "pity_eternals", "echo_eternals"} {
 		counts[count] = min(counts["eternal"], 1)
