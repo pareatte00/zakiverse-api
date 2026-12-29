@@ -23,9 +23,23 @@ type Anime struct {
 }
 
 type Pack struct {
-	ID      uuid.UUID
-	Name    string
+	ID   uuid.UUID
+	Name string
+	// Title is what owning every card gives. Empty for the usual one.
+	Title   string
+	IsEvent bool
 	CardIDs []uuid.UUID
+}
+
+func (p Pack) title() string {
+	switch {
+	case p.IsEvent:
+		return p.Name
+	case p.Title != "":
+		return p.Title
+	default:
+		return p.Name + " Master"
+	}
 }
 
 // World is everything players can get.

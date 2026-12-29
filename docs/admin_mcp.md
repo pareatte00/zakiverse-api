@@ -95,7 +95,7 @@ The plan suggests them by MyAnimeList favorites (`src/service/catalog/suggest.go
 | Epic / Rare | Next 8 / 12 |
 | Common | The rest |
 
-A new pack also guarantees an Epic by the 10th card, a Legendary by the 50th and a Prismatic by the 100th, counted per player. Send `config.pity` to change that, or `{}` for none.
+A new pack also guarantees an Epic by the 10th card, a Legendary by the 50th and a Prismatic by the 100th, counted per player. Send `config.pity` to change that, or `{}` for none. `config.title` is the title for owning every card, a short nod to the anime ("Plus Ultra"); without one it is "<pack name> Master". An event pack always gives its own name. Ask the admin for the title of a new pack, and check that no combine set already has it. A change of `config` replaces all of it, so send the rates, pity and title it already has too.
 
 A character that already has a card with the same tag reuses it and keeps its rarity. The data comes from `TENRAI_BASE_URL`.
 

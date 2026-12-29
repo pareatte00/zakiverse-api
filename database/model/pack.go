@@ -9,6 +9,8 @@ type PackConfig struct {
 	// Pity guarantees a rarity: a player who misses it that many cards in a row,
 	// less one, gets it on the next. 10 makes the 10th card certain.
 	Pity map[string]int32 `json:"pity,omitempty"`
+	// Title goes to a player who owns every card. An event pack gives its own name instead.
+	Title string `json:"title,omitempty" validate:"max=100"`
 }
 
 func (c PackConfig) String() string {

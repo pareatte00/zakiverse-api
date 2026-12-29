@@ -32,9 +32,12 @@ func (s *Service) loadWorld(ctx context.Context) (World, error) {
 
 	var world World
 	seenCards, seenAnimes := map[uuid.UUID]bool{}, map[uuid.UUID]bool{}
-	cardIDs := map[uuid.UUID][]uuid.UUID{}
+	cardIDs, isEvent := map[uuid.UUID][]uuid.UUID{}, map[uuid.UUID]bool{}
 	for _, row := range rows {
 		cardIDs[row.PackID] = append(cardIDs[row.PackID], row.Card.ID)
+		if row.CardTag.Event != nil {
+			isEvent[row.PackID] = true
+		}
 		if !seenCards[row.Card.ID] {
 			seenCards[row.Card.ID] = true
 			world.Cards = append(world.Cards, cardOf(row.Card, row.CardTag, 0))
@@ -46,7 +49,7 @@ func (s *Service) loadWorld(ctx context.Context) (World, error) {
 	}
 	for _, pack := range packs {
 		if len(cardIDs[pack.ID]) > 0 {
-			world.Packs = append(world.Packs, Pack{ID: pack.ID, Name: pack.Name, CardIDs: cardIDs[pack.ID]})
+			world.Packs = append(world.Packs, Pack{ID: pack.ID, Name: pack.Name, Title: pack.PackConfig().Title, IsEvent: isEvent[pack.ID], CardIDs: cardIDs[pack.ID]})
 		}
 	}
 	world.Sets, err = s.loadSets(ctx)

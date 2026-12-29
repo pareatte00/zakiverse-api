@@ -252,3 +252,15 @@ func TestCatalogIsComplete(t *testing.T) {
 		t.Error("catalog")
 	}
 }
+
+func TestPackTitle(t *testing.T) {
+	for want, pack := range map[string]Pack{
+		"Naruto Master": {Name: "Naruto"},
+		"Believe It!":   {Name: "Naruto", Title: "Believe It!"},
+		"Christmas K26": {Name: "Christmas K26", Title: "Santa", IsEvent: true},
+	} {
+		if got := pack.title(); got != want {
+			t.Errorf("title of %+v: got %q, want %q", pack, got, want)
+		}
+	}
+}

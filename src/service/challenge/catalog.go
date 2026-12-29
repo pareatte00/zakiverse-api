@@ -116,7 +116,7 @@ func definitions(world World) []Definition {
 		out = append(out, Definition{Code: r.code, Group: GroupFrames, Label: r.name + " frame", How: "Own " + article + r.name + " card", Icon: "/nav/" + r.count + ".svg", Count: r.count, Goal: 1, Coin: r.coin, Gives: "frame"})
 	}
 	for _, pack := range world.Packs {
-		out = append(out, Definition{Code: pack.ID.String(), Group: groupFinished, Label: pack.Name + " Master", How: "Own every card in " + pack.Name, Icon: "/nav/pack-event.svg", Count: "pack:" + pack.ID.String(), Goal: int64(len(pack.CardIDs)), Coin: 1000, EchoTicket: 3})
+		out = append(out, Definition{Code: pack.ID.String(), Group: groupFinished, Label: pack.title(), How: "Own every card in " + pack.Name, Icon: "/nav/pack-event.svg", Count: "pack:" + pack.ID.String(), Goal: int64(len(pack.CardIDs)), Coin: 1000, EchoTicket: 3})
 	}
 	for _, set := range world.Sets {
 		out = append(out, Definition{Code: set.Code, Group: GroupCombine, Label: set.Title, How: fmt.Sprintf("Combine %d cards that belong together", len(set.Cards)), Icon: "/nav/combine.svg", Count: set.count(), Goal: 1, Gives: set.Gives})
