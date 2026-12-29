@@ -17,6 +17,8 @@ type Status struct {
 	Progress  int64
 	IsEarned  bool
 	IsClaimed bool
+	// IsReady is a set that is not solved, though the player has all its cards.
+	IsReady bool
 }
 
 // Earned maps the challenges a player has done to whether they took the reward.
@@ -26,6 +28,7 @@ type Earned map[string]bool
 func evaluate(world World, player Player, earned Earned, now time.Time) []Status {
 	counts := countPlayer(world, player, now)
 	most := world.most()
+	ready := readySets(world, player)
 
 	var out []Status
 	var titles int64
@@ -44,7 +47,7 @@ func evaluate(world World, player Player, earned Earned, now time.Time) []Status
 		if isEarned && definition.Group != GroupFrames {
 			titles++
 		}
-		out = append(out, Status{Definition: definition, Progress: min(progress, definition.Goal), IsEarned: isEarned, IsClaimed: isClaimed})
+		out = append(out, Status{Definition: definition, Progress: min(progress, definition.Goal), IsEarned: isEarned, IsClaimed: isClaimed, IsReady: ready[definition.Code] && !isEarned})
 	}
 
 	all := definitions(world)
@@ -59,6 +62,16 @@ func evaluate(world World, player Player, earned Earned, now time.Time) []Status
 		if definition.Group == groupTitles {
 			add(definition)
 		}
+	}
+	return out
+}
+
+// readySets are the codes of the sets that the player has every card of.
+func readySets(world World, player Player) map[string]bool {
+	normal := normalCards(player.Cards)
+	out := map[string]bool{}
+	for _, set := range world.Sets {
+		out[set.Code] = set.countIn(normal) == len(set.Cards)
 	}
 	return out
 }

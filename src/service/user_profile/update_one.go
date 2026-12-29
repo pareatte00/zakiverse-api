@@ -122,7 +122,7 @@ func (s *Service) patch(ctx context.Context, userID uuid.UUID, param UpdateOnePa
 			return patch, code.ShowcaseTooMany.Err()
 		}
 		for _, id := range param.Showcase.V {
-			if !closet.cards[id] {
+			if id != uuid.Nil && !closet.cards[id] {
 				return patch, code.ShowcaseCardNotOwned.Err()
 			}
 		}

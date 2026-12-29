@@ -22,6 +22,10 @@ type checkResponse struct {
 	Earned []model.ChallengeResponse `json:"earned"`
 	// How many rewards wait.
 	Claimable int `json:"claimable"`
+	// How many cards at the top level have a prize that waits.
+	CardPrizes int `json:"card_prizes"`
+	// How many sets the player has every card of and did not solve.
+	ReadySets int `json:"ready_sets"`
 }
 
 // @Summary Check for challenges that are done
@@ -39,7 +43,9 @@ func (h Handler) Check(c *gin.Context) {
 	}
 
 	response.Http(c, http.StatusOK, response.NewHttp().WithPayload(checkResponse{
-		Earned:    model.ChallengeResponse{}.ListService(payload.Earned),
-		Claimable: payload.Claimable,
+		Earned:     model.ChallengeResponse{}.ListService(payload.Earned),
+		Claimable:  payload.Claimable,
+		CardPrizes: payload.CardPrizes,
+		ReadySets:  payload.ReadySets,
 	}))
 }

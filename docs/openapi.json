@@ -15219,17 +15219,33 @@
         "tags": [
           "Friend"
         ],
-        "summary": "Find players by name",
-        "description": "Up to 20 other players with the text in their name.",
+        "summary": "List players",
+        "description": "Every other player, or only those with the text in their name.",
         "operationId": "FriendSearch",
         "parameters": [
           {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "description": "Validation: omitempty,gte=1"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "description": "Validation: omitempty,gte=1,lte=100"
+            }
+          },
+          {
             "name": "search",
             "in": "query",
-            "required": true,
             "schema": {
               "type": "string",
-              "description": "Validation: required,max=50"
+              "description": "Validation: omitempty,max=50",
+              "nullable": true
             }
           },
           {
@@ -15253,7 +15269,7 @@
                       "type": "string"
                     },
                     "meta": {
-                      "description": "Optional metadata"
+                      "$ref": "#/components/schemas/PaginationResponse"
                     },
                     "payload": {
                       "type": "array",
@@ -17747,7 +17763,7 @@
                   },
                   "showcase_card_ids": {
                     "type": "array",
-                    "description": "Up to 3 owned cards, in order. The same card may take more than one spot.\n\nValidation: omitempty,dive,gouuid",
+                    "description": "Up to 3 owned cards, in order, null for an empty spot. The same card may take\nmore than one spot.",
                     "items": {
                       "type": "string",
                       "format": "uuid"
@@ -17762,7 +17778,10 @@
                     "type": "string",
                     "description": "3 to 20 letters or numbers. Nobody else can have it.\n\nValidation: omitempty,max=50"
                   }
-                }
+                },
+                "required": [
+                  "showcase_card_ids"
+                ]
               }
             }
           }
@@ -21077,6 +21096,10 @@
       "ChallengeCheckResponse": {
         "type": "object",
         "properties": {
+          "card_prizes": {
+            "type": "integer",
+            "description": "How many cards at the top level have a prize that waits."
+          },
           "claimable": {
             "type": "integer",
             "description": "How many rewards wait."
@@ -21087,11 +21110,17 @@
             "items": {
               "$ref": "#/components/schemas/ChallengeResponse"
             }
+          },
+          "ready_sets": {
+            "type": "integer",
+            "description": "How many sets the player has every card of and did not solve."
           }
         },
         "required": [
           "earned",
-          "claimable"
+          "claimable",
+          "card_prizes",
+          "ready_sets"
         ]
       },
       "ChallengeClaimResponse": {
@@ -23102,6 +23131,13 @@
               "$ref": "#/components/schemas/CollectionCardResponse"
             }
           },
+          "showcase_spots": {
+            "type": "array",
+            "description": "The spot of each of those cards, from 0. Spots may stay empty.",
+            "items": {
+              "type": "integer"
+            }
+          },
           "status": {
             "type": "string",
             "description": "What they are to you: none, friend, sent or asked."
@@ -23126,6 +23162,7 @@
           "showcase_card_ids",
           "bio",
           "showcase_cards",
+          "showcase_spots",
           "best_cards",
           "counts",
           "rarities",
@@ -23208,6 +23245,13 @@
               "$ref": "#/components/schemas/CollectionCardResponse"
             }
           },
+          "showcase_spots": {
+            "type": "array",
+            "description": "The spot of each of those cards, from 0. Spots may stay empty.",
+            "items": {
+              "type": "integer"
+            }
+          },
           "status": {
             "type": "string",
             "description": "What they are to you: none, friend, sent or asked."
@@ -23232,6 +23276,7 @@
           "showcase_card_ids",
           "bio",
           "showcase_cards",
+          "showcase_spots",
           "best_cards",
           "counts",
           "rarities",
@@ -23314,6 +23359,13 @@
               "$ref": "#/components/schemas/CollectionCardResponse"
             }
           },
+          "showcase_spots": {
+            "type": "array",
+            "description": "The spot of each of those cards, from 0. Spots may stay empty.",
+            "items": {
+              "type": "integer"
+            }
+          },
           "status": {
             "type": "string",
             "description": "What they are to you: none, friend, sent or asked."
@@ -23338,6 +23390,7 @@
           "showcase_card_ids",
           "bio",
           "showcase_cards",
+          "showcase_spots",
           "best_cards",
           "counts",
           "rarities",

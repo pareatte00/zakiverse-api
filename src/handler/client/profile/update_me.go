@@ -29,8 +29,9 @@ type updateMeRequest struct {
 	// 3 to 20 letters or numbers. Nobody else can have it.
 	Username string `json:"username" validate:"omitempty,max=50"`
 	Bio      string `json:"bio" validate:"omitempty,max=500"`
-	// Up to 3 owned cards, in order. The same card may take more than one spot.
-	ShowcaseCardIDs []uuid.UUID `json:"showcase_card_ids" validate:"omitempty,dive,gouuid"`
+	// Up to 3 owned cards, in order, null for an empty spot. The same card may take
+	// more than one spot.
+	ShowcaseCardIDs []uuid.UUID `json:"showcase_card_ids"`
 	// card:<id> of an owned card, or own-picture-<challenge>. null goes back to the default.
 	Picture *string `json:"picture" validate:"omitempty,max=100"`
 	// card:<id>, pack:<id> of an opened pack, or own-cover-<challenge>.

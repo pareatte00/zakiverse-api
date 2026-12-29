@@ -15,6 +15,10 @@ type CheckPayload struct {
 	Earned []Status
 	// Claimable is how many rewards wait.
 	Claimable int
+	// CardPrizes is how many cards at the top level have a prize that waits.
+	CardPrizes int
+	// ReadySets is how many sets the player has every card of and did not solve.
+	ReadySets int
 }
 
 // Check saves what the player has done since the last time: the reported codes,
@@ -59,13 +63,21 @@ func (s *Service) Check(ctx context.Context, userID uuid.UUID, reported []string
 		isNew[row.Code] = true
 	}
 
-	var payload CheckPayload
+	prizes, err := s.repository.UserCard.FindAllUnclaimed(ctx, userID)
+	if err != nil {
+		return CheckPayload{}, code.HttpInternalServerError.Err().WithError(trace.Wrap(err))
+	}
+
+	payload := CheckPayload{CardPrizes: len(prizes)}
 	for _, status := range statuses {
 		if isNew[status.Code] {
 			payload.Earned = append(payload.Earned, status)
 		}
 		if status.IsEarned && !status.IsClaimed {
 			payload.Claimable++
+		}
+		if status.IsReady {
+			payload.ReadySets++
 		}
 	}
 	return payload, code.OK()

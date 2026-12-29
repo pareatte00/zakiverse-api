@@ -110,6 +110,8 @@ type UserProfileResponse struct {
 	Cover *ArtResponse `json:"cover"`
 	// Up to 3, in order. The same card may be in it more than once.
 	ShowcaseCards []CollectionCardResponse `json:"showcase_cards"`
+	// The spot of each of those cards, from 0. Spots may stay empty.
+	ShowcaseSpots []int `json:"showcase_spots"`
 	// Their 3 rarest cards.
 	BestCards []CollectionCardResponse `json:"best_cards"`
 	Counts    ProfileCountsResponse    `json:"counts"`
@@ -136,11 +138,16 @@ func (r UserProfileResponse) FromService(profile userprofileservice.Detail, stat
 			frames = append(frames, challenge.Code)
 		}
 	}
+	showcase, spots := []userprofileservice.OwnedCard{}, []int{}
+	for _, card := range profile.Showcase {
+		showcase, spots = append(showcase, card.OwnedCard), append(spots, card.Spot)
+	}
 	return UserProfileResponse{
 		PlayerResponse: PlayerResponse{}.FromService(profile.Look),
 		Bio:            profile.Profile.Bio,
 		Cover:          ArtResponse{}.FromService(profile.Cover),
-		ShowcaseCards:  CollectionCardResponse{}.ListOwned(profile.Showcase),
+		ShowcaseCards:  CollectionCardResponse{}.ListOwned(showcase),
+		ShowcaseSpots:  spots,
 		BestCards:      CollectionCardResponse{}.ListOwned(profile.Best),
 		Counts: ProfileCountsResponse{
 			Cards:      count(overview.Cards),

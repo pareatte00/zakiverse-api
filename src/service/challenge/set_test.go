@@ -110,3 +110,25 @@ func TestAnimeOfASetThatCrossesThem(t *testing.T) {
 		t.Errorf("got %v, which tells too much", got)
 	}
 }
+
+func TestASetIsReadyWithAllItsCards(t *testing.T) {
+	ann, bo, cy := cardIn(sea, "Ann", ""), cardIn(sea, "Bo", ""), cardIn(sea, "Cy", "")
+	world := World{Cards: []Card{ann, bo, cy}, Sets: []Set{crew}}
+	isReady := func(cards []Card, earned Earned) bool {
+		statuses := evaluate(world, Player{Cards: cards}, earned, at(9, 21, 0))
+		return slices.ContainsFunc(statuses, func(status Status) bool { return status.Code == crew.Code && status.IsReady })
+	}
+
+	if isReady([]Card{ann, bo}, nil) {
+		t.Error("ready without one of its cards")
+	}
+	if isReady([]Card{ann, bo, cardIn(sea, "Cy", "christmas")}, nil) {
+		t.Error("ready with an event card")
+	}
+	if !isReady([]Card{ann, bo, cy}, nil) {
+		t.Error("not ready with all of its cards")
+	}
+	if isReady([]Card{ann, bo, cy}, Earned{crew.Code: false}) {
+		t.Error("still ready after it was solved")
+	}
+}

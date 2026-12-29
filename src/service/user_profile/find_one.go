@@ -19,11 +19,18 @@ const (
 
 type OwnedCard = usercardrepo.WithCard
 
+// ShowcaseCard is a favorite card and its spot on the profile, from 0.
+type ShowcaseCard struct {
+	OwnedCard
+
+	Spot int
+}
+
 type Detail struct {
 	Look
 
 	// Showcase are the favorite cards in order. The same card may be in it twice.
-	Showcase []OwnedCard
+	Showcase []ShowcaseCard
 	// Best are the rarest cards the player has.
 	Best     []OwnedCard
 	Overview challenge.Overview
@@ -75,18 +82,18 @@ func (s *Service) detail(ctx context.Context, account modelx.Account) (Detail, e
 
 	return Detail{
 		Look:     looks[0],
-		Showcase: showcaseOf(looks[0].Profile.ShowcaseCardIDs(), cards),
+		Showcase: showcaseOf(looks[0].Profile.ShowcaseSpots(), cards),
 		Best:     bestOf(cards),
 		Overview: overview,
 	}, nil
 }
 
-// showcaseOf drops the cards that are no longer owned.
-func showcaseOf(ids []uuid.UUID, cards []OwnedCard) (out []OwnedCard) {
-	for _, id := range ids {
+// showcaseOf drops the empty spots and the cards that are no longer owned.
+func showcaseOf(spots []uuid.UUID, cards []OwnedCard) (out []ShowcaseCard) {
+	for spot, id := range spots {
 		i := slices.IndexFunc(cards, func(card OwnedCard) bool { return card.Card.ID == id })
-		if i >= 0 && len(out) < maxShowcaseCards {
-			out = append(out, cards[i])
+		if i >= 0 && spot < maxShowcaseCards {
+			out = append(out, ShowcaseCard{OwnedCard: cards[i], Spot: spot})
 		}
 	}
 	return out
