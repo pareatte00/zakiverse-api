@@ -72,8 +72,8 @@ func (s *Service) Claim(ctx context.Context, userID, planID uuid.UUID) (ClaimPay
 		}
 		payload.Balance = balance
 		if bonus := payload.Reward.EchoTicket; bonus > 0 {
-			today := gameday.Date(now)
-			if err := txRepo.UserBalance.SetEchoTicket(ctx, userID, balance.EchoTicketsOn(today)+bonus, today); err != nil {
+			tickets, since := balance.EchoTicketsAt(now)
+			if err := txRepo.UserBalance.SetEchoTicket(ctx, userID, tickets+bonus, since); err != nil {
 				return code.HttpInternalServerError.Err().WithError(trace.Wrap(err))
 			}
 		}

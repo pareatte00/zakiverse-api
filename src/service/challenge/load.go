@@ -8,7 +8,6 @@ import (
 	"github.com/zakiverse/zakiverse-api/core/pagination"
 	modelx "github.com/zakiverse/zakiverse-api/database/model"
 	packrepo "github.com/zakiverse/zakiverse-api/src/repository/pack"
-	"github.com/zakiverse/zakiverse-api/util/gameday"
 	"github.com/zakiverse/zakiverse-api/util/trace"
 )
 
@@ -150,8 +149,9 @@ func (s *Service) loadPlayer(ctx context.Context, userID uuid.UUID, now time.Tim
 	if found {
 		player.Coin = int64(balance.Coin)
 		// The ones a new player starts with are no achievement.
-		if balance.EchoTicketDay != nil {
-			player.Tickets = int64(balance.EchoTicketsOn(gameday.Date(now)))
+		if balance.EchoTicketAt != nil {
+			tickets, _ := balance.EchoTicketsAt(now)
+			player.Tickets = int64(tickets)
 		}
 	}
 	return player, nil

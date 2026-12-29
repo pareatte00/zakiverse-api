@@ -22234,6 +22234,10 @@
           "rarity_rates": {
             "type": "object",
             "additionalProperties": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Title goes to a player who owns every card. An event pack gives its own name instead.\n\nValidation: max=100"
           }
         },
         "required": [

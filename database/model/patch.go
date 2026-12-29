@@ -950,9 +950,9 @@ func (p RolePermissionPatch) SetClause() (postgres.ColumnList, []any) {
 }
 
 type UserBalancePatch struct {
-	Coin          opt.Optional[int32]
-	EchoTicket    opt.Optional[int32]
-	EchoTicketDay opt.Optional[*time.Time]
+	Coin         opt.Optional[int32]
+	EchoTicket   opt.Optional[int32]
+	EchoTicketAt opt.Optional[*time.Time]
 }
 
 func (p UserBalancePatch) SetClause() (postgres.ColumnList, []any) {
@@ -967,9 +967,9 @@ func (p UserBalancePatch) SetClause() (postgres.ColumnList, []any) {
 		cols = append(cols, table.UserBalance.EchoTicket)
 		vals = append(vals, p.EchoTicket.V)
 	}
-	if opt.IsDefined(p.EchoTicketDay) {
-		cols = append(cols, table.UserBalance.EchoTicketDay)
-		vals = append(vals, p.EchoTicketDay.V)
+	if opt.IsDefined(p.EchoTicketAt) {
+		cols = append(cols, table.UserBalance.EchoTicketAt)
+		vals = append(vals, p.EchoTicketAt.V)
 	}
 
 	return cols, vals

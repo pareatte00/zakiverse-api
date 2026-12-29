@@ -5,7 +5,6 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/zakiverse/zakiverse-api/util/gameday"
 	"github.com/zakiverse/zakiverse-api/util/trace"
 )
 
@@ -21,10 +20,10 @@ func (r *Repository) PayReward(ctx context.Context, userID uuid.UUID, coin, tick
 		return 0, 0, trace.Wrap(err)
 	}
 
-	today := gameday.Date(now)
-	ticketsNow = balance.EchoTicketsOn(today) + tickets
+	left, since := balance.EchoTicketsAt(now)
+	ticketsNow = left + tickets
 	if tickets > 0 {
-		if err := r.UserBalance.SetEchoTicket(ctx, userID, ticketsNow, today); err != nil {
+		if err := r.UserBalance.SetEchoTicket(ctx, userID, ticketsNow, since); err != nil {
 			return 0, 0, trace.Wrap(err)
 		}
 	}

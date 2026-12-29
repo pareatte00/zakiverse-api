@@ -69,12 +69,12 @@ func (s *Service) PickEcho(ctx context.Context, userID, echoID uuid.UUID, spot *
 		}
 
 		today := gameday.Date(now)
-		tickets := balance.EchoTicketsOn(today)
+		tickets, since := balance.EchoTicketsAt(now)
 		if tickets < 1 {
 			return code.EchoNoTicket.Err()
 		}
 		payload.Tickets = tickets - 1
-		if err := txRepo.UserBalance.SetEchoTicket(ctx, userID, payload.Tickets, today); err != nil {
+		if err := txRepo.UserBalance.SetEchoTicket(ctx, userID, payload.Tickets, since); err != nil {
 			return code.HttpInternalServerError.Err().WithError(trace.Wrap(err))
 		}
 

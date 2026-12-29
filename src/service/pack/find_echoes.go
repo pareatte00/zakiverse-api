@@ -59,10 +59,11 @@ func (s *Service) FindEchoes(ctx context.Context, userID uuid.UUID) (EchoList, c
 		return EchoList{}, code.HttpInternalServerError.Err().WithError(trace.Wrap(err))
 	}
 
-	list := EchoList{Echoes: echoes, Tickets: balance.EchoTicketsOn(gameday.Date(now))}
-	if list.Tickets < modelx.MaxFreeEchoTickets {
-		tomorrow := gameday.End(now)
-		list.NextTicketAt = &tomorrow
+	tickets, since := balance.EchoTicketsAt(now)
+	list := EchoList{Echoes: echoes, Tickets: tickets}
+	if tickets < modelx.MaxFreeEchoTickets {
+		next := since.Add(modelx.EchoTicketEvery)
+		list.NextTicketAt = &next
 	}
 	return list, code.OK()
 }

@@ -10,16 +10,16 @@ table "user_balance" {
     type    = integer
     default = 0
   }
-  # Echo tickets left on echo_ticket_day. The free one of every day since then is
+  # Echo tickets left at echo_ticket_at. The free ones that came since then are
   # added when the balance is read, so no job has to hand them out.
   column "echo_ticket" {
     null    = false
     type    = integer
     default = 0
   }
-  column "echo_ticket_day" {
+  column "echo_ticket_at" {
     null = true
-    type = date
+    type = timestamptz
   }
   column "updated_at" {
     null    = false

@@ -2,20 +2,29 @@ package modelx
 
 import "time"
 
-// MaxFreeEchoTickets is where the free daily ticket stops adding up. Tickets
-// earned as a reward still count on top.
-const MaxFreeEchoTickets = 5
+const (
+	// MaxFreeEchoTickets is where free tickets stop adding up. Tickets earned as
+	// a reward still count on top.
+	MaxFreeEchoTickets = 5
+	// EchoTicketEvery is how long the next free ticket takes.
+	EchoTicketEvery = 4 * time.Hour
+)
 
-// EchoTicketsOn is how many Echo tickets the player has on a game day: those
-// left, and a free one for every day since. A new player starts with them all.
-func (b UserBalance) EchoTicketsOn(day time.Time) int32 {
+// EchoTicketsAt is how many Echo tickets the player has now, and since when the
+// next free one is on its way. While there are too many for one to come, that is
+// now: the wait begins with the ticket that is used. A new player starts with
+// them all.
+func (b UserBalance) EchoTicketsAt(now time.Time) (tickets int32, since time.Time) {
 	if b.EchoTicket >= MaxFreeEchoTickets {
-		return b.EchoTicket
+		return b.EchoTicket, now
 	}
-	if b.EchoTicketDay == nil {
-		return MaxFreeEchoTickets
+	if b.EchoTicketAt == nil {
+		return MaxFreeEchoTickets, now
 	}
 
-	days := max(int32(day.Sub(*b.EchoTicketDay)/(24*time.Hour)), 0)
-	return min(b.EchoTicket+min(days, MaxFreeEchoTickets), MaxFreeEchoTickets)
+	came := max(now.Sub(*b.EchoTicketAt)/EchoTicketEvery, 0)
+	if came >= time.Duration(MaxFreeEchoTickets-b.EchoTicket) {
+		return MaxFreeEchoTickets, now
+	}
+	return b.EchoTicket + int32(came), b.EchoTicketAt.Add(came * EchoTicketEvery)
 }

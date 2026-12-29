@@ -1,4 +1,4 @@
-h1:Dd5ZjD1Kf8B+7Mqv+w8nZR5zzK1gBZgLBUV6T78xfgc=
+h1:unB+Zu0oAjaSCvQ20e2Sp6co+jol7YTzPytFS4L6B9s=
 20260415000000_baseline.sql h1:hnjq3EPBoMSWqfuDnUr/kFuiRc1oRlwdUugnSMZGpOg=
 20261226000000_gamepleng_structure.sql h1:WVI+krINpOng3Tx2HBTx/DTxT2SHBPIZKDKjTxxeW1c=
 20261226120000_mcp_oauth.sql h1:u0r90i8jgmkEJCu/ghhnJXLSgRWscLqoufbvfg66PiM=
@@ -19,3 +19,4 @@ h1:Dd5ZjD1Kf8B+7Mqv+w8nZR5zzK1gBZgLBUV6T78xfgc=
 20261228175932_drop_account_avatar.sql h1:Re7D3EorPhUwYvXTNG3kKjZfTi2fdy7jkAjymCeHXyU=
 20261228192102_daily_random_packs.sql h1:a0lrmEZL96s3bDAGAsekbUznT0QCQNOOsupiegG8RLg=
 20261229122634_combine_sets.sql h1:txVIgWEo2rw8hWWPaHbmzJzQA3g/ZsNDXx9h9yn8JQ4=
+20261229150500_echo_ticket_hours.sql h1:kcB/3LIu+OAsB9/uoBMgocoE/VfnSHoC+RUi+mzLaeY=
