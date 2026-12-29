@@ -39,7 +39,7 @@ func (s *Service) FindCollection(ctx context.Context, identifier string) (Collec
 }
 
 func (s *Service) collection(ctx context.Context, userID uuid.UUID) (Collection, error) {
-	released, err := s.repository.Pack.FindAllReleased(ctx, nil)
+	opened, err := s.repository.Pack.FindAllInOpenedPools(ctx)
 	if err != nil {
 		return Collection{}, trace.Wrap(err)
 	}
@@ -47,11 +47,11 @@ func (s *Service) collection(ctx context.Context, userID uuid.UUID) (Collection,
 	if err != nil {
 		return Collection{}, trace.Wrap(err)
 	}
-	if len(released) == 0 && len(owned) == 0 {
+	if len(opened) == 0 && len(owned) == 0 {
 		return Collection{}, nil
 	}
-	ids := make([]uuid.UUID, len(released))
-	for i, pack := range released {
+	ids := make([]uuid.UUID, len(opened))
+	for i, pack := range opened {
 		ids[i] = pack.ID
 	}
 	packs, err := s.repository.Pack.FindAll(ctx, packrepo.FindAllParam{Pagination: pagination.New().SetPageSize(int64(len(ids))), IDs: ids})

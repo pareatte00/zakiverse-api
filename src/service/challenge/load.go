@@ -16,7 +16,7 @@ const missionAll = "all"
 
 // loadWorld reads every card and pack that players can get.
 func (s *Service) loadWorld(ctx context.Context) (World, error) {
-	packs, err := s.repository.Pack.FindAllReleased(ctx, nil)
+	packs, err := s.repository.Pack.FindAllInOpenedPools(ctx)
 	if err != nil {
 		return World{}, trace.Wrap(err)
 	}
