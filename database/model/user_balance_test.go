@@ -17,7 +17,7 @@ func TestEchoTicketsOn(t *testing.T) {
 		day  *time.Time
 		want int32
 	}{
-		"a new player starts with one":    {0, nil, 1},
+		"a new player starts full":        {0, nil, 5},
 		"used today":                      {0, daysAgo(0), 0},
 		"used yesterday":                  {0, daysAgo(1), 1},
 		"missed days add up":              {1, daysAgo(3), 4},

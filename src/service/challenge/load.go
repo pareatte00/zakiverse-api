@@ -127,7 +127,10 @@ func (s *Service) loadPlayer(ctx context.Context, userID uuid.UUID, now time.Tim
 	}
 	if found {
 		player.Coin = int64(balance.Coin)
-		player.Tickets = int64(balance.EchoTicketsOn(gameday.Date(now)))
+		// The ones a new player starts with are no achievement.
+		if balance.EchoTicketDay != nil {
+			player.Tickets = int64(balance.EchoTicketsOn(gameday.Date(now)))
+		}
 	}
 	return player, nil
 }
