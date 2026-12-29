@@ -24,6 +24,7 @@ func Bind(d Dependency) {
 
 	router.NoRoute(empty)
 	router.GET("health", health)
+	router.HEAD("health", health)
 	router.GET("health/ready", ready(d.Service))
 	if d.Config.Application.EnableDocs {
 		Docs(router, d.Middleware)
@@ -31,7 +32,7 @@ func Bind(d Dependency) {
 	McpServer(router, d.Service)
 
 	v1 := router.Group("v1")
-	v1.Use(d.Middleware.AuthSystemServiceKey)
+	v1.Use(d.Middleware.AuthSystemServiceKey, d.Middleware.MarkActivity)
 
 	Auth(v1, AuthDependency{
 		Config:     d.Config,

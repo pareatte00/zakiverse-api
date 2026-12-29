@@ -23,3 +23,6 @@ app.py
 # Docker
 docker-compose.yml
 
+
+# Hosting files and their settings
+deploy/

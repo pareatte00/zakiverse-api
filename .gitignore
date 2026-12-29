@@ -44,3 +44,6 @@ program_versioning
 temp_db
 .vscode
 .zed
+
+# Real settings, made by deploy/settings.mjs
+deploy/settings/

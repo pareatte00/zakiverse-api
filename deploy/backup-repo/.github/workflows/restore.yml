@@ -1,0 +1,39 @@
+name: Restore
+
+on:
+  workflow_dispatch:
+    inputs:
+      day:
+        description: Day of the backup, like 2027-01-05. Empty for the newest
+      confirm:
+        description: This replaces the whole database. Type yes
+        required: true
+
+permissions:
+  contents: write
+
+concurrency: database
+
+jobs:
+  restore:
+    if: inputs.confirm == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      db:
+        image: postgres:18
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Let git reach the backups
+        run: git config --global url."https://x-access-token:${{ github.token }}@github.com/".insteadOf "https://github.com/"
+      - run: bash restore.sh "$DAY"
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          PG: docker exec -i ${{ job.services.db.id }}
+          DAY: ${{ inputs.day }}

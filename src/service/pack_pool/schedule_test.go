@@ -234,3 +234,16 @@ func TestPickRandomGivesEveryPackItsTurn(t *testing.T) {
 		}
 	}
 }
+
+func TestFirstChange(t *testing.T) {
+	now := at("2026-01-14T12:00:00Z")
+	past, soon, later := now.Add(-time.Hour), now.Add(time.Hour), now.Add(2*time.Hour)
+
+	if got := firstChange([]modelx.PackPool{{OpenAt: &past, CloseAt: &later}, {NextRotationAt: &soon}}, now); got == nil || !got.Equal(soon) {
+		t.Fatalf("got %v, want %v", got, soon)
+	}
+	// Exactly now is part of this run, not the next.
+	if got := firstChange([]modelx.PackPool{{OpenAt: &past, NextRotationAt: &now}}, now); got != nil {
+		t.Fatalf("got %v, want none", got)
+	}
+}

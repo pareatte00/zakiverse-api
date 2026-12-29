@@ -1,0 +1,33 @@
+name: Backup
+
+on:
+  schedule:
+    - cron: "7 21 * * *" # about 4 AM in Bangkok
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: database
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      db:
+        image: postgres:18
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Let git reach the backups
+        run: git config --global url."https://x-access-token:${{ github.token }}@github.com/".insteadOf "https://github.com/"
+      - run: bash backup.sh
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          PG: docker exec -i ${{ job.services.db.id }}

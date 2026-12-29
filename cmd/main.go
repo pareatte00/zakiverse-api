@@ -11,6 +11,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/zakiverse/zakiverse-api/config"
+	"github.com/zakiverse/zakiverse-api/core/activity"
 	cst "github.com/zakiverse/zakiverse-api/core/cst"
 	"github.com/zakiverse/zakiverse-api/core/global"
 	"github.com/zakiverse/zakiverse-api/core/permission"
@@ -71,12 +72,14 @@ func main() {
 		Repository: repo,
 		Outbound:   ob,
 	})
+	tracker := activity.New()
 	mw := middleware.New(middleware.Dependency{
 		Config:     conf,
 		Credential: credential,
 		Service:    serv,
 		Outbound:   ob,
 		Permission: permResolver,
+		Activity:   tracker,
 	})
 	router.Bind(router.Dependency{
 		Router:     ginRouter,
@@ -86,7 +89,7 @@ func main() {
 		Service:    serv,
 	})
 
-	scheduler.Start(ctx, serv)
+	scheduler.Start(ctx, serv, tracker)
 
 	logger.Info("Services are now running and on standby")
 
