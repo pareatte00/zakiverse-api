@@ -166,8 +166,8 @@ func (s *Service) findPullable(ctx context.Context, packID uuid.UUID) (modelx.Pa
 	return modelx.Pack{}, code.PackNotInRotation.Err()
 }
 
-// grant gives the user a pulled card: a new one is added, and a duplicate levels up.
-// Each after the top level pays its rarity's overflow coins.
+// grant gives the user a pulled card: a new one is added, and a duplicate levels up
+// and pays coins by its rarity. Each after the top level pays less.
 // The coins are only recorded on pulled; Pull credits them once.
 func (s *Service) grant(ctx context.Context, txRepo *repository.Repository, userID uuid.UUID, pulled *PulledCard) code.I {
 	cardID := pulled.Card.CardID
@@ -190,6 +190,7 @@ func (s *Service) grant(ctx context.Context, txRepo *repository.Repository, user
 	}
 	if leveled {
 		pulled.LevelUp = &LevelUp{OldLevel: owned.Level, NewLevel: updated.Level}
+		pulled.CoinsGained = int32(s.config.Game.LevelUpCoins[pulled.Card.Card.Rarity.String()])
 		return code.OK()
 	}
 

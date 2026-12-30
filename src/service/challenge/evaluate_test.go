@@ -264,3 +264,26 @@ func TestPackTitle(t *testing.T) {
 		}
 	}
 }
+
+func TestPackSteps(t *testing.T) {
+	goals := func(size int) (out []int64) {
+		for _, step := range stepsOf(Pack{CardIDs: make([]uuid.UUID, size)}) {
+			out = append(out, step.Goal)
+		}
+		return out
+	}
+	for size, want := range map[int][]int64{8: {2, 4}, 16: {10}, 30: {10, 15}, 45: {10, 12, 23}, 204: {10, 51, 102}} {
+		if got := goals(size); !slices.Equal(got, want) {
+			t.Errorf("%d cards: got %v, want %v", size, got, want)
+		}
+	}
+
+	world := testWorld()
+	done := evaluate(world, Player{Cards: world.Cards[:10]}, Earned{}, at(9, 21, 0))
+	if step, _ := find(done, "start_"+normalPack.String()); !step.IsEarned || step.HasTitle() {
+		t.Errorf("10 cards: %+v", step)
+	}
+	if step, shown := find(done, "half_"+normalPack.String()); !shown || step.IsEarned || step.Progress != 10 {
+		t.Errorf("half: %+v", step)
+	}
+}

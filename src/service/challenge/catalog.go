@@ -16,6 +16,8 @@ const (
 	groupTitles   = "Titles"
 	// GroupFrames holds the frames that come with a card. They are no titles.
 	GroupFrames = "Frames"
+	// GroupSteps holds the coins on the way to owning a whole pack. They are no titles.
+	GroupSteps = "Pack steps"
 	// GroupCombine holds the sets of cards that belong together.
 	GroupCombine = "Combine"
 )
@@ -24,8 +26,8 @@ const (
 // game gets. Set this to true to bring them back: what players did is kept.
 const hasAnimeAndEvents = false
 
-// Definition is one challenge. Doing it also gives its title, and for some a
-// frame, cover or picture of our own.
+// Definition is one challenge. Doing it also gives its title, except for frames and
+// pack steps, and for some a frame, cover or picture of our own.
 type Definition struct {
 	Code  string `json:"code"`
 	Group string `json:"group"`
@@ -40,6 +42,11 @@ type Definition struct {
 	EchoTicket int32  `json:"echo_ticket"`
 	// Gives is frame, cover, picture or empty.
 	Gives string `json:"gives"`
+}
+
+// HasTitle tells if doing it gives a title to wear.
+func (d Definition) HasTitle() bool {
+	return d.Group != GroupFrames && d.Group != GroupSteps
 }
 
 //go:embed catalog.json
@@ -89,6 +96,40 @@ func shortAnime(title string) string {
 	return yearOfAnime.ReplaceAllString(title, "")
 }
 
+// stepsOf are the rewards on the way to every card of a pack. A small pack has
+// fewer: each step must ask for more than the one before.
+func stepsOf(pack Pack) (out []Definition) {
+	size := int64(len(pack.CardIDs))
+	steps := []struct {
+		code, name string
+		goal       int64
+		coin       int32
+	}{
+		{"start", "First 10", 10, 50},
+		{"quarter", "A quarter", (size + 3) / 4, 150},
+		{"half", "Halfway", (size + 1) / 2, 300},
+	}
+
+	var before int64
+	for _, step := range steps {
+		if step.goal <= before || step.goal >= size {
+			continue
+		}
+		before = step.goal
+		out = append(out, Definition{
+			Code:  step.code + "_" + pack.ID.String(),
+			Group: GroupSteps,
+			Label: pack.Name + ": " + step.name,
+			How:   fmt.Sprintf("Own %d of the %d cards in this pack", step.goal, size),
+			Icon:  "/nav/pack-event.svg",
+			Count: "pack:" + pack.ID.String(),
+			Goal:  step.goal,
+			Coin:  step.coin,
+		})
+	}
+	return out
+}
+
 // definitions lists every challenge there can be: the fixed ones, and those that
 // each anime, event and pack adds by itself.
 func definitions(world World) []Definition {
@@ -117,6 +158,9 @@ func definitions(world World) []Definition {
 	}
 	for _, pack := range world.Packs {
 		out = append(out, Definition{Code: pack.ID.String(), Group: groupFinished, Label: pack.title(), How: "Own every card in " + pack.Name, Icon: "/nav/pack-event.svg", Count: "pack:" + pack.ID.String(), Goal: int64(len(pack.CardIDs)), Coin: 1000, EchoTicket: 3})
+	}
+	for _, pack := range world.Packs {
+		out = append(out, stepsOf(pack)...)
 	}
 	for _, set := range world.Sets {
 		out = append(out, Definition{Code: set.Code, Group: GroupCombine, Label: set.Title, How: fmt.Sprintf("Combine %d cards that belong together", len(set.Cards)), Icon: "/nav/combine.svg", Count: set.count(), Goal: 1, Gives: set.Gives})

@@ -15,7 +15,8 @@ import (
 )
 
 // RunSchedule applies everything the pools' schedules owe at now: it opens and
-// closes pools, rotates the ones that are due, then tells players what opened.
+// closes pools, rotates the ones that are due, then tells players what opened
+// and sends the gift of a release day.
 func (s *Service) RunSchedule(ctx context.Context, now time.Time) error {
 	opened, err := s.repository.PackPool.ActivateDue(ctx, now)
 	if err != nil {
@@ -41,7 +42,7 @@ func (s *Service) RunSchedule(ctx context.Context, now time.Time) error {
 			errs = append(errs, err)
 		}
 	}
-	return errors.Join(append(errs, s.announce(ctx, now))...)
+	return errors.Join(append(errs, s.announce(ctx, now), s.sendReleaseGift(ctx, now))...)
 }
 
 func logPools(message string, pools []modelx.PackPool) {

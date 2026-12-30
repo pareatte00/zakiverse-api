@@ -97,6 +97,9 @@ type ConfigConstantGame struct {
 	// Coins for opening one pack. An event pack is one with any event card.
 	PackCost      int `mapstructure:"pack_cost" validate:"gte=1"`
 	EventPackCost int `mapstructure:"event_pack_cost" validate:"gte=1"`
+	// LevelUpCoins is what a duplicate that levels its card up pays out, keyed by
+	// rarity. A rarity that is missing pays nothing.
+	LevelUpCoins map[string]int `mapstructure:"level_up_coins" validate:"required"`
 	// OverflowCoins is what a duplicate of an already max-level card pays out,
 	// keyed by rarity. A rarity that is missing pays nothing.
 	OverflowCoins map[string]int `mapstructure:"overflow_coins" validate:"required"`
@@ -157,6 +160,9 @@ func initConstant() ConfigConstant {
 		Game: ConfigConstantGame{
 			PackCost:      envInt("GAME_PACK_COST", 100),
 			EventPackCost: envInt("GAME_EVENT_PACK_COST", 150),
+			LevelUpCoins: envIntMap("GAME_LEVEL_UP_COINS", map[string]int{
+				"common": 5, "rare": 10, "epic": 20, "legendary": 40, "prismatic": 100,
+			}),
 			OverflowCoins: envIntMap("GAME_OVERFLOW_COINS", map[string]int{
 				"common": 1, "rare": 2, "epic": 5, "legendary": 10, "prismatic": 25,
 			}),

@@ -206,5 +206,5 @@ func (c closet) hasFrame(code string) bool {
 
 func (c closet) hasTitle(code string) bool {
 	definition, isEarned := c.earned[code]
-	return isEarned && definition.Group != challenge.GroupFrames
+	return isEarned && definition.HasTitle()
 }

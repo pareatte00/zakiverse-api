@@ -44,7 +44,7 @@ func evaluate(world World, player Player, earned Earned, now time.Time) []Status
 		if isEarned {
 			progress = definition.Goal
 		}
-		if isEarned && definition.Group != GroupFrames {
+		if isEarned && definition.HasTitle() {
 			titles++
 		}
 		out = append(out, Status{Definition: definition, Progress: min(progress, definition.Goal), IsEarned: isEarned, IsClaimed: isClaimed, IsReady: ready[definition.Code] && !isEarned})

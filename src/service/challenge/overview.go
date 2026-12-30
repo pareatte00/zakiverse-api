@@ -75,7 +75,7 @@ func overviewOf(world World, player Player, statuses []Status) Overview {
 		if status.IsEarned && !status.IsClaimed {
 			out.Claimable++
 		}
-		if status.Group != GroupFrames {
+		if status.HasTitle() {
 			out.Titles.add(status.IsEarned)
 		}
 		switch status.Gives {
