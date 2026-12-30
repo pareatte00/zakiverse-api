@@ -49,9 +49,8 @@ func (s *Service) announce(ctx context.Context, now time.Time) error {
 		return trace.Wrap(err)
 	}
 
-	title, body := newPacksText(packs)
 	logger.Info("New packs announced", logger.Field("packs", len(packs)))
-	s.push.Notify(nil, push.Message{Title: title, Body: body, Image: packs[0].Image, URL: "/", Tag: "new-packs"})
+	s.push.Notify(nil, newPacksPush(len(packs)))
 	return nil
 }
 
@@ -87,4 +86,15 @@ func newPacksText(packs []modelx.Pack) (title, body string) {
 		return "New packs", fmt.Sprintf("%s, %s and %s are open now", packs[0].Name, packs[1].Name, packs[2].Name)
 	}
 	return "New packs", fmt.Sprintf("%s and %d more are open now", packs[0].Name, len(packs)-1)
+}
+
+// newPacksPush is the notification on the phone. It keeps the names and the art
+// for the intro in the game, or there would be nothing left to reveal.
+func newPacksPush(count int) push.Message {
+	message := push.Message{Title: "New pack", Body: "A new pack is open. Come see which one!", URL: "/", Tag: "new-packs"}
+	if count > 1 {
+		message.Title = "New packs"
+		message.Body = fmt.Sprintf("%d new packs are open. Come see which ones!", count)
+	}
+	return message
 }
