@@ -17,9 +17,20 @@ type Named struct {
 	Card modelx.Card
 }
 
-// FindAllByUser returns every card a player ever pulled, in the order they came.
+// FindAllByUser returns every card a player ever pulled, in the order they came. The
+// list only grows and is read often, so it has just what the challenges ask for.
 func (r *Repository) FindAllByUser(ctx context.Context, userID uuid.UUID) (rows []Named, err error) {
-	stmt := postgres.SELECT(UserPullHistory.AllColumns, Card.ID, Card.Name).
+	stmt := postgres.SELECT(
+		UserPullHistory.ID,
+		UserPullHistory.PackID,
+		UserPullHistory.CardID,
+		UserPullHistory.Rarity,
+		UserPullHistory.IsPity,
+		UserPullHistory.IsNew,
+		UserPullHistory.PulledAt,
+		Card.ID,
+		Card.Name,
+	).
 		FROM(UserPullHistory.INNER_JOIN(Card, Card.ID.EQ(UserPullHistory.CardID))).
 		WHERE(UserPullHistory.UserID.EQ(postgres.UUID(userID))).
 		ORDER_BY(UserPullHistory.PulledAt.ASC(), UserPullHistory.ID.ASC())

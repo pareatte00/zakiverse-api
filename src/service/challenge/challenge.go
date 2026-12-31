@@ -15,6 +15,7 @@ type Dependency struct {
 type Service struct {
 	config     config.ConfigConstant
 	repository *repository.Repository
+	opened     openedCache
 }
 
 func New(d Dependency) *Service {

@@ -27,7 +27,7 @@ func (r *Repository) FindCards(ctx context.Context, echoIDs []uuid.UUID) (map[uu
 	}
 
 	var rows []CardDetail
-	stmt := postgres.SELECT(EchoCard.AllColumns, Card.AllColumns, Anime.AllColumns, CardTag.AllColumns).
+	stmt := postgres.SELECT(EchoCard.AllColumns, Card.AllColumns, Anime.AllColumns.Except(Anime.Synopsis), CardTag.AllColumns).
 		FROM(
 			EchoCard.
 				INNER_JOIN(Card, Card.ID.EQ(EchoCard.CardID)).

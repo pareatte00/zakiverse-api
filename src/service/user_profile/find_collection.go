@@ -39,7 +39,7 @@ func (s *Service) FindCollection(ctx context.Context, identifier string) (Collec
 }
 
 func (s *Service) collection(ctx context.Context, userID uuid.UUID) (Collection, error) {
-	opened, err := s.repository.Pack.FindAllInOpenedPools(ctx)
+	opened, err := s.challenge.Opened(ctx)
 	if err != nil {
 		return Collection{}, trace.Wrap(err)
 	}
@@ -47,18 +47,14 @@ func (s *Service) collection(ctx context.Context, userID uuid.UUID) (Collection,
 	if err != nil {
 		return Collection{}, trace.Wrap(err)
 	}
-	if len(opened) == 0 && len(owned) == 0 {
+	if len(opened.Packs) == 0 && len(owned) == 0 {
 		return Collection{}, nil
 	}
-	ids := make([]uuid.UUID, len(opened))
-	for i, pack := range opened {
+	ids := make([]uuid.UUID, len(opened.Packs))
+	for i, pack := range opened.Packs {
 		ids[i] = pack.ID
 	}
 	packs, err := s.repository.Pack.FindAll(ctx, packrepo.FindAllParam{Pagination: pagination.New().SetPageSize(int64(len(ids))), IDs: ids})
-	if err != nil {
-		return Collection{}, trace.Wrap(err)
-	}
-	rows, err := s.repository.Card.FindAllByPacks(ctx, ids)
 	if err != nil {
 		return Collection{}, trace.Wrap(err)
 	}
@@ -66,7 +62,7 @@ func (s *Service) collection(ctx context.Context, userID uuid.UUID) (Collection,
 	out := Collection{Levels: make(map[uuid.UUID]int32, len(owned))}
 	cardIDs := map[uuid.UUID][]uuid.UUID{}
 	seen := map[uuid.UUID]bool{}
-	for _, row := range rows {
+	for _, row := range opened.Cards {
 		cardIDs[row.PackID] = append(cardIDs[row.PackID], row.Card.ID)
 		if !seen[row.Card.ID] {
 			seen[row.Card.ID] = true

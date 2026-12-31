@@ -16,23 +16,15 @@ const missionAll = "all"
 
 // loadWorld reads every card and pack that players can get.
 func (s *Service) loadWorld(ctx context.Context) (World, error) {
-	packs, err := s.repository.Pack.FindAllInOpenedPools(ctx)
-	if err != nil {
-		return World{}, trace.Wrap(err)
-	}
-	ids := make([]uuid.UUID, len(packs))
-	for i, pack := range packs {
-		ids[i] = pack.ID
-	}
-	rows, err := s.repository.Card.FindAllByPacks(ctx, ids)
+	opened, err := s.Opened(ctx)
 	if err != nil {
 		return World{}, trace.Wrap(err)
 	}
 
-	var world World
+	world := World{Sets: opened.sets}
 	seenCards, seenAnimes := map[uuid.UUID]bool{}, map[uuid.UUID]bool{}
 	cardIDs, isEvent := map[uuid.UUID][]uuid.UUID{}, map[uuid.UUID]bool{}
-	for _, row := range rows {
+	for _, row := range opened.Cards {
 		cardIDs[row.PackID] = append(cardIDs[row.PackID], row.Card.ID)
 		if row.CardTag.Event != nil {
 			isEvent[row.PackID] = true
@@ -46,14 +38,10 @@ func (s *Service) loadWorld(ctx context.Context) (World, error) {
 			world.Animes = append(world.Animes, Anime{ID: row.Anime.ID, Title: row.Anime.Title})
 		}
 	}
-	for _, pack := range packs {
+	for _, pack := range opened.Packs {
 		if len(cardIDs[pack.ID]) > 0 {
 			world.Packs = append(world.Packs, Pack{ID: pack.ID, Name: pack.Name, Title: pack.PackConfig().Title, IsEvent: isEvent[pack.ID], CardIDs: cardIDs[pack.ID]})
 		}
-	}
-	world.Sets, err = s.loadSets(ctx)
-	if err != nil {
-		return World{}, trace.Wrap(err)
 	}
 	return world, nil
 }
@@ -96,7 +84,7 @@ func (s *Service) loadEarned(ctx context.Context, userID uuid.UUID) (Earned, err
 func (s *Service) loadPlayer(ctx context.Context, userID uuid.UUID, now time.Time) (Player, error) {
 	player := Player{Packs: map[uuid.UUID]PackInfo{}}
 
-	cards, err := s.repository.UserCard.FindAllCards(ctx, userID)
+	cards, err := s.repository.UserCard.FindAllBrief(ctx, userID)
 	if err != nil {
 		return player, trace.Wrap(err)
 	}

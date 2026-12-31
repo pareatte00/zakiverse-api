@@ -20,7 +20,7 @@ type Detail struct {
 }
 
 func (r *Repository) FindAllByPack(ctx context.Context, packID uuid.UUID) (rows []Detail, err error) {
-	stmt := postgres.SELECT(PackCard.AllColumns, Card.AllColumns, Anime.AllColumns, CardTag.AllColumns).
+	stmt := postgres.SELECT(PackCard.AllColumns, Card.AllColumns, Anime.AllColumns.Except(Anime.Synopsis), CardTag.AllColumns).
 		FROM(
 			PackCard.
 				INNER_JOIN(Card, Card.ID.EQ(PackCard.CardID)).

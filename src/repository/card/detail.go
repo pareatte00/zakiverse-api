@@ -14,8 +14,10 @@ type Detail struct {
 	CardTag modelx.CardTag
 }
 
+// The synopsis stays out: it is long, only the admin page of an anime shows it, and
+// it would come again with every card.
 func detailColumns() postgres.ProjectionList {
-	return postgres.ProjectionList{Card.AllColumns, Anime.AllColumns, CardTag.AllColumns}
+	return postgres.ProjectionList{Card.AllColumns, Anime.AllColumns.Except(Anime.Synopsis), CardTag.AllColumns}
 }
 
 func detailTables() postgres.ReadableTable {

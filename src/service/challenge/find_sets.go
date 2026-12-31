@@ -110,7 +110,7 @@ func (s *Service) findNormalCards(ctx context.Context, userID uuid.UUID, ids []u
 }
 
 func (s *Service) findOwnCards(ctx context.Context, userID uuid.UUID, ids []uuid.UUID) (cards []Card, err error) {
-	rows, err := s.repository.UserCard.FindAllCards(ctx, userID)
+	rows, err := s.repository.UserCard.FindAllBrief(ctx, userID)
 	if err != nil {
 		return nil, trace.Wrap(err)
 	}

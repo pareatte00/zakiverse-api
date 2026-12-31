@@ -18,9 +18,10 @@ type InSet struct {
 	Anime      modelx.Anime
 }
 
-// FindAllActive returns every card of every set that is in the game, set by set.
+// FindAllActive returns every card of every set that is in the game, set by set. Of
+// a card and its anime it reads only the names.
 func (r *Repository) FindAllActive(ctx context.Context) (rows []InSet, err error) {
-	stmt := postgres.SELECT(CombineSetCard.AllColumns, CombineSet.AllColumns, Card.AllColumns, Anime.AllColumns).
+	stmt := postgres.SELECT(CombineSetCard.AllColumns, CombineSet.AllColumns, Card.ID, Card.Name, Anime.ID, Anime.Title).
 		FROM(
 			CombineSetCard.
 				INNER_JOIN(CombineSet, CombineSet.ID.EQ(CombineSetCard.SetID)).

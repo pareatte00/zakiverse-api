@@ -21,7 +21,7 @@ type WithCard struct {
 
 // FindAllCards returns every card a player owns.
 func (r *Repository) FindAllCards(ctx context.Context, userID uuid.UUID) (rows []WithCard, err error) {
-	stmt := postgres.SELECT(UserCard.AllColumns, Card.AllColumns, Anime.AllColumns, CardTag.AllColumns).
+	stmt := postgres.SELECT(UserCard.AllColumns, Card.AllColumns, Anime.AllColumns.Except(Anime.Synopsis), CardTag.AllColumns).
 		FROM(
 			UserCard.
 				INNER_JOIN(Card, Card.ID.EQ(UserCard.CardID)).
