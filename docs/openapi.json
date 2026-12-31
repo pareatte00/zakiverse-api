@@ -20127,6 +20127,10 @@
           "image": {
             "type": "string"
           },
+          "is_announced": {
+            "type": "boolean",
+            "description": "Whether players have been told that it is open."
+          },
           "name": {
             "type": "string"
           },
@@ -20167,6 +20171,7 @@
           "updated_at",
           "total_cards",
           "cost",
+          "is_announced",
           "cards"
         ]
       },
@@ -21589,6 +21594,10 @@
           "image": {
             "type": "string"
           },
+          "is_announced": {
+            "type": "boolean",
+            "description": "Whether players have been told that it is open."
+          },
           "name": {
             "type": "string"
           },
@@ -21632,6 +21641,7 @@
           "updated_at",
           "total_cards",
           "cost",
+          "is_announced",
           "owned_cards",
           "card_ids"
         ]
@@ -22013,7 +22023,7 @@
             "type": "array",
             "description": "The packs that opened, for a message about new packs.",
             "items": {
-              "$ref": "#/components/schemas/PackSummaryResponse"
+              "$ref": "#/components/schemas/InboxPackResponse"
             }
           },
           "title": {
@@ -22030,6 +22040,92 @@
           "is_read",
           "is_claimed",
           "created_at"
+        ]
+      },
+      "InboxPackResponse": {
+        "type": "object",
+        "properties": {
+          "cards_per_pull": {
+            "type": "integer"
+          },
+          "code": {
+            "type": "string"
+          },
+          "config": {
+            "$ref": "#/components/schemas/PackConfig"
+          },
+          "cost": {
+            "type": "integer",
+            "description": "coins for opening one"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "type": "string"
+          },
+          "event": {
+            "type": "string",
+            "description": "The event most of its event cards share, null for a normal pack.",
+            "nullable": true
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "image": {
+            "type": "string"
+          },
+          "is_announced": {
+            "type": "boolean",
+            "description": "Whether players have been told that it is open."
+          },
+          "name": {
+            "type": "string"
+          },
+          "name_image": {
+            "type": "string",
+            "nullable": true
+          },
+          "pool_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "pool_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "rotation_order": {
+            "type": "integer",
+            "nullable": true
+          },
+          "sort_order": {
+            "type": "integer"
+          },
+          "total_cards": {
+            "type": "integer"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "description",
+          "image",
+          "cards_per_pull",
+          "sort_order",
+          "config",
+          "created_at",
+          "updated_at",
+          "total_cards",
+          "cost",
+          "is_announced"
         ]
       },
       "MissionClaimResponse": {
@@ -22308,6 +22404,10 @@
           "image": {
             "type": "string"
           },
+          "is_announced": {
+            "type": "boolean",
+            "description": "Whether players have been told that it is open."
+          },
           "name": {
             "type": "string"
           },
@@ -22352,6 +22452,7 @@
           "updated_at",
           "total_cards",
           "cost",
+          "is_announced",
           "owned_cards"
         ]
       },
@@ -22396,6 +22497,10 @@
           "image": {
             "type": "string"
           },
+          "is_announced": {
+            "type": "boolean",
+            "description": "Whether players have been told that it is open."
+          },
           "name": {
             "type": "string"
           },
@@ -22436,6 +22541,7 @@
           "updated_at",
           "total_cards",
           "cost",
+          "is_announced",
           "cards"
         ]
       },
@@ -22884,6 +22990,10 @@
           "image": {
             "type": "string"
           },
+          "is_announced": {
+            "type": "boolean",
+            "description": "Whether players have been told that it is open."
+          },
           "name": {
             "type": "string"
           },
@@ -22923,7 +23033,8 @@
           "created_at",
           "updated_at",
           "total_cards",
-          "cost"
+          "cost",
+          "is_announced"
         ]
       },
       "PaginationResponse": {

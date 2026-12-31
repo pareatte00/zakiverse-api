@@ -28,4 +28,5 @@ type Pack struct {
 	CreatedAt           time.Time
 	UpdatedAt           time.Time
 	AnnouncedAt         *time.Time
+	FirstAnnouncedAt    *time.Time
 }

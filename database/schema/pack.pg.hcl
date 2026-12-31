@@ -60,6 +60,11 @@ table "pack" {
     null = true
     type = timestamptz
   }
+  # When it opened for the very first time. Players see its intro only then.
+  column "first_announced_at" {
+    null = true
+    type = timestamptz
+  }
   column "created_at" {
     null    = false
     type    = timestamptz

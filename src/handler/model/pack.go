@@ -58,6 +58,8 @@ type PackSummaryResponse struct {
 	Cost       int32 `json:"cost"` // coins for opening one
 	// The event most of its event cards share, null for a normal pack.
 	Event *string `json:"event"`
+	// Whether players have been told that it is open.
+	IsAnnounced bool `json:"is_announced"`
 }
 
 func (r PackSummaryResponse) ListModel(ds []packrepo.WithCardCount, game config.ConfigConstantGame) []PackSummaryResponse {
@@ -68,6 +70,7 @@ func (r PackSummaryResponse) ListModel(ds []packrepo.WithCardCount, game config.
 			TotalCards:   d.TotalCards,
 			Cost:         game.CostOf(d.IsEvent()),
 			Event:        d.Event,
+			IsAnnounced:  d.AnnouncedAt != nil,
 		}
 	}
 	return out

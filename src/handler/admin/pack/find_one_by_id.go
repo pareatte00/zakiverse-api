@@ -48,6 +48,7 @@ func (h Handler) FindOneById(c *gin.Context) {
 			TotalCards:   int64(len(result.Cards)),
 			Cost:         h.config.Game.CostOf(result.Event() != nil),
 			Event:        result.Event(),
+			IsAnnounced:  result.Pack.AnnouncedAt != nil,
 		},
 		Cards: model.PackCardDetailResponse{}.ListModel(result.Cards),
 	}))

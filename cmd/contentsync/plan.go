@@ -29,7 +29,7 @@ var tables = []table{
 	{name: "card_tag", label: "name"},
 	{name: "card", label: "name"},
 	{name: "pack_pool", label: "name", own: []string{"last_rotated_at", "round_started_at"}, skip: skipSchedule},
-	{name: "pack", label: "name", own: []string{"last_pool_activated_at", "announced_at"}},
+	{name: "pack", label: "name", own: []string{"last_pool_activated_at", "announced_at", "first_announced_at"}},
 	{name: "pack_card", removes: true},
 	{name: "check_in_plan", label: "name"},
 	{name: "combine_set", label: "title"},

@@ -32,6 +32,7 @@ type packTable struct {
 	CreatedAt           postgres.ColumnTimestampz
 	UpdatedAt           postgres.ColumnTimestampz
 	AnnouncedAt         postgres.ColumnTimestampz
+	FirstAnnouncedAt    postgres.ColumnTimestampz
 
 	AllColumns     postgres.ColumnList
 	MutableColumns postgres.ColumnList
@@ -88,8 +89,9 @@ func newPackTableImpl(schemaName, tableName, alias string) packTable {
 		CreatedAtColumn           = postgres.TimestampzColumn("created_at")
 		UpdatedAtColumn           = postgres.TimestampzColumn("updated_at")
 		AnnouncedAtColumn         = postgres.TimestampzColumn("announced_at")
-		allColumns                = postgres.ColumnList{IDColumn, CodeColumn, NameColumn, DescriptionColumn, ImageColumn, NameImageColumn, CardsPerPullColumn, SortOrderColumn, ConfigColumn, PoolIDColumn, RotationOrderColumn, LastPoolActivatedAtColumn, CreatedAtColumn, UpdatedAtColumn, AnnouncedAtColumn}
-		mutableColumns            = postgres.ColumnList{CodeColumn, NameColumn, DescriptionColumn, ImageColumn, NameImageColumn, CardsPerPullColumn, SortOrderColumn, ConfigColumn, PoolIDColumn, RotationOrderColumn, LastPoolActivatedAtColumn, CreatedAtColumn, UpdatedAtColumn, AnnouncedAtColumn}
+		FirstAnnouncedAtColumn    = postgres.TimestampzColumn("first_announced_at")
+		allColumns                = postgres.ColumnList{IDColumn, CodeColumn, NameColumn, DescriptionColumn, ImageColumn, NameImageColumn, CardsPerPullColumn, SortOrderColumn, ConfigColumn, PoolIDColumn, RotationOrderColumn, LastPoolActivatedAtColumn, CreatedAtColumn, UpdatedAtColumn, AnnouncedAtColumn, FirstAnnouncedAtColumn}
+		mutableColumns            = postgres.ColumnList{CodeColumn, NameColumn, DescriptionColumn, ImageColumn, NameImageColumn, CardsPerPullColumn, SortOrderColumn, ConfigColumn, PoolIDColumn, RotationOrderColumn, LastPoolActivatedAtColumn, CreatedAtColumn, UpdatedAtColumn, AnnouncedAtColumn, FirstAnnouncedAtColumn}
 		defaultColumns            = postgres.ColumnList{IDColumn, CodeColumn, DescriptionColumn, CardsPerPullColumn, SortOrderColumn, ConfigColumn, CreatedAtColumn, UpdatedAtColumn}
 	)
 
@@ -112,6 +114,7 @@ func newPackTableImpl(schemaName, tableName, alias string) packTable {
 		CreatedAt:           CreatedAtColumn,
 		UpdatedAt:           UpdatedAtColumn,
 		AnnouncedAt:         AnnouncedAtColumn,
+		FirstAnnouncedAt:    FirstAnnouncedAtColumn,
 
 		AllColumns:     allColumns,
 		MutableColumns: mutableColumns,

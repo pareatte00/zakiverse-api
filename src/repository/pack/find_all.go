@@ -46,6 +46,7 @@ func (r *Repository) FindAll(ctx context.Context, param FindAllParam) (result Fi
 		Pack.AllColumns,
 		postgres.COUNT(PackCard.ID).AS("with_card_count.total_cards"),
 		mainEvent().AS("with_card_count.event"),
+		poolName().AS("with_card_count.pool_name"),
 	).
 		FROM(Pack.LEFT_JOIN(PackCard, PackCard.PackID.EQ(Pack.ID))).
 		WHERE(where).

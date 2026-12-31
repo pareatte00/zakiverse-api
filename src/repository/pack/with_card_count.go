@@ -13,10 +13,16 @@ type WithCardCount struct {
 	// Event is the one most of the pack's event cards share, nil for a pack
 	// without any.
 	Event *string
+	// PoolName is only there for packs from FindAll.
+	PoolName *string
 }
 
 func (p WithCardCount) IsEvent() bool {
 	return p.Event != nil
+}
+
+func poolName() postgres.StringExpression {
+	return postgres.StringExp(postgres.SELECT(PackPool.Name).FROM(PackPool).WHERE(PackPool.ID.EQ(Pack.PoolID)))
 }
 
 func mainEvent() postgres.StringExpression {

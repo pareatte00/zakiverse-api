@@ -8,8 +8,24 @@ import (
 	"github.com/zakiverse/zakiverse-api/config"
 	modelx "github.com/zakiverse/zakiverse-api/database/model"
 	inboxmessagerepo "github.com/zakiverse/zakiverse-api/src/repository/inbox_message"
+	packrepo "github.com/zakiverse/zakiverse-api/src/repository/pack"
 	inboxservice "github.com/zakiverse/zakiverse-api/src/service/inbox"
 )
+
+// InboxPackResponse is a new pack with the pool it opened in.
+type InboxPackResponse struct {
+	PackSummaryResponse
+
+	PoolName *string `json:"pool_name"`
+}
+
+func (r InboxPackResponse) ListModel(ds []packrepo.WithCardCount, game config.ConfigConstantGame) []InboxPackResponse {
+	out := make([]InboxPackResponse, len(ds))
+	for i, pack := range (PackSummaryResponse{}).ListModel(ds, game) {
+		out[i] = InboxPackResponse{PackSummaryResponse: pack, PoolName: ds[i].PoolName}
+	}
+	return out
+}
 
 type InboxMessageResponse struct {
 	ID         uuid.UUID `json:"id"`
@@ -18,9 +34,9 @@ type InboxMessageResponse struct {
 	Coin       int32     `json:"coin"`
 	EchoTicket int32     `json:"echo_ticket"`
 	// The packs that opened, for a message about new packs.
-	Packs     []PackSummaryResponse `json:"packs"`
-	IsRead    bool                  `json:"is_read"`
-	IsClaimed bool                  `json:"is_claimed"`
+	Packs     []InboxPackResponse `json:"packs"`
+	IsRead    bool                `json:"is_read"`
+	IsClaimed bool                `json:"is_claimed"`
 	// The gift is gone after this; null for never.
 	ExpiresAt *time.Time `json:"expires_at"`
 	CreatedAt time.Time  `json:"created_at"`
@@ -35,7 +51,7 @@ func (r InboxMessageResponse) ListService(ds []inboxservice.Message, game config
 			Body:       d.Body,
 			Coin:       d.Coin,
 			EchoTicket: d.EchoTicket,
-			Packs:      PackSummaryResponse{}.ListModel(d.Packs, game),
+			Packs:      InboxPackResponse{}.ListModel(d.Packs, game),
 			IsRead:     d.ReadAt != nil,
 			IsClaimed:  d.ClaimedAt != nil,
 			ExpiresAt:  d.ExpiresAt,

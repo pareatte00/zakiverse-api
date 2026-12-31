@@ -4,38 +4,55 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/google/uuid"
-	modelx "github.com/zakiverse/zakiverse-api/database/model"
 	"github.com/zakiverse/zakiverse-api/logger"
 	"github.com/zakiverse/zakiverse-api/src/repository"
 	inboxmessagerepo "github.com/zakiverse/zakiverse-api/src/repository/inbox_message"
+	packrepo "github.com/zakiverse/zakiverse-api/src/repository/pack"
 	"github.com/zakiverse/zakiverse-api/src/service/push"
 	"github.com/zakiverse/zakiverse-api/util/trace"
 )
 
-// announce tells everybody about the packs that opened since the last run, in
-// one message. A pack counts as new again when it returns.
+// announce tells everybody about the packs that opened since the last run. The
+// phone hears of all of them. Only the ones worth an intro get a message, which
+// is what plays it.
 func (s *Service) announce(ctx context.Context, now time.Time) error {
-	openIDs, err := s.findOpenIDs(ctx)
+	open, err := s.findOpen(ctx)
 	if err != nil {
 		return trace.Wrap(err)
 	}
 
-	var packs []modelx.Pack
+	openIDs := make([]uuid.UUID, len(open))
+	for i, pack := range open {
+		openIDs[i] = pack.ID
+	}
+
+	var opened int
 	err = s.repository.TxFunc(ctx, func(txRepo *repository.Repository) error {
 		if err := txRepo.Pack.ClearAnnounced(ctx, openIDs); err != nil {
 			return trace.Wrap(err)
 		}
-		packs, err = txRepo.Pack.Announce(ctx, openIDs, now)
-		if err != nil || len(packs) == 0 {
+		announced, err := txRepo.Pack.Announce(ctx, openIDs, now)
+		if err != nil {
 			return trace.Wrap(err)
 		}
+		opened = len(announced)
 
-		ids := make([]uuid.UUID, len(packs))
-		for i, pack := range packs {
+		ids := make([]uuid.UUID, len(announced))
+		for i, pack := range announced {
 			ids[i] = pack.ID
+		}
+		packs := withIntro(open, ids)
+		if len(packs) == 0 {
+			return nil
+		}
+
+		ids = ids[:0]
+		for _, pack := range packs {
+			ids = append(ids, pack.ID)
 		}
 		packIDs, err := json.Marshal(ids)
 		if err != nil {
@@ -45,18 +62,29 @@ func (s *Service) announce(ctx context.Context, now time.Time) error {
 		_, err = txRepo.InboxMessage.CreateOne(ctx, inboxmessagerepo.CreateOneParam{Title: title, Body: body, PackIDs: string(packIDs)})
 		return trace.Wrap(err)
 	})
-	if err != nil || len(packs) == 0 {
+	if err != nil || opened == 0 {
 		return trace.Wrap(err)
 	}
 
-	logger.Info("New packs announced", logger.Field("packs", len(packs)))
-	s.push.Notify(nil, newPacksPush(len(packs)))
+	logger.Info("New packs announced", logger.Field("packs", opened))
+	s.push.Notify(nil, newPacksPush(opened))
 	return nil
 }
 
-// findOpenIDs returns the packs players can open now. One without cards is not
+// withIntro returns the announced packs that players have never seen, and the
+// ones of an event. The others are only back, and turn over on Home.
+func withIntro(open []packrepo.WithCardCount, announced []uuid.UUID) (packs []packrepo.WithCardCount) {
+	for _, pack := range open {
+		if slices.Contains(announced, pack.ID) && (pack.FirstAnnouncedAt == nil || pack.IsEvent()) {
+			packs = append(packs, pack)
+		}
+	}
+	return packs
+}
+
+// findOpen returns the packs players can open now. One without cards is not
 // ready, so it is announced once it has some.
-func (s *Service) findOpenIDs(ctx context.Context) (ids []uuid.UUID, err error) {
+func (s *Service) findOpen(ctx context.Context) (open []packrepo.WithCardCount, err error) {
 	pools, err := s.repository.PackPool.FindAllActive(ctx)
 	if err != nil {
 		return nil, trace.Wrap(err)
@@ -68,14 +96,14 @@ func (s *Service) findOpenIDs(ctx context.Context) (ids []uuid.UUID, err error) 
 		}
 		for _, pack := range packs {
 			if pack.TotalCards > 0 {
-				ids = append(ids, pack.ID)
+				open = append(open, pack)
 			}
 		}
 	}
-	return ids, nil
+	return open, nil
 }
 
-func newPacksText(packs []modelx.Pack) (title, body string) {
+func newPacksText(packs []packrepo.WithCardCount) (title, body string) {
 	if len(packs) == 1 {
 		return "New pack", packs[0].Name + " is open now"
 	}

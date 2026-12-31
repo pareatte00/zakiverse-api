@@ -19,8 +19,8 @@ func (r *Repository) Announce(ctx context.Context, openIDs []uuid.UUID, now time
 		return nil, nil
 	}
 
-	stmt := Pack.UPDATE(Pack.AnnouncedAt).
-		SET(postgres.TimestampzT(now)).
+	stmt := Pack.UPDATE(Pack.AnnouncedAt, Pack.FirstAnnouncedAt).
+		SET(postgres.TimestampzT(now), postgres.COALESCE(Pack.FirstAnnouncedAt, postgres.TimestampzT(now))).
 		WHERE(filter.InUUIDs(Pack.ID, openIDs).AND(Pack.AnnouncedAt.IS_NULL())).
 		RETURNING(Pack.AllColumns)
 

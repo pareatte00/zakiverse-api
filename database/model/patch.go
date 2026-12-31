@@ -630,6 +630,7 @@ type PackPatch struct {
 	RotationOrder       opt.Optional[*int32]
 	LastPoolActivatedAt opt.Optional[*time.Time]
 	AnnouncedAt         opt.Optional[*time.Time]
+	FirstAnnouncedAt    opt.Optional[*time.Time]
 }
 
 func (p PackPatch) SetClause() (postgres.ColumnList, []any) {
@@ -683,6 +684,10 @@ func (p PackPatch) SetClause() (postgres.ColumnList, []any) {
 	if opt.IsDefined(p.AnnouncedAt) {
 		cols = append(cols, table.Pack.AnnouncedAt)
 		vals = append(vals, p.AnnouncedAt.V)
+	}
+	if opt.IsDefined(p.FirstAnnouncedAt) {
+		cols = append(cols, table.Pack.FirstAnnouncedAt)
+		vals = append(vals, p.FirstAnnouncedAt.V)
 	}
 
 	return cols, vals
