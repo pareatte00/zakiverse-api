@@ -15,6 +15,16 @@ type randomPick struct {
 	// when the others already start a new round.
 	lastOfRound []uuid.UUID
 	startsRound bool
+	// fillers are offered now without ever being picked in this round. They took
+	// the place of a pack that left the pool, and that was their turn.
+	fillers []uuid.UUID
+}
+
+// isFiller tells a pack that is offered now without a pick in the round. The last
+// ones of the round before have a time just before it, so they are none.
+func isFiller(pack packrepo.WithCardCount, roundStartedAt time.Time) bool {
+	at := pack.LastPoolActivatedAt
+	return at == nil || at.Before(roundStartedAt.Add(-time.Millisecond))
 }
 
 // pickRandom picks count packs by chance for a pool. In a round every pack has its
@@ -27,16 +37,21 @@ func pickRandom(packs []packrepo.WithCardCount, count int, roundStartedAt *time.
 		isNow, hadOne bool
 	}
 	var candidates []candidate
+	var fillers []uuid.UUID
 	for i, pack := range packs {
 		if pack.TotalCards == 0 {
 			continue
 		}
 		isNow := i < count && roundStartedAt != nil
 		at := pack.LastPoolActivatedAt
+		isFilling := isNow && isFiller(pack, *roundStartedAt)
+		if isFilling {
+			fillers = append(fillers, pack.ID)
+		}
 		candidates = append(candidates, candidate{
 			id:     pack.ID,
 			isNow:  isNow,
-			hadOne: roundStartedAt != nil && (at == nil && isNow || at != nil && !at.Before(*roundStartedAt)),
+			hadOne: roundStartedAt != nil && (isFilling || at != nil && !at.Before(*roundStartedAt)),
 		})
 	}
 
@@ -57,7 +72,7 @@ func pickRandom(packs []packrepo.WithCardCount, count int, roundStartedAt *time.
 	isWaiting := func(c candidate) bool { return !c.hadOne }
 	repeats := slices.ContainsFunc(picks, hadOne)
 
-	out := randomPick{startsRound: len(picks) > 0 && (roundStartedAt == nil || repeats && !slices.ContainsFunc(candidates[len(picks):], isWaiting))}
+	out := randomPick{fillers: fillers, startsRound: len(picks) > 0 && (roundStartedAt == nil || repeats && !slices.ContainsFunc(candidates[len(picks):], isWaiting))}
 	for _, pick := range picks {
 		if out.startsRound && repeats && !pick.hadOne {
 			out.lastOfRound = append(out.lastOfRound, pick.id)

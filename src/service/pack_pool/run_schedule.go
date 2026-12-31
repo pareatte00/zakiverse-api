@@ -122,6 +122,11 @@ func bringInRandom(ctx context.Context, txRepo *repository.Repository, pool mode
 		patch.RoundStartedAt = opt.Defined(&now)
 	}
 
+	// Written down now, or they would count as waiting and come straight back. Before
+	// all others, so none of them stays on offer.
+	if err := txRepo.Pack.SetPoolActivatedAt(ctx, picked.fillers, now.Add(-2*time.Microsecond)); err != nil {
+		return 0, trace.Wrap(err)
+	}
 	// Just before the new round, so these still have their turn in it.
 	if err := txRepo.Pack.SetPoolActivatedAt(ctx, picked.lastOfRound, now.Add(-time.Microsecond)); err != nil {
 		return 0, trace.Wrap(err)

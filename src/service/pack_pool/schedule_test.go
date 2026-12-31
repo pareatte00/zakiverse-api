@@ -235,6 +235,76 @@ func TestPickRandomGivesEveryPackItsTurn(t *testing.T) {
 	}
 }
 
+// A pack that leaves the pool during the day has its place filled by another one,
+// which was never picked. That was its turn all the same.
+func TestFillingAPlaceIsATurn(t *testing.T) {
+	round := at("2026-01-14T13:00:00Z")
+	old := round.AddDate(0, 0, -5)
+	for name, stamp := range map[string]*time.Time{"never picked": nil, "picked long ago": &old} {
+		for range 200 {
+			packs := make([]packrepo.WithCardCount, 9)
+			for i := range packs {
+				packs[i].ID = uuid.New()
+				packs[i].TotalCards = 10
+			}
+			packs[0].LastPoolActivatedAt, packs[1].LastPoolActivatedAt, packs[2].LastPoolActivatedAt = &round, &round, stamp
+			filler := packs[2].ID
+
+			now := round
+			seen := map[uuid.UUID]bool{packs[0].ID: true, packs[1].ID: true, filler: true}
+			for range 2 {
+				now = now.AddDate(0, 0, 1)
+				pick := pickRandom(packs, 3, &round)
+				today, before := now, now.Add(-2*time.Microsecond)
+				for i := range packs {
+					if slices.Contains(pick.fillers, packs[i].ID) {
+						packs[i].LastPoolActivatedAt = &before
+					}
+					if slices.Contains(pick.ids, packs[i].ID) {
+						if seen[packs[i].ID] {
+							t.Fatalf("%s: a pack came back before every other had its turn", name)
+						}
+						seen[packs[i].ID] = true
+						packs[i].LastPoolActivatedAt = &today
+					}
+				}
+				slices.SortStableFunc(packs, func(a, b packrepo.WithCardCount) int {
+					switch {
+					case a.LastPoolActivatedAt == nil && b.LastPoolActivatedAt == nil:
+						return 0
+					case a.LastPoolActivatedAt == nil:
+						return 1
+					case b.LastPoolActivatedAt == nil:
+						return -1
+					}
+					return b.LastPoolActivatedAt.Compare(*a.LastPoolActivatedAt)
+				})
+			}
+			if len(seen) != 9 {
+				t.Fatalf("%s: %d of 9 packs had a turn after three days", name, len(seen))
+			}
+		}
+	}
+}
+
+// The rotation that brought Conan back while Hololive still waited, a day later.
+func TestTheLastOneWaitingComesNext(t *testing.T) {
+	round := at("2026-12-29T13:11:43Z")
+	second, third := at("2026-12-30T13:00:56Z"), at("2026-12-31T13:00:04Z")
+	for range 200 {
+		packs := make([]packrepo.WithCardCount, 9)
+		for i, stamp := range []*time.Time{&third, &third, &third, &second, &second, &second, &round, &round, nil} {
+			packs[i].ID = uuid.New()
+			packs[i].TotalCards = 10
+			packs[i].LastPoolActivatedAt = stamp
+		}
+		pick := pickRandom(packs, 3, &round)
+		if all := append(slices.Clone(pick.ids), pick.lastOfRound...); !slices.Contains(all, packs[8].ID) || len(all) != 3 {
+			t.Fatal("the one that still waits was not picked")
+		}
+	}
+}
+
 func TestFirstChange(t *testing.T) {
 	now := at("2026-01-14T12:00:00Z")
 	past, soon, later := now.Add(-time.Hour), now.Add(time.Hour), now.Add(2*time.Hour)
