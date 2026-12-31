@@ -2,7 +2,6 @@ package pack
 
 import (
 	"context"
-	"math/rand"
 	"time"
 
 	"github.com/google/uuid"
@@ -12,6 +11,7 @@ import (
 	pgerror "github.com/zakiverse/zakiverse-api/src/repository/pg_error"
 	userechopickrepo "github.com/zakiverse/zakiverse-api/src/repository/user_echo_pick"
 	"github.com/zakiverse/zakiverse-api/util/gameday"
+	"github.com/zakiverse/zakiverse-api/util/random"
 	"github.com/zakiverse/zakiverse-api/util/trace"
 )
 
@@ -49,7 +49,7 @@ func (s *Service) PickEcho(ctx context.Context, userID, echoID uuid.UUID, spot *
 	if len(cards) == 0 {
 		return EchoPickPayload{}, code.ModelNotFound.Err()
 	}
-	card := cards[rand.Intn(len(cards))]
+	card := cards[random.IntN(len(cards))]
 
 	payload := EchoPickPayload{Card: PulledCard{Card: CardDetail{
 		PackCard: modelx.PackCard{PackID: echo.PackID, CardID: card.CardID},

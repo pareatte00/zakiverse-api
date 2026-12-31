@@ -78,10 +78,18 @@ func (s *Service) Pull(ctx context.Context, userID, packID uuid.UUID, packs int3
 			return code.HttpInternalServerError.Err().WithError(trace.Wrap(err))
 		}
 
+		last, err := findLastCards(ctx, txRepo, userID, packID, byRarity)
+		if err != nil {
+			return code.HttpInternalServerError.Err().WithError(trace.Wrap(err))
+		}
+
 		history := make([]userpullhistoryrepo.CreateManyParam, 0, count)
 		for range count {
 			rarity, isPity := rollRarity(rates, settings.Pity, counters)
-			card, isFeatured := rollCard(byRarity[rarity])
+			card, isFeatured := rollCard(withoutLast(byRarity[rarity], last[rarity]))
+			if _, isHeldBack := last[rarity]; isHeldBack {
+				last[rarity] = append(last[rarity], card.CardID)
+			}
 			advancePity(counters, rates, rarity)
 
 			pulled := PulledCard{Card: card, IsPity: isPity, IsFeatured: isFeatured}

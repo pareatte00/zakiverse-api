@@ -1,12 +1,12 @@
 package packpool
 
 import (
-	"math/rand/v2"
 	"slices"
 	"time"
 
 	"github.com/google/uuid"
 	packrepo "github.com/zakiverse/zakiverse-api/src/repository/pack"
+	"github.com/zakiverse/zakiverse-api/util/random"
 )
 
 type randomPick struct {
@@ -40,7 +40,7 @@ func pickRandom(packs []packrepo.WithCardCount, count int, roundStartedAt *time.
 		})
 	}
 
-	rand.Shuffle(len(candidates), func(i, j int) { candidates[i], candidates[j] = candidates[j], candidates[i] })
+	random.Shuffle(len(candidates), func(i, j int) { candidates[i], candidates[j] = candidates[j], candidates[i] })
 	rank := func(c candidate) int {
 		switch {
 		case c.isNow:

@@ -2,7 +2,6 @@ package pack
 
 import (
 	"context"
-	"math/rand"
 	"slices"
 	"time"
 
@@ -12,6 +11,7 @@ import (
 	"github.com/zakiverse/zakiverse-api/src/repository"
 	echorepo "github.com/zakiverse/zakiverse-api/src/repository/echo"
 	"github.com/zakiverse/zakiverse-api/util/gameday"
+	"github.com/zakiverse/zakiverse-api/util/random"
 	"github.com/zakiverse/zakiverse-api/util/trace"
 )
 
@@ -121,7 +121,7 @@ func drawPacks(packs []modelx.Pack, count int) []modelx.Pack {
 
 	out := make([]modelx.Pack, 0, count+len(packs))
 	for len(out) < count {
-		for _, i := range rand.Perm(len(packs)) {
+		for _, i := range random.Perm(len(packs)) {
 			out = append(out, packs[i])
 		}
 	}

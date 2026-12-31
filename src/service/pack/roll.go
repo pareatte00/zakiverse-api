@@ -1,10 +1,10 @@
 package pack
 
 import (
-	"math/rand"
 	"slices"
 
 	"github.com/zakiverse/zakiverse-api/database/zakiverse-db/public/model"
+	"github.com/zakiverse/zakiverse-api/util/random"
 )
 
 // rarities lists every rarity, commonest first.
@@ -53,7 +53,7 @@ func rollRarity(rates map[string]float64, pity, counters map[string]int32) (rari
 		total += rate
 	}
 
-	roll := rand.Float64() * total
+	roll := random.Float64() * total
 	for _, candidate := range rarities {
 		rate, available := rates[candidate]
 		if !available {
@@ -84,13 +84,13 @@ func advancePity(counters map[string]int32, rates map[string]float64, pulled str
 func rollCard(cards []CardDetail) (card CardDetail, isFeatured bool) {
 	total := 0.0
 	for _, card := range cards {
-		if card.IsFeatured && card.FeaturedRate != nil && rand.Float64() < *card.FeaturedRate {
+		if card.IsFeatured && card.FeaturedRate != nil && random.Float64() < *card.FeaturedRate {
 			return card, true
 		}
 		total += card.Weight
 	}
 
-	roll := rand.Float64() * total
+	roll := random.Float64() * total
 	for _, card := range cards {
 		if roll < card.Weight {
 			return card, false
