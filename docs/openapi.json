@@ -12618,6 +12618,15 @@
             }
           },
           {
+            "name": "pool_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "the cards in the packs of this pool\n\nValidation: omitempty,uuid",
+              "nullable": true
+            }
+          },
+          {
             "name": "event",
             "in": "query",
             "schema": {
@@ -16454,6 +16463,15 @@
             "schema": {
               "type": "string",
               "description": "Validation: omitempty,max=100",
+              "nullable": true
+            }
+          },
+          {
+            "name": "pool_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "the packs of this pool\n\nValidation: omitempty,uuid",
               "nullable": true
             }
           },

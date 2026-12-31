@@ -17,6 +17,7 @@ type findAllQuery struct {
 	model.PaginationQuery
 
 	Search  *string `form:"search" validate:"omitempty,max=100"`
+	PoolID  *string `form:"pool_id" validate:"omitempty,uuid"`                                                                              // the packs of this pool
 	Event   *string `form:"event" validate:"omitempty,oneof=new_year chinese_new_year valentine songkran halloween loy_krathong christmas"` // packs with at least one card of the event
 	IsEvent *bool   `form:"is_event"`                                                                                                       // true for packs with any event card, false for the rest
 	IsOpen  bool    `form:"is_open"`                                                                                                        // only packs that can be opened now
@@ -47,6 +48,7 @@ func (h Handler) FindAll(c *gin.Context) {
 		Pagination: query.Pagination(),
 		Search:     query.Search,
 		Event:      query.Event,
+		PoolID:     binder.UUIDPtr(query.PoolID),
 		IsEvent:    query.IsEvent,
 		InPool:     true,
 	})

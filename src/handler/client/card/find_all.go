@@ -21,6 +21,7 @@ type findAllQuery struct {
 	Rarity  *string `form:"rarity" validate:"omitempty,oneof=common rare epic legendary prismatic"`
 	TagID   *string `form:"tag_id" validate:"omitempty,uuid"`
 	AnimeID *string `form:"anime_id" validate:"omitempty,uuid"`
+	PoolID  *string `form:"pool_id" validate:"omitempty,uuid"` // the cards in the packs of this pool
 	Event   *string `form:"event" validate:"omitempty,oneof=new_year chinese_new_year valentine songkran halloween loy_krathong christmas"`
 	IsEvent *bool   `form:"is_event"` // true for the cards of any event, false for the rest
 	Owned   *bool   `form:"owned"`    // true for the cards the player has, false for the missing ones
@@ -60,6 +61,7 @@ func (h Handler) FindAll(c *gin.Context) {
 		Rarity:     query.Rarity,
 		TagID:      binder.UUIDPtr(query.TagID),
 		AnimeID:    binder.UUIDPtr(query.AnimeID),
+		PoolID:     binder.UUIDPtr(query.PoolID),
 		Event:      query.Event,
 		IsEvent:    query.IsEvent,
 		UserID:     userID,

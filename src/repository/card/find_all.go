@@ -20,6 +20,7 @@ type FindAllParam struct {
 	Rarity     *string
 	TagID      *uuid.UUID
 	AnimeID    *uuid.UUID
+	PoolID     *uuid.UUID // the cards in the packs of this pool
 	Event      *string
 	IsEvent    *bool // true for the cards of any event, false for the rest
 
@@ -74,6 +75,7 @@ func (p FindAllParam) Where() postgres.BoolExpression {
 		eqRarity(p.Rarity),
 		filter.EqUUID(Card.TagID, p.TagID),
 		filter.EqUUID(Card.AnimeID, p.AnimeID),
+		isOfPool(p.PoolID),
 		eqEvent(p.Event),
 		isEventCard(p.IsEvent),
 		isOwned(p.Owned),
@@ -86,6 +88,23 @@ func eqRarity(v *string) postgres.BoolExpression {
 		return nil
 	}
 	return Card.Rarity.EQ(postgres.NewEnumValue(*v))
+}
+
+// isOfPool leaves out a pool that has not opened, also for the cards the user
+// owns already, so nobody learns what is in it.
+func isOfPool(poolID *uuid.UUID) postgres.BoolExpression {
+	if poolID == nil {
+		return nil
+	}
+	return postgres.EXISTS(
+		postgres.SELECT(PackCard.ID).
+			FROM(PackCard.INNER_JOIN(Pack, Pack.ID.EQ(PackCard.PackID))).
+			WHERE(postgres.AND(
+				PackCard.CardID.EQ(Card.ID),
+				Pack.PoolID.EQ(postgres.UUID(*poolID)),
+				filter.InOpenedPool(),
+			)),
+	)
 }
 
 func eqEvent(v *string) postgres.BoolExpression {
